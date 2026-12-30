@@ -7,8 +7,8 @@ import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/graffiti/paper_motion.dart';
+import 'package:mobile/widgets/graffiti/halftone_photo.dart';
 import 'package:mobile/widgets/graffiti/torn_paper.dart';
-import 'package:mobile/widgets/onboarding/halftone_photo.dart';
 import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 import 'package:mobile/widgets/onboarding/poster_parts.dart';
 import 'package:provider/provider.dart';
@@ -144,7 +144,7 @@ class _WallPoster extends StatelessWidget {
             event == null
                 ? print
                 : HalftonePhoto(
-                    url: event.imageUrl,
+                    source: event.imageUrl,
                     dark: dark,
                     light: light,
                     fallback: print,

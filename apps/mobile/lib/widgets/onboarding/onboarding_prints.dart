@@ -40,12 +40,16 @@ abstract final class OnboardingPrints {
   }
 }
 
-/// As tintas da impressão. São da foto, não da interface: o violeta existe só
-/// aqui, para dar contraste a tanto laranja, e não é cor do app.
+/// As tintas da impressão. São da foto, não da interface: violeta, turquesa,
+/// rosa e azul existem só aqui, para dar contraste a tanto laranja, e não são
+/// cores do app. As três últimas são das categorias do EXPLORAR.
 abstract final class PrintInks {
   static const night = Color(0xFF0C0910);
   static const navy = Color(0xFF17112A);
   static const amber = Color(0xFFF88806);
   static const ember = Color(0xFFFF4D1C);
   static const violet = Color(0xFF6A48E8);
+  static const teal = Color(0xFF1FB8A6);
+  static const pink = Color(0xFFF0438F);
+  static const blue = Color(0xFF3D8BFF);
 }

@@ -9,8 +9,7 @@ import 'package:mobile/theme/theme_extensions.dart';
 /// **Papel rasgado → a foto é um cartaz.**
 ///
 /// Termina a base de uma foto num rasgo de papel. É uma assinatura, então
-/// aparece em **dois lugares só**: nas fotos do EXPLORAR e na foto do topo do
-/// detalhe do evento. Foto postada por gente e foto de estabelecimento não
+/// aparece em **um lugar só**: na foto do topo do detalhe do evento. Foto postada por gente e foto de estabelecimento não
 /// rasgam nunca: ali a imagem é da pessoa, não um cartaz.
 ///
 /// A passagem da foto para o papel é macia de propósito, e em camadas, como no

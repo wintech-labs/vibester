@@ -20,16 +20,15 @@ import 'package:mobile/widgets/cards/place/place_tile.dart';
 import 'package:mobile/widgets/cards/users/user_row.dart';
 import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/fit_text.dart';
-import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_search_field.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
 import 'package:mobile/widgets/common/vibester_tabs.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
-import 'package:mobile/widgets/graffiti/grain.dart';
-import 'package:mobile/widgets/graffiti/torn_edge.dart';
+import 'package:mobile/widgets/graffiti/halftone_photo.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
+import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:provider/provider.dart';
 
@@ -266,12 +265,17 @@ class ExploreScreenState extends State<ExploreScreen> {
   static EdgeInsets _blockTitlePadding({
     required double top,
     double bottom = AppSpacing.md,
-  }) => EdgeInsets.fromLTRB(
-    AppSpacing.screen,
-    top,
-    AppSpacing.screen,
-    bottom,
-  );
+  }) => EdgeInsets.fromLTRB(AppSpacing.screen, top, AppSpacing.screen, bottom);
+
+  /// Tinta de cada bloco, na ordem do mosaico: uma cor por categoria.
+  static const _inks = [
+    PrintInks.violet,
+    PrintInks.ember,
+    PrintInks.amber,
+    PrintInks.teal,
+    PrintInks.pink,
+    PrintInks.blue,
+  ];
 
   Widget _category(int index, {required bool wide}) {
     final (label, image) = _categories[index];
@@ -280,7 +284,7 @@ class ExploreScreenState extends State<ExploreScreen> {
       image: image,
       height: index == 0 ? 150 : 118,
       wide: wide,
-      seed: index + 1,
+      ink: _inks[index % _inks.length],
       onTap: () => _searchFor(label),
     );
   }
@@ -331,11 +335,8 @@ class ExploreScreenState extends State<ExploreScreen> {
           ),
         ],
 
-        Padding(
-          padding: _blockTitlePadding(
-            top: ultimasPesquisas.isEmpty ? AppSpacing.md : AppSpacing.lg,
-          ),
-          child: const BlockTitle('Tipo de rolê'),
+        SizedBox(
+          height: ultimasPesquisas.isEmpty ? AppSpacing.md : AppSpacing.lg,
         ),
         // Mosaico assimétrico: a primeira categoria ocupa a largura toda e as
         // demais vão em pares. Não é decoração — é hierarquia: quem chega sem
@@ -353,10 +354,7 @@ class ExploreScreenState extends State<ExploreScreen> {
                   child: Row(
                     children: [
                       Expanded(
-                        child: _category(
-                          i,
-                          wide: i + 1 >= _categories.length,
-                        ),
+                        child: _category(i, wide: i + 1 >= _categories.length),
                       ),
                       if (i + 1 < _categories.length) ...[
                         const SizedBox(width: AppSpacing.md),
@@ -486,7 +484,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           event: events[i],
           variant: EventCardVariant.wide,
           hero: false,
-          torn: true,
+          halftone: true,
         ),
       ),
     );
@@ -568,8 +566,8 @@ class _EmptyTab extends StatelessWidget {
   }
 }
 
-/// Bloco de categoria: foto tratada (escurecida e com grão), o nome grande por
-/// cima e a base rasgada como cartaz. Sem card, sem borda — a foto é o botão.
+/// Bloco de categoria: foto impressa em retícula de duas tintas, escurecida na
+/// base, com o nome grande por cima. Sem card, sem borda — a foto é o botão.
 class _CategoryBlock extends StatelessWidget {
   final String label;
   final String image;
@@ -578,8 +576,8 @@ class _CategoryBlock extends StatelessWidget {
   /// Ocupa a linha inteira: o nome vai no corpo de cartaz.
   final bool wide;
 
-  /// Semente do rasgo, uma por bloco.
-  final int seed;
+  /// Tinta clara da impressão, sobre o preto da noite.
+  final Color ink;
 
   final VoidCallback onTap;
 
@@ -588,7 +586,7 @@ class _CategoryBlock extends StatelessWidget {
     required this.image,
     required this.height,
     required this.wide,
-    required this.seed,
+    required this.ink,
     required this.onTap,
   });
 
@@ -600,27 +598,25 @@ class _CategoryBlock extends StatelessWidget {
     return VibesterPressable(
       onTap: onTap,
       borderRadius: AppRadius.mdAll,
-      child: TornEdge(
-        seed: seed,
-        feather: 16,
+      child: ClipRRect(
+        borderRadius: AppRadius.mdAll,
         child: SizedBox(
           height: height,
           child: Stack(
             fit: StackFit.expand,
             children: [
-              VibesterImage(source: image),
-              const Grain(opacity: 0.08, density: 0.6),
+              HalftonePhoto(
+                source: image,
+                dark: PrintInks.night,
+                light: ink,
+                soft: true,
+                fallback: const ColoredBox(color: PrintInks.night),
+              ),
               DecoratedBox(
                 decoration: BoxDecoration(gradient: colors.photoScrim),
               ),
-              // O respiro de baixo deixa o nome inteiro acima do papel.
               Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.md,
-                  AppSpacing.lg,
-                ),
+                padding: const EdgeInsets.all(AppSpacing.md),
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   child: FitText(

@@ -153,7 +153,8 @@ Cada peça tem **uma** função. Sem função, não entra.
 | `SprayGlow` | profundidade | `RadialGradient`, nunca `BackdropFilter` (blur custa uma passada de GPU por frame) |
 | `BrushRule` | separação | só entre **seções**, nunca entre itens de lista |
 | `StickerTag` | destaque ("Hoje", "Rolando agora", categoria no topo do evento) | **no máximo um por composição** |
-| `TornEdge` | a foto como papel arrancado do muro | **só** nas fotos do Explorar e no topo do detalhe do evento |
+| `TornEdge` | a foto como papel arrancado do muro | **só** no topo do detalhe do evento |
+| `HalftonePhoto` | a foto impressa em retícula de duas tintas | **só** no Explorar (categorias e resultados de rolê) e no muro do onboarding |
 | `TornPaper` | um pedaço de cartaz, rasgado nos lados pedidos | **só** no onboarding |
 | `PasteIn` · `TearReveal` · `PosterRip` | colar, rasgar para revelar e rasgar a tela | **só** no onboarding e na saída dele |
 | `ScribbleMark` | personalidade | **no máximo um por tela**, sempre apontando pra algo real |
@@ -164,10 +165,17 @@ ao rolar a tela.
 ### Onde o papel rasga
 
 `TornEdge` rasga a base da foto, com uma transição macia entre a imagem e a
-fibra do papel. Vale nas **categorias e resultados de rolê do Explorar** e no
-**topo do detalhe do evento**, e em mais nenhum lugar: foto postada por gente
-(feed, perfil, grade) e foto de estabelecimento ficam inteiras, com o canto de
-sempre. Em `EventPosterCard` o rasgo é opt-in (`torn: true`).
+fibra do papel. Vale no **topo do detalhe do evento**, e em mais nenhum lugar:
+foto postada por gente (feed, perfil, grade) e foto de estabelecimento ficam
+inteiras, com o canto de sempre.
+
+### Onde a foto vira retícula
+
+`HalftonePhoto` imprime a foto uma vez, no aparelho, em preto da noite e uma
+tinta. No Explorar ela é `soft` (ponto miúdo, contraste baixo) e cada categoria
+tem a sua cor de `PrintInks`. Vale nas **categorias e resultados de rolê do Explorar**, com os
+quatro cantos arredondados. Em `EventPosterCard` é opt-in (`halftone: true`), e
+a tinta segue a moldura: brasa no que está rolando, âmbar no resto.
 
 O onboarding é a exceção inteira: ali tudo é cartaz.
 
@@ -181,7 +189,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
   tintas. As imagens saem prontas de `tool/onboarding_prints.py`; só a foto de
   evento da API é impressa no aparelho, uma vez (`HalftonePhoto`).
 - **Violeta só na tinta.** `PrintInks.violet` existe dentro das fotos do
-  onboarding. Não é cor de interface e não entra em `AppColors`.
+  onboarding e do Explorar. Não é cor de interface e não entra em `AppColors`.
 - **Entrar é colar ou rasgar.** Papel usa `PasteIn` (encosta por um lado, deita
   e assenta) e frase usa `TearReveal`. Botão e texto corrido só surgem.
 - **O tema é do papel**, não do aparelho: `PosterSheet` põe tinta clara no papel

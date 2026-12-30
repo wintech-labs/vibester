@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/place/place_category_covers.dart';
 import 'package:mobile/screens/explore/explore_screen.dart';
 import 'package:mobile/widgets/common/fit_text.dart';
-import 'package:mobile/widgets/graffiti/torn_edge.dart';
+import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 import '../helpers/fonts.dart';
 import '../helpers/pump_app.dart';
@@ -32,7 +32,7 @@ void main() {
         );
 
         for (final (nome, _) in placeCategoryCovers) {
-          final texto = find.widgetWithText(TornEdge, nome);
+          final texto = find.widgetWithText(VibesterPressable, nome);
           final rotulo = find.descendant(
             of: texto,
             matching: find.byType(FitText),
@@ -58,12 +58,7 @@ void main() {
           expect(area.left, greaterThanOrEqualTo(bloco.left), reason: nome);
           expect(area.right, lessThanOrEqualTo(bloco.right), reason: nome);
           expect(area.top, greaterThanOrEqualTo(bloco.top), reason: nome);
-          // A faixa de baixo é do papel rasgado.
-          expect(
-            bloco.bottom - area.bottom,
-            greaterThanOrEqualTo(14),
-            reason: '$nome encosta no papel',
-          );
+          expect(area.bottom, lessThanOrEqualTo(bloco.bottom), reason: nome);
         }
       });
     }

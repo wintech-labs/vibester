@@ -100,7 +100,13 @@ void main() {
     testWidgets('volta quando a lista na tela é outra, no topo', (
       tester,
     ) async {
-      await pumpScreen(tester, const HomeScreen(), user: fakeUser());
+      // Tela baixa: as categorias precisam passar dela para haver rolagem.
+      await pumpScreen(
+        tester,
+        const HomeScreen(),
+        user: fakeUser(),
+        size: const Size(390, 740),
+      );
       await tester.tap(find.byIcon(NavbarIcons.search));
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 22));

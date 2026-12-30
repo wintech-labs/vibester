@@ -11,9 +11,10 @@ import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
+import 'package:mobile/widgets/graffiti/halftone_photo.dart';
 import 'package:mobile/widgets/graffiti/sticker_tag.dart';
-import 'package:mobile/widgets/graffiti/torn_edge.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
+import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 
 /// Contexto em que o card aparece. Um componente, quatro composições — em
 /// vez de quatro widgets quase iguais (era o caso antes: `EventCard`,
@@ -61,8 +62,8 @@ enum EventCardVariant {
 /// linha acima traz só hora e local. Quem diz o dia é o adesivo colado no
 /// topo: "Rolando agora", "Hoje" ou, em papel, "Qua 30".
 ///
-/// **Rasgo.** [torn] termina a foto num rasgo de papel ([TornEdge]) no lugar
-/// da moldura. É opcional e desligado por padrão: hoje só o EXPLORAR liga.
+/// **Retícula.** [halftone] imprime a foto em duas tintas ([HalftonePhoto]), na
+/// cor da moldura. É opcional e desligado por padrão: hoje só o EXPLORAR liga.
 class EventPosterCard extends StatelessWidget {
   final EventModel event;
   final EventCardVariant variant;
@@ -75,11 +76,12 @@ class EventPosterCard extends StatelessWidget {
 
   /// Participa da transição compartilhada card → detalhe. Desligue quando o
   /// mesmo evento puder aparecer duas vezes na mesma tela (dois `Hero` com a
-  /// mesma tag na mesma rota quebram a transição).
+  /// mesma tag na mesma rota quebram a transição). Com [halftone] nunca
+  /// participa: o detalhe mostra a foto em cores.
   final bool hero;
 
-  /// Termina a foto num rasgo de papel — ver a nota de **Rasgo** na classe.
-  final bool torn;
+  /// Imprime a foto em retícula — ver a nota de **Retícula** na classe.
+  final bool halftone;
 
   /// A lista já abre cada dia com um título (a agenda): na variante `wide`, a
   /// coluna da esquerda traz a hora em vez de repetir a data.
@@ -92,7 +94,7 @@ class EventPosterCard extends StatelessWidget {
     this.width,
     this.onTap,
     this.hero = true,
-    this.torn = false,
+    this.halftone = false,
     this.dayShownAbove = false,
   });
 
@@ -138,9 +140,6 @@ class EventPosterCard extends StatelessWidget {
   /// proporção da foto; sem teto, a legenda ampliada cobriria o adesivo.
   static const _posterTextScale = 1.15;
 
-  /// Semente do rasgo: o mesmo evento rasga sempre igual, e dois vizinhos não.
-  int get _tornSeed => (event.id ?? event.titulo).hashCode & 0xFFFF;
-
   void _open(BuildContext context) {
     if (onTap != null) {
       onTap!();
@@ -164,10 +163,23 @@ class EventPosterCard extends StatelessWidget {
   }
 
   Widget _image(BuildContext context) {
+    const icon = Icons.local_activity_outlined;
+
+    if (halftone) {
+      return HalftonePhoto(
+        source: event.imageUrl,
+        dark: PrintInks.night,
+        light: event.isHappeningNow ? PrintInks.ember : PrintInks.amber,
+        soft: true,
+        alignment: Alignment.topCenter,
+        fallback: const VibesterImage(source: '', placeholderIcon: icon),
+      );
+    }
+
     final image = VibesterImage(
       source: event.imageUrl,
       alignment: Alignment.topCenter,
-      placeholderIcon: Icons.local_activity_outlined,
+      placeholderIcon: icon,
       // Mesma decodificação do detalhe: o cartaz voa pronto no Hero.
       fullResolution: hero,
     );
@@ -228,21 +240,18 @@ class EventPosterCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (torn)
-                TornEdge(seed: _tornSeed, child: art)
-              else
-                // Moldura em `foreground` porque um `Border` de fundo ficaria
-                // coberto na metade de dentro pela foto, que é filha e pinta
-                // por cima — aqui ela é a última coisa desenhada e o traço
-                // aparece inteiro.
-                DecoratedBox(
-                  position: DecorationPosition.foreground,
-                  decoration: BoxDecoration(
-                    borderRadius: _cornerRadius,
-                    border: Border.all(color: frame, width: AppStroke.regular),
-                  ),
-                  child: ClipRRect(borderRadius: _cornerRadius, child: art),
+              // Moldura em `foreground` porque um `Border` de fundo ficaria
+              // coberto na metade de dentro pela foto, que é filha e pinta
+              // por cima — aqui ela é a última coisa desenhada e o traço
+              // aparece inteiro.
+              DecoratedBox(
+                position: DecorationPosition.foreground,
+                decoration: BoxDecoration(
+                  borderRadius: _cornerRadius,
+                  border: Border.all(color: frame, width: AppStroke.regular),
                 ),
+                child: ClipRRect(borderRadius: _cornerRadius, child: art),
+              ),
 
               // Adesivo urgente e categoria dividem o topo. A linha é uma só
               // para que um nome de categoria comprido encolha, em vez de
@@ -284,7 +293,7 @@ class EventPosterCard extends StatelessWidget {
               Positioned(
                 left: padding,
                 right: padding,
-                bottom: torn ? padding + AppSpacing.md : padding,
+                bottom: padding,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisSize: MainAxisSize.min,
@@ -373,31 +382,22 @@ class EventPosterCard extends StatelessWidget {
             ),
           ),
           const SizedBox(width: AppSpacing.md),
-          if (torn)
-            TornEdge(
-              seed: _tornSeed,
-              amplitude: 2.6,
-              feather: 16,
-              topRadius: AppRadius.sm,
-              child: photo,
-            )
-          else
-            // Miniatura com a mesma moldura de acento do cartaz — é o que
-            // liga a linha de lista ao card do trilho como sendo o mesmo
-            // objeto, visto de outro jeito.
-            DecoratedBox(
-              position: DecorationPosition.foreground,
-              decoration: BoxDecoration(
-                borderRadius: _thumbCornerRadius,
-                border: Border.all(
-                  color: (happening ? colors.live : colors.ambar).withValues(
-                    alpha: happening ? 1 : 0.55,
-                  ),
-                  width: AppStroke.hairline,
+          // Miniatura com a mesma moldura de acento do cartaz — é o que
+          // liga a linha de lista ao card do trilho como sendo o mesmo
+          // objeto, visto de outro jeito.
+          DecoratedBox(
+            position: DecorationPosition.foreground,
+            decoration: BoxDecoration(
+              borderRadius: _thumbCornerRadius,
+              border: Border.all(
+                color: (happening ? colors.live : colors.ambar).withValues(
+                  alpha: happening ? 1 : 0.55,
                 ),
+                width: AppStroke.hairline,
               ),
-              child: ClipRRect(borderRadius: _thumbCornerRadius, child: photo),
             ),
+            child: ClipRRect(borderRadius: _thumbCornerRadius, child: photo),
+          ),
         ],
       ),
     );

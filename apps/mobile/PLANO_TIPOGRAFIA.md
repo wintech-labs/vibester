@@ -13,7 +13,7 @@ publica em produção.
 | Ponto | Decisão |
 |---|---|
 | Tipografia | Troca completa: **Anybody** nos títulos, nomes, botões e números; **Inter** no resto. Corpos maiores, nada abaixo de 13 |
-| Papel rasgado | Só no **Explorar** (categorias e resultado de rolês) e no **topo do evento**, com transição macia entre a foto e a fibra |
+| Papel rasgado | Só no **topo do evento** (o Explorar trocou o rasgo por retícula, `HalftonePhoto`), com transição macia entre a foto e a fibra |
 | Fotos de gente e de lugar | Inteiras, com o canto de hoje: feed, grade, perfil, estabelecimento, galeria |
 | Forma | Cantos de hoje (`AppRadius`). Nada de redesenho quadrado |
 | Navbar | Fora deste plano. Foi refeita à parte, só com ícones: `DESIGN_SYSTEM.md` §10 |
@@ -89,8 +89,8 @@ Cada parte tem arquivos próprios. Ninguém mexe no arquivo do outro nem na base
 `screens/explore/explore_screen.dart`
 
 - Título na largura toda; abas com contagem; títulos de bloco.
-- Categorias com nome grande e **papel rasgado**.
-- Resultado de rolês com a miniatura **rasgada**.
+- Categorias com nome grande e foto em **retícula**.
+- Resultado de rolês com a miniatura em **retícula**.
 
 ### 5. Evento
 `screens/events/event_detail_screen.dart`, `widgets/cards/users/map_event.dart`,
@@ -200,7 +200,7 @@ visor e a gravação só foram conferidos por cena, falta ver num aparelho.
 Ficou combinado entrar aos poucos. Já desenhado e fora desta entrega:
 
 - Cantos retos em cartões, botões e campos.
-- Rasgo nos cartazes da aba Rolês (`EventPosterCard.torn`, desligado).
+- Retícula nos cartazes da aba Rolês (`EventPosterCard.halftone`, desligado).
 - Hora da medição de lotação ("às 22h"): a API ainda não devolve.
 - Colagem de fotos na apresentação e na tela inicial.
 - Reenviar o código na confirmação de e-mail e erro de login junto do campo.

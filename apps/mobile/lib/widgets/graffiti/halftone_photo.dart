@@ -9,8 +9,8 @@ import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 
-/// Foto de evento impressa em retícula de duas tintas, para combinar com os
-/// cartazes que já vêm prontos.
+/// Foto impressa em retícula de duas tintas, como cartaz de rua. Usada no muro
+/// do onboarding e nas fotos do EXPLORAR.
 ///
 /// O truque é o da gráfica: soma a foto com uma trama de pontos e estoura o
 /// contraste. Onde a foto é clara os pontos se juntam, onde é escura somem.
@@ -18,19 +18,31 @@ import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 /// seriam duas camadas por cartaz enquanto o muro inteiro se mexe.
 ///
 /// Não usa `VibesterImage` porque aqui a espera e a falha têm resposta melhor
-/// que esqueleto: o cartaz pronto ([fallback]) já está no lugar.
+/// que esqueleto: o [fallback] já está no lugar.
 class HalftonePhoto extends StatefulWidget {
-  final String url;
+  /// URL remota ou asset (`assets/...`). Qualquer outra coisa fica no
+  /// [fallback].
+  final String source;
+
   final Color dark;
   final Color light;
   final Widget fallback;
 
+  /// Pontos menores e contraste mais baixo: a foto continua reconhecível num
+  /// bloco pequeno. Sem isso, a impressão é a dos cartazes do onboarding.
+  final bool soft;
+
+  /// Alinhamento do recorte da foto na caixa.
+  final Alignment alignment;
+
   const HalftonePhoto({
     super.key,
-    required this.url,
+    required this.source,
     required this.dark,
     required this.light,
     required this.fallback,
+    this.soft = false,
+    this.alignment = Alignment.center,
   });
 
   @override
@@ -39,30 +51,32 @@ class HalftonePhoto extends StatefulWidget {
 
 class _HalftonePhotoState extends State<HalftonePhoto> {
   /// Peso da trama na mistura: mais que isto e o rosto vira ponto.
-  static const _screen = 0.36;
-  static const _contrast = 2.5;
+  double get _screen => widget.soft ? 0.24 : 0.36;
+  double get _contrast => widget.soft ? 1.7 : 2.5;
   static const _middle = 0.4;
 
   /// Pixels da trama por ponto lógico.
-  static const _screenScale = 3.2;
+  double get _screenScale => widget.soft ? 5.2 : 3.2;
 
-  static const _gray = [
-    0.299 * _contrast,
-    0.587 * _contrast,
-    0.114 * _contrast,
-  ];
-  static const _offset = 255 * (0.5 - _contrast * _middle);
-  static const _threshold = ColorFilter.matrix([
-    ..._gray, 0, _offset, //
-    ..._gray, 0, _offset, //
-    ..._gray, 0, _offset, //
-    0, 0, 0, 1, 0,
-  ]);
+  ColorFilter get _threshold {
+    final gray = [0.299 * _contrast, 0.587 * _contrast, 0.114 * _contrast];
+    final offset = 255 * (0.5 - _contrast * _middle);
+    return ColorFilter.matrix([
+      ...gray, 0, offset, //
+      ...gray, 0, offset, //
+      ...gray, 0, offset, //
+      0, 0, 0, 1, 0,
+    ]);
+  }
 
   ImageStream? _stream;
   ImageStreamListener? _listener;
   ui.Image? _print;
-  String? _requested;
+  bool _requested = false;
+
+  /// Muda a cada troca de foto ou de tinta: a impressão antiga que terminar
+  /// depois disso é descartada.
+  int _job = 0;
 
   ColorFilter get _inks {
     List<double> channel(double from, double to) => [
@@ -79,11 +93,18 @@ class _HalftonePhotoState extends State<HalftonePhoto> {
   @override
   void didUpdateWidget(HalftonePhoto old) {
     super.didUpdateWidget(old);
-    if (old.url == widget.url) return;
+    if (old.source == widget.source &&
+        old.dark == widget.dark &&
+        old.light == widget.light &&
+        old.soft == widget.soft &&
+        old.alignment == widget.alignment) {
+      return;
+    }
+    _job++;
     _stopListening();
     _print?.dispose();
     _print = null;
-    _requested = null;
+    _requested = false;
   }
 
   @override
@@ -101,22 +122,30 @@ class _HalftonePhotoState extends State<HalftonePhoto> {
 
   /// Pede a foto uma vez, quando o tamanho do cartaz já é conhecido.
   void _request(Size box, double pixelRatio) {
-    if (_requested == widget.url ||
-        box.isEmpty ||
-        !widget.url.startsWith('http')) {
+    if (_requested || box.isEmpty) return;
+
+    final source = widget.source;
+    final ImageProvider provider;
+    if (source.startsWith('http')) {
+      provider = CachedNetworkImageProvider(
+        source,
+        cacheManager: VibesterImageCache.manager,
+      );
+    } else if (source.startsWith('assets/')) {
+      provider = AssetImage(source);
+    } else {
       return;
     }
-    _requested = widget.url;
+    _requested = true;
+    final job = _job;
 
-    final provider = CachedNetworkImageProvider(
-      widget.url,
-      cacheManager: VibesterImageCache.manager,
-    );
     _listener = ImageStreamListener((info, _) {
       _stopListening();
-      unawaited(_develop(info, box, pixelRatio, widget.url));
+      unawaited(_develop(info, box, pixelRatio, job));
     }, onError: (_, _) => _stopListening());
-    _stream = ResizeImage.resizeIfNeeded(
+    // O stream é guardado antes de ouvir: foto já em memória responde na hora,
+    // e o ouvinte precisa conseguir se remover.
+    final stream = _stream = ResizeImage.resizeIfNeeded(
       VibesterImageCache.decodeWidth(
         boxWidth: box.width,
         boxHeight: box.height,
@@ -125,20 +154,21 @@ class _HalftonePhotoState extends State<HalftonePhoto> {
       ),
       null,
       provider,
-    ).resolve(createLocalImageConfiguration(context))..addListener(_listener!);
+    ).resolve(createLocalImageConfiguration(context));
+    stream.addListener(_listener!);
   }
 
   Future<void> _develop(
     ImageInfo info,
     Size box,
     double pixelRatio,
-    String url,
+    int job,
   ) async {
     ui.Image? screen;
     try {
       final data = await rootBundle.load(OnboardingPrints.screen);
       screen = await decodeImageFromList(data.buffer.asUint8List());
-      if (!mounted || widget.url != url) return;
+      if (!mounted || _job != job) return;
 
       final area = Offset.zero & (box * pixelRatio);
       final recorder = ui.PictureRecorder();
@@ -150,13 +180,14 @@ class _HalftonePhotoState extends State<HalftonePhoto> {
         rect: area,
         image: info.image,
         fit: BoxFit.cover,
+        alignment: widget.alignment,
       );
       final tile = pixelRatio / _screenScale;
       canvas
         ..drawRect(
           area,
           Paint()
-            ..color = const Color.fromRGBO(0, 0, 0, _screen)
+            ..color = Color.fromRGBO(0, 0, 0, _screen)
             ..shader = ImageShader(
               screen,
               TileMode.repeated,
@@ -174,13 +205,13 @@ class _HalftonePhotoState extends State<HalftonePhoto> {
         area.height.ceil(),
       );
       picture.dispose();
-      if (!mounted || widget.url != url) {
+      if (!mounted || _job != job) {
         print.dispose();
         return;
       }
       setState(() => _print = print);
     } catch (e) {
-      debugPrint('Não foi possível imprimir a foto do evento: $e');
+      debugPrint('Não foi possível imprimir a foto: $e');
     } finally {
       screen?.dispose();
       info.dispose();
