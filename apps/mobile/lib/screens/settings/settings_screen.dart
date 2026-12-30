@@ -64,9 +64,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
     );
   }
 
+  Future<void> _setFavoritesShown(bool shown) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final saved = await context.read<UserProvider>().setFavoritesHidden(!shown);
+    if (saved || !mounted) return;
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Não deu pra salvar. Tenta de novo.')),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final favoritesHidden = context.select<UserProvider, bool?>(
+      (p) => p.user?.favoritesHidden,
+    );
     final themeProvider = context.watch<ThemeProvider>();
     final preferences = context.watch<PreferencesProvider>();
 
@@ -94,6 +106,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
               onTap: () =>
                   Navigator.pushNamed(context, AppRoutes.blockedAccounts),
             ),
+            // Só com o valor do servidor em mãos: um palpite aqui diria que os
+            // favoritos estão escondidos sem estarem.
+            if (favoritesHidden != null)
+              _SwitchRow(
+                icon: Icons.storefront_outlined,
+                label: 'Mostrar meus lugares favoritos no perfil',
+                value: !favoritesHidden,
+                onChanged: _setFavoritesShown,
+              ),
 
             const SettingsGroupLabel('Aparência'),
             _SwitchRow(

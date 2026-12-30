@@ -100,6 +100,24 @@ void main() {
     expect(places.favorites, hasLength(1));
   });
 
+  test('esconder favoritos grava só isso, e volta atrás sem rede', () async {
+    final user = UserProvider()
+      ..setUser(
+        UserModel.fromProfileJson({
+          'name': 'Ana',
+          'favoritesHidden': false,
+        }, accountId: 'conta'),
+      );
+    final saving = user.setFavoritesHidden(true);
+    expect(user.user!.favoritesHidden, isTrue);
+    expect(await saving, isTrue);
+    expect(sent.single, {'favoritesHidden': true});
+
+    offline = true;
+    expect(await user.setFavoritesHidden(false), isFalse);
+    expect(user.user!.favoritesHidden, isTrue);
+  });
+
   test('envio que falha é tentado de novo', () async {
     final (sync, places) = device();
     await sync.push();

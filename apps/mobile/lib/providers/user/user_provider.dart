@@ -15,6 +15,11 @@ class UserProvider extends ChangeNotifier {
 
   void setUser(UserModel user) {
     final photoChanged = _user != null && _user!.fotoPerfil != user.fotoPerfil;
+    // As respostas de edição (nome, bio, foto) não trazem estes dois.
+    if (_user?.accountId == user.accountId) {
+      user.favoritePlaceIds ??= _user?.favoritePlaceIds;
+      user.favoritesHidden ??= _user?.favoritesHidden;
+    }
     _user = user;
     // A sessão salva é a do dia do login. Sem isto, quem trocasse a foto e
     // reabrisse o app veria a antiga na navbar até passar pelo perfil. Se a
@@ -89,6 +94,32 @@ class UserProvider extends ChangeNotifier {
           ..favoritePlaceIds = placesBefore;
       }
     });
+  }
+
+  /// Esconde ou mostra os favoritos a quem visita o perfil. A tela muda na hora
+  /// e volta atrás se o servidor não gravar; devolve se gravou.
+  Future<bool> setFavoritesHidden(bool hidden) {
+    final accountId = _user?.accountId;
+    void show(bool value) {
+      if (_user == null || _user!.accountId != accountId) return;
+      _user!.favoritesHidden = value;
+      notifyListeners();
+    }
+
+    show(hidden);
+    final sent = _publishing.then((_) async {
+      if (_user == null || _user!.accountId != accountId) return false;
+      try {
+        await UserService().updateTaste(favoritesHidden: hidden);
+        return true;
+      } catch (e) {
+        debugPrint('Não foi possível mudar quem vê os favoritos: $e');
+        show(!hidden);
+        return false;
+      }
+    });
+    _publishing = sent;
+    return sent;
   }
 
   /// Ajuste local do contador do perfil depois de publicar ou excluir, sem

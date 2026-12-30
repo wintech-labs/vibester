@@ -49,6 +49,10 @@ class UserModel {
   /// Lugares favoritos gravados no perfil, do mais antigo para o mais novo.
   /// Nulo é "não sei": sessão lida do aparelho ou servidor sem este campo.
   List<String>? favoritePlaceIds;
+
+  /// Se os outros deixam de ver os favoritos. Só vem no próprio perfil; nulo é
+  /// "não sei", como em [favoritePlaceIds].
+  bool? favoritesHidden;
   String createdAt;
   String updatedAt;
 
@@ -72,6 +76,7 @@ class UserModel {
     this.cidade = '',
     this.vibe,
     this.favoritePlaceIds,
+    this.favoritesHidden,
     this.createdAt = '',
     this.updatedAt = '',
   });
@@ -108,6 +113,7 @@ class UserModel {
       fotoPerfil: json['avatarUrl'] ?? '',
       vibe: json['vibe'],
       favoritePlaceIds: (json['favoritePlaceIds'] as List?)?.cast<String>(),
+      favoritesHidden: json['favoritesHidden'],
       email: '',
       dataNascimento: '',
       createdAt: json['createdAt'] ?? '',

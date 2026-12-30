@@ -194,7 +194,7 @@ def perfil(conta):
         dados = de_producao(f'/user/users/profile/{conta}') or contas.get(conta) or {
             'accountId': conta, 'name': 'Conta de teste', 'username': 'teste', 'bio': '',
             'avatarUrl': None, 'followers': 0, 'following': 0}
-    dados = {'vibe': None, 'favoritePlaceIds': [], **dados, 'profileId': conta, **perfis_editados.get(conta, {})}
+    dados = {'vibe': None, 'favoritePlaceIds': [], 'favoritesHidden': False, **dados, 'profileId': conta, **perfis_editados.get(conta, {})}
     dados['totalPosts'] = len([p for p in posts if p['userId'] == conta])
     dados['followers'] = (dados.get('followers') or 0) + sum(
         1 if alvos[conta] else -1 for alvos in seguindo.values() if conta in alvos)
@@ -361,6 +361,8 @@ def rota(metodo, url, corpo, conta, host):
                 if r[1] != conta:
                     dados['vibe'] = dados['vibe'] or vibe_semeada(r[1])
                     dados['favoritePlaceIds'] = dados['favoritePlaceIds'] or favoritos_semeados(r[1])
+                    if dados.pop('favoritesHidden'):
+                        del dados['favoritePlaceIds']
                 return dados
             if r[1] == 'taste':
                 perfis_editados.setdefault(conta, {}).update(corpo)

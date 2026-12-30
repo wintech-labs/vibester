@@ -1,7 +1,9 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
 import 'package:mobile/screens/settings/settings_screen.dart';
+import 'package:mobile/service/api_client.dart';
 import 'package:mobile/service/preferences/preferences_service.dart';
 
 import '../helpers/pump_app.dart';
@@ -70,6 +72,35 @@ void main() {
     // E a escolha foi gravada para o próximo boot.
     final reloaded = await PreferencesService.load();
     expect(reloaded.swipeBetweenTabs, isFalse);
+  });
+
+  testWidgets('favoritos no perfil: some sem saber, e volta atrás sem rede', (
+    tester,
+  ) async {
+    const rotulo = 'Mostrar meus lugares favoritos no perfil';
+    await abrirAjustes(tester);
+    expect(find.text(rotulo), findsNothing);
+
+    final api = InterceptorsWrapper(
+      onRequest: (options, handler) =>
+          handler.reject(DioException(requestOptions: options)),
+    );
+    ApiClient.dio.interceptors.insert(0, api);
+    addTearDown(() => ApiClient.dio.interceptors.remove(api));
+
+    await pumpScreen(
+      tester,
+      SettingsScreen(key: UniqueKey()),
+      size: const Size(390, 1600),
+      user: fakeUser()..favoritesHidden = false,
+    );
+    expect(ligado(tester, rotulo), isTrue);
+
+    await tester.tap(interruptorDe(rotulo));
+    await tester.pumpAndSettle();
+    expect(ligado(tester, rotulo), isTrue);
+    expect(find.text('Não deu pra salvar. Tenta de novo.'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('abre mostrando o que estava salvo', (tester) async {
