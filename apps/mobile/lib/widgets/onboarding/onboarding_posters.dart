@@ -13,7 +13,9 @@ import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
 import 'package:mobile/widgets/onboarding/poster_parts.dart';
 
 // ===========================================================================
-// Os quatro cartazes, em ordem: problema → a cidade → o seu gosto → o convite.
+// Os cartazes de texto e foto, em ordem: problema → a cidade → o seu gosto →
+// (os lugares → a caixa da vibe) → o convite. Os dois do meio têm arquivo
+// próprio: `places_poster.dart` e `vibe_box_poster.dart`.
 //
 // O Vibester é apresentado pelo que resolve, não por lista de funções. Texto e
 // composição de cada cartaz mudam só aqui.
@@ -299,7 +301,7 @@ class TastePoster extends StatelessWidget {
   }
 }
 
-/// 4. O convite. O texto avisa o motivo antes de o sistema pedir a localização.
+/// 6. O convite. O texto avisa o motivo antes de o sistema pedir a localização.
 class InvitePoster extends StatelessWidget {
   final PosterScope scope;
 

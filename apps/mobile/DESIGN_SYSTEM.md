@@ -181,7 +181,7 @@ O onboarding é a exceção inteira: ali tudo é cartaz.
 
 ### Onboarding — cartaz sobre cartaz
 
-Quatro cartazes colados um em cima do outro (`widgets/onboarding/`). Avançar
+Seis cartazes colados um em cima do outro (`widgets/onboarding/`). Avançar
 rasga o de cima, voltar cola de novo. Só o botão, o "Pular" e o voltar do
 sistema trocam de cartaz: arrastar a tela não faz nada.
 
@@ -196,7 +196,16 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
   escuro e preta no colorido. Leia `context.colors` de dentro do `builder`.
 - **Muro sem invenção.** Os cartazes da cidade são eventos reais; sem evento,
   mostram só o tipo de rolê, sem data.
-- **"Reduzir movimento"** troca o cartaz inteiro na hora.
+- **Três lugares, uma vibe.** O quarto cartaz (`PlacesPoster`) mostra os lugares
+  que combinam com o gosto marcado; com menos de seis, completa com o resto da
+  cidade. Os três escolhidos viram favoritos da conta, e a vibe sai de
+  `vibeOf` (`utils/vibe.dart`), a mesma conta do perfil. O logo do lugar fica
+  nas cores dele: é por onde a pessoa o reconhece.
+- **A caixa** (`VibeBoxPoster`) só abre no toque e só aparece para quem escolheu
+  os três. Uma linha do tempo só, descrita no topo do arquivo. Vibe nova em
+  `Vibe` já funciona nela, com cor e mascote.
+- **"Reduzir movimento"** troca o cartaz inteiro na hora, e a caixa já abre
+  revelada.
 
 ---
 
@@ -225,6 +234,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
 | `PublicationCard` | `cards/feed/` | post do feed |
 | `UserRow` | `cards/users/` | uma pessoa numa lista (busca, seguidores, seguindo) — leva ao perfil |
 | `ProfileCounters` | `cards/users/` | posts / seguidores / seguindo; os dois últimos abrem a listagem de gente |
+| `VibeCard` | `cards/users/` | a vibe da pessoa no perfil: cor, cena e mascote próprios. O mascote passa da borda de cima (`overhang`) |
 | `LikeHeart` | `motion/` | coração de curtida que anima quando `liked` muda (estouro ao curtir, recuo ao descurtir) — use em todo botão de curtir |
 | `DoubleTapLike` | `motion/` | toque duplo na mídia do post: só curte, com coração grande no centro |
 | `AppCamera` | `media/camera/` | câmera do app: preview, flash, lente, zoom, foco e todos os estados (sempre no tema escuro) |
@@ -247,6 +257,7 @@ micro  140ms  → botão, ícone, toggle
 ui     280ms  → card, navegação, sheet, filtro
 expressive 550ms → hero, celebração
 rip    720ms  → um cartaz inteiro rasgado, só no onboarding
+2,8s          → a caixa da vibe, uma vez na vida (`VibeBoxPoster.openDuration`)
 ```
 
 Entrada (350ms) mais expressiva que saída (180ms). Springs reais

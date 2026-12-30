@@ -5,9 +5,13 @@ import 'package:mobile/service/api_endpoints.dart';
 import 'package:mobile/service/api_error.dart';
 
 class PlaceService {
-  Future<List<PlaceModel>> getPlaces() async {
+  /// [limit] é o tamanho da página (a API aceita até 100 e usa 20 sem ele).
+  Future<List<PlaceModel>> getPlaces({int? limit}) async {
     try {
-      final response = await ApiClient.dio.get(ApiEndpoints.establishments());
+      final response = await ApiClient.dio.get(
+        ApiEndpoints.establishments(),
+        queryParameters: {'limit': ?limit},
+      );
       return _parsePage(response.data);
     } on DioException catch (e) {
       throw Exception(apiErrorMessage(e, 'Erro ao buscar estabelecimentos'));

@@ -19,7 +19,8 @@ class PosterScope {
   /// Entrada do cartaz, tocada uma vez só.
   final AnimationController intro;
 
-  final VoidCallback onNext;
+  /// Nulo enquanto falta alguma coisa para seguir: o botão fica apagado.
+  final VoidCallback? onNext;
 
   /// Nulo no último, que não tem o que pular.
   final VoidCallback? onSkip;

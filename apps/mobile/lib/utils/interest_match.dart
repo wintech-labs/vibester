@@ -67,6 +67,37 @@ Interest? interestForPlace(PlaceModel place, List<Interest> interests) =>
 Interest? interestForEvent(EventModel event, List<Interest> interests) =>
     _first(interests, (i) => eventFitsInterest(event, i));
 
+/// Os lugares na ordem do gosto: primeiro os que combinam com [interests],
+/// depois o resto, cada parte do mais bem avaliado para o menos.
+///
+/// Os que combinam saem um de cada interesse por vez. Em sequência, os bares,
+/// que são a maioria, empurrariam para o fim o único lugar de games.
+({List<PlaceModel> matches, List<PlaceModel> others}) placesByTaste(
+  List<PlaceModel> places,
+  List<Interest> interests,
+) {
+  final ranked = [...places]
+    ..sort((a, b) => b.avaliacao.compareTo(a.avaliacao));
+  final queues = [
+    for (final interest in interests)
+      [
+        for (final place in ranked)
+          if (placeFitsInterest(place, interest)) place,
+      ],
+  ];
+
+  final matches = <PlaceModel>{};
+  for (var i = 0; queues.any((queue) => i < queue.length); i++) {
+    for (final queue in queues) {
+      if (i < queue.length) matches.add(queue[i]);
+    }
+  }
+  return (
+    matches: matches.toList(),
+    others: ranked.where((place) => !matches.contains(place)).toList(),
+  );
+}
+
 Interest? _first(List<Interest> interests, bool Function(Interest) test) {
   for (final interest in interests) {
     if (test(interest)) return interest;

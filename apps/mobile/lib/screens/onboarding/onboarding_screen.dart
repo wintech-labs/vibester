@@ -3,25 +3,31 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/models/user/interest_model.dart';
 import 'package:mobile/providers/events/events_list_provider.dart';
 import 'package:mobile/providers/place/nearby_provider.dart';
 import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/service/auth_storage_service.dart';
+import 'package:mobile/service/places/place_service.dart';
 import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/interest_match.dart';
+import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/widgets/graffiti/poster_rip.dart';
 import 'package:mobile/widgets/onboarding/onboarding_posters.dart';
 import 'package:mobile/widgets/onboarding/onboarding_prints.dart';
+import 'package:mobile/widgets/onboarding/places_poster.dart';
 import 'package:mobile/widgets/onboarding/poster_parts.dart';
+import 'package:mobile/widgets/onboarding/vibe_box_poster.dart';
 import 'package:provider/provider.dart';
 
 // ===========================================================================
 // ONBOARDING — última etapa do cadastro (`EtapaCadastro.apresentacao`).
 //
-// Quatro cartazes colados um em cima do outro. Avançar rasga o de cima; voltar
+// Seis cartazes colados um em cima do outro. Avançar rasga o de cima; voltar
 // cola de novo. `_rip` vai de 0 (cartaz inteiro) a 1 (arrancado), e só o botão,
 // o "Pular" e o voltar do sistema o movem: arrastar a tela não faz nada.
 //
@@ -29,11 +35,18 @@ import 'package:provider/provider.dart';
 // (`_top`) e a de baixo (`_under`). Por isso "pular" vai direto ao último
 // cartaz com um rasgo só, sem varrer os do meio.
 //
+// Os três lugares escolhidos viram os favoritos da conta, e deles sai a vibe
+// (`vibeOf`, a mesma conta do perfil). Quem pula os lugares não passa pela
+// caixa: ela não teria o que mostrar.
+//
 // É no último que a localização é pedida, com o motivo escrito, então nem quem
 // pula deixa de ver por que o app quer o GPS.
 // ===========================================================================
 class OnboardingScreen extends StatefulWidget {
-  const OnboardingScreen({super.key});
+  /// De onde vêm os lugares para favoritar. Só os testes trocam.
+  final Future<List<PlaceModel>> Function()? loadPlaces;
+
+  const OnboardingScreen({super.key, this.loadPlaces});
 
   @override
   State<OnboardingScreen> createState() => _OnboardingScreenState();
@@ -41,8 +54,10 @@ class OnboardingScreen extends StatefulWidget {
 
 class _OnboardingScreenState extends State<OnboardingScreen>
     with TickerProviderStateMixin {
-  static const _total = 4;
+  static const _total = 6;
   static const _taste = 2;
+  static const _wall = 3;
+  static const _box = 4;
 
   late final AnimationController _rip;
   late final List<AnimationController> _intros;
@@ -69,6 +84,22 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       if (interest.selected) interest.id,
   };
 
+  /// Todos os lugares, ou nulo enquanto carregam.
+  List<PlaceModel>? _places;
+  ({List<PlaceModel> matches, List<PlaceModel> others}) _byTaste = (
+    matches: const [],
+    others: const [],
+  );
+
+  /// Os escolhidos, na ordem do toque: é ela que desempata a vibe.
+  final List<PlaceModel> _picks = [];
+
+  /// Tentou marcar um quarto lugar.
+  bool _tooMany = false;
+
+  /// Nula até a pessoa mandar descobrir.
+  Vibe? _vibe;
+
   @override
   void initState() {
     super.initState();
@@ -84,6 +115,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       if (!mounted) return;
       context.read<EventsListProvider>().fetchEvents();
       context.read<PlaceListProvider>().fetchPlaces();
+      _loadPlaces();
       _open(0);
     });
   }
@@ -129,9 +161,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   void _turnTo(int target) {
     final forward = target > _page;
     HapticFeedback.mediumImpact();
-    if (_page == _taste) unawaited(_saveInterests());
-
     setState(() {
+      if (_page == _taste) _leaveTaste();
       _top = math.min(_page, target);
       _under = math.max(_page, target);
       _shape = PosterRip(seed: 5 + _top * 31);
@@ -162,8 +193,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     if (_moving || target == _page || target < 0 || target >= _total) return;
 
     if (context.reduceMotion) {
-      if (_page == _taste) unawaited(_saveInterests());
       setState(() {
+        if (_page == _taste) _leaveTaste();
         _page = target;
         _clear();
       });
@@ -180,6 +211,82 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   void _toggle(String id) => setState(() {
     if (!_selected.remove(id)) _selected.add(id);
   });
+
+  void _leaveTaste() {
+    unawaited(_saveInterests());
+    _sortPlaces();
+  }
+
+  Future<void> _loadPlaces() async {
+    if (_places != null) setState(() => _places = null);
+    final provider = context.read<PlaceListProvider>();
+    List<PlaceModel> places;
+    try {
+      // A listagem do provider é a primeira página; aqui entram todos.
+      places =
+          await (widget.loadPlaces?.call() ??
+              PlaceService().getPlaces(limit: 100));
+    } catch (e) {
+      debugPrint('Não foi possível carregar os lugares: $e');
+      places = provider.places;
+    }
+    if (!mounted) return;
+    setState(() {
+      _places = places;
+      _sortPlaces();
+    });
+  }
+
+  void _sortPlaces() {
+    _byTaste = placesByTaste(_places ?? const [], [
+      for (final interest in defaultInterests)
+        if (_selected.contains(interest.id)) interest,
+    ]);
+    // Trocou de gosto e o lugar saiu da lista: não pode seguir marcado sem
+    // aparecer.
+    final shown = PlacesPoster.shown(_byTaste.matches, _byTaste.others);
+    _picks.removeWhere((place) => !shown.contains(place));
+    _tooMany = false;
+  }
+
+  void _pick(PlaceModel place) {
+    if (_picks.contains(place)) {
+      HapticFeedback.selectionClick();
+      setState(() {
+        _picks.remove(place);
+        _tooMany = false;
+      });
+    } else if (_picks.length < PlacesPoster.goal) {
+      HapticFeedback.selectionClick();
+      setState(() => _picks.add(place));
+    } else {
+      HapticFeedback.heavyImpact();
+      setState(() => _tooMany = true);
+    }
+  }
+
+  /// Grava os favoritos e leva à caixa. Favorito que não está entre os
+  /// escolhidos é de uma passada anterior por este cartaz: sai.
+  void _discover() {
+    if (_moving) return;
+    final provider = context.read<PlaceListProvider>();
+    for (final place in provider.favorites) {
+      provider.toggleFavorite(place);
+    }
+    _picks.forEach(provider.toggleFavorite);
+
+    final vibe = vibeOf(
+      favorites: provider.favorites,
+      events: context.read<EventsListProvider>().checkIns,
+      places: provider.places,
+    );
+    // Nenhum dos três diz a que veio: melhor seguir do que abrir caixa vazia.
+    _vibe = vibe == Vibe.nenhuma ? null : vibe;
+    _goTo(_vibe == null ? _total - 1 : _box);
+  }
+
+  /// Voltar do convite pula a caixa de quem não a abriu.
+  void _back() => _goTo(_page - 1 == _box && _vibe == null ? _wall : _page - 1);
 
   Future<void> _saveInterests() async {
     for (final interest in defaultInterests) {
@@ -221,7 +328,11 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       index: i,
       total: _total,
       intro: _intros[i],
-      onNext: last ? _finish : () => _goTo(i + 1),
+      onNext: switch (i) {
+        _wall when !PlacesPoster.enough(_places) => () => _goTo(_total - 1),
+        _wall => _picks.length == PlacesPoster.goal ? _discover : null,
+        _ => last ? _finish : () => _goTo(i + 1),
+      },
       onSkip: last ? null : () => _goTo(_total - 1),
     );
     return switch (i) {
@@ -232,6 +343,17 @@ class _OnboardingScreenState extends State<OnboardingScreen>
         selected: _selected,
         onToggle: _toggle,
       ),
+      _wall => PlacesPoster(
+        scope: scope,
+        loading: _places == null,
+        matches: _byTaste.matches,
+        others: _byTaste.others,
+        picks: _picks,
+        tooMany: _tooMany,
+        onPick: _pick,
+        onRetry: _loadPlaces,
+      ),
+      _box => VibeBoxPoster(scope: scope, vibe: _vibe),
       _ => InvitePoster(scope: scope, busy: _asking),
     };
   }
@@ -244,7 +366,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
       // É a única rota da pilha aqui: deixar o voltar passar fecharia o app.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop && !_asking) _goTo(_page - 1);
+        if (!didPop && !_asking) _back();
       },
       child: AnnotatedRegion<SystemUiOverlayStyle>(
         // O alto do cartaz da cidade é papel claro; o dos outros, escuro.
