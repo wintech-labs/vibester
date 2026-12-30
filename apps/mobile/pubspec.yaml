@@ -119,6 +119,27 @@ flutter:
     - assets/img/logo/
     # Impressões do onboarding, geradas por tool/onboarding_prints.py.
     - assets/img/onboarding/
+    # Mascote das vibes do perfil (lib/utils/vibe.dart). Um a um, para as
+    # poses sem uso não pesarem no app.
+    - assets/img/icon-mascote/11_pensativo_2.png
+    - assets/img/icon-mascote/25_rindo_oculos.png
+    - assets/img/icon-mascote_atividades/17_ouvindo_musica_oculos.png
+    - assets/img/icon-mascote_atividades/18_tocando_guitarra.png
+    - assets/img/icon-mascote_atividades/19_curtindo_festa.png
+    - assets/img/icon-mascote_atividades/20_no_festival.png
+    - assets/img/icon-mascote_atividades/21_sendo_dj.png
+    - assets/img/icon-mascote_atividades/22_comendo_hamburguer.png
+    - assets/img/icon-mascote_atividades/23_fazendo_churrasco.png
+    - assets/img/icon-mascote_atividades/24_servindo_cafe.png
+    - assets/img/icon-mascote_atividades/25_comendo_doce.png
+    - assets/img/icon-mascote_atividades/26_enrolado_na_coberta.png
+    - assets/img/icon-mascote_atividades/27_vendo_filme.png
+    - assets/img/icon-mascote_atividades/28_jogando_com_headset.png
+    - assets/img/icon-mascote_atividades/29_lendo_de_oculos.png
+    - assets/img/icon-mascote_atividades/30_treinando.png
+    - assets/img/icon-mascote_atividades/31_fazendo_trilha.png
+    - assets/img/icon-mascote_atividades/32_viajando.png
+    - assets/img/icon-mascote_atividades/33_andando_de_skate.png
   fonts:
     # Títulos, nomes, botões e números. Fonte variável (largura 50–150, peso
     # 700–900) recortada para o latim e com a métrica centrada na caixa-alta —

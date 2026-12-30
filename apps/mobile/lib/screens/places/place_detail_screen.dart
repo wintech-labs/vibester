@@ -173,12 +173,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
   Widget _buildContent(BuildContext context, PlaceModel place) {
     final colors = context.colors;
     final provider = context.watch<PlaceListProvider>();
-    final saved =
-        provider.places
-            .where((p) => p.nome == place.nome)
-            .map((p) => p.isFavorite)
-            .firstOrNull ??
-        place.isFavorite;
+    final saved = provider.isFavorite(place);
 
     return NestedScrollView(
       headerSliverBuilder: (context, _) => [
@@ -259,7 +254,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
                           flex: 5,
                           child: _FollowButton(
                             active: saved,
-                            onTap: () => provider.toggleFavorite(place.nome),
+                            onTap: () => provider.toggleFavorite(place),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),

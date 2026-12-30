@@ -197,9 +197,8 @@ class _SaveButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Lê da lista, e não de [place]: um refresh troca os objetos.
     final saved = context.select<PlaceListProvider, bool>(
-      (p) => p.places.any((other) => other.id == place.id && other.isFavorite),
+      (p) => p.isFavorite(place),
     );
 
     return IconButton(
@@ -211,7 +210,7 @@ class _SaveButton extends StatelessWidget {
         saved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
       ),
       onPressed: () =>
-          context.read<PlaceListProvider>().toggleFavorite(place.nome),
+          context.read<PlaceListProvider>().toggleFavorite(place),
     );
   }
 }

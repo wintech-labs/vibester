@@ -32,6 +32,7 @@ import 'package:mobile/screens/user/other_users_profile_screen.dart';
 import 'package:mobile/screens/user/profile_editing_screen.dart';
 import 'package:mobile/screens/user/user_interests_screen.dart';
 import 'package:mobile/screens/user/user_profile_screen.dart';
+import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/widgets/cards/highlights/post_detail_screen.dart';
 
 import '../helpers/pump_app.dart';
@@ -316,7 +317,8 @@ void main() {
 
       expect(find.text('Ana Vibes'), findsOneWidget);
       expect(find.text('@@anavibes'), findsNothing); // não duplica o @
-      expect(find.text('Seus rolês'), findsOneWidget);
+      expect(find.text('Editar perfil'), findsOneWidget);
+      expect(find.text(Vibe.nenhuma.nome), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

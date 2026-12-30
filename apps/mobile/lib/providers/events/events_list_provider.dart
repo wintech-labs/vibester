@@ -22,6 +22,29 @@ class EventsListProvider extends ChangeNotifier {
 
   List<EventModel> get checkIns => _checkIns;
 
+  String? _accountId;
+  bool _checkInsLoaded = false;
+
+  /// Troca de conta: as presenças da anterior não podem aparecer na próxima.
+  /// Não notifica porque quem chama já está reconstruindo a árvore.
+  void setAccount(String? accountId) {
+    if (accountId == _accountId) return;
+    _accountId = accountId;
+    _checkIns = [];
+    _checkInsLoaded = false;
+  }
+
+  /// Reflete na lista a presença que o usuário acabou de marcar ou desmarcar.
+  /// Se a lista ainda não foi buscada, a busca já traz a mudança.
+  void setCheckIn(EventModel event, {required bool confirmed}) {
+    if (!_checkInsLoaded) return;
+    _checkIns = [
+      ..._checkIns.where((e) => e.id != event.id),
+      if (confirmed) event,
+    ];
+    notifyListeners();
+  }
+
   /// Ver [PlaceListProvider.fetchPlaces] para a lógica de staleness: reusa os
   /// dados em memória enquanto estiverem dentro da janela de validade, e
   /// refaz a busca automaticamente após esse período ou quando [force].
@@ -49,7 +72,7 @@ class EventsListProvider extends ChangeNotifier {
     required String userId,
     bool force = false,
   }) async {
-    if (_checkIns.isNotEmpty && !force) {
+    if (_checkInsLoaded && !force) {
       return;
     }
 
@@ -58,7 +81,11 @@ class EventsListProvider extends ChangeNotifier {
     notifyListeners();
 
     try {
-      _checkIns = await _service.getUserCheckIns(userId);
+      final checkIns = await _service.getUserCheckIns(userId);
+      // A conta mudou no meio da busca: a resposta é da anterior.
+      if (_accountId != null && _accountId != userId) return;
+      _checkIns = checkIns;
+      _checkInsLoaded = true;
     } catch (e) {
       checkInsError = 'Não foi possível carregar os eventos confirmados';
     } finally {

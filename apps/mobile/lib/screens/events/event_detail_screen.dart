@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/models/event/event_model.dart';
+import 'package:mobile/providers/events/events_list_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/service/event/event_service.dart';
@@ -100,6 +101,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     if (userId == null || eventId == null || _isTogglingPresence) return;
 
     final confirmadoAntes = _event.isFavorite;
+    final eventsProvider = context.read<EventsListProvider>();
     setState(() {
       _isTogglingPresence = true;
       if (confirmadoAntes) {
@@ -121,8 +123,10 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       } else {
         await _eventService.checkIn(eventId: eventId, userId: userId);
       }
+      eventsProvider.setCheckIn(_event, confirmed: !confirmadoAntes);
     } catch (e) {
       final is409 = e.toString().contains('409');
+      if (is409) eventsProvider.setCheckIn(_event, confirmed: !confirmadoAntes);
       if (!is409 && mounted) {
         setState(() {
           // Voltar atrás por erro treme, nunca celebra.

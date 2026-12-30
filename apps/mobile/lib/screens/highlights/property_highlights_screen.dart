@@ -27,12 +27,16 @@ class PropertyHighlightsScreen extends StatefulWidget {
   /// perfil: cada quadrado da grade conta como um.
   final ValueChanged<int>? onCountChanged;
 
+  /// Vazio próprio de quem usa a grade. Sem ele, o padrão ocupa a tela.
+  final Widget? empty;
+
   const PropertyHighlightsScreen({
     super.key,
     this.accountId,
     this.placeId,
     this.asSliver = false,
     this.onCountChanged,
+    this.empty,
   });
 
   @override
@@ -165,11 +169,13 @@ class PropertyHighlightsScreenState extends State<PropertyHighlightsScreen>
 
     if (_highlights.isEmpty) {
       return _wrapBox(
-        const VibesterState(
-          headline: 'Nenhuma foto',
-          message: 'As publicações aparecem aqui em grade assim que existirem.',
-          icon: Icons.photo_camera_outlined,
-        ),
+        widget.empty ??
+            const VibesterState(
+              headline: 'Nenhuma foto',
+              message:
+                  'As publicações aparecem aqui em grade assim que existirem.',
+              icon: Icons.photo_camera_outlined,
+            ),
       );
     }
 

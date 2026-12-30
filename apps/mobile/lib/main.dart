@@ -403,11 +403,20 @@ class _MyAppState extends State<MyApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(create: (_) => PlaceListProvider()),
-        ChangeNotifierProvider(create: (_) => NearbyProvider()),
-        ChangeNotifierProvider(create: (_) => EventsListProvider()),
-        ChangeNotifierProvider(create: (_) => PublicationListProvider()),
         ChangeNotifierProvider.value(value: _userProvider),
+        // Favoritos e presenças são da conta: trocam junto com ela.
+        ChangeNotifierProxyProvider<UserProvider, PlaceListProvider>(
+          create: (_) => PlaceListProvider(),
+          update: (_, user, places) =>
+              places!..setAccount(user.user?.accountId),
+        ),
+        ChangeNotifierProvider(create: (_) => NearbyProvider()),
+        ChangeNotifierProxyProvider<UserProvider, EventsListProvider>(
+          create: (_) => EventsListProvider(),
+          update: (_, user, events) =>
+              events!..setAccount(user.user?.accountId),
+        ),
+        ChangeNotifierProvider(create: (_) => PublicationListProvider()),
         ChangeNotifierProvider.value(value: _notificationProvider),
         ChangeNotifierProvider.value(value: _themeProvider),
         ChangeNotifierProvider.value(value: _blockProvider),
