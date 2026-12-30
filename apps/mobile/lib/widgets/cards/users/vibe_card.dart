@@ -12,9 +12,11 @@ import 'package:mobile/widgets/motion/vibester_pressable.dart';
 /// [overhang] livre acima do cartão.
 class VibeCard extends StatelessWidget {
   final Vibe vibe;
-  final VoidCallback onTap;
 
-  const VibeCard({super.key, required this.vibe, required this.onTap});
+  /// Nulo no perfil dos outros, onde o cartão só informa.
+  final VoidCallback? onTap;
+
+  const VibeCard({super.key, required this.vibe, this.onTap});
 
   static const double overhang = 14;
   static const double _height = 108;
@@ -24,7 +26,7 @@ class VibeCard extends StatelessWidget {
     final type = context.typography;
 
     return Semantics(
-      button: true,
+      button: onTap != null,
       child: VibesterPressable(
         onTap: onTap,
         borderRadius: AppRadius.mdAll,

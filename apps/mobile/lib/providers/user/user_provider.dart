@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:mobile/models/user/user_model.dart';
 import 'package:mobile/service/api_client.dart';
 import 'package:mobile/service/auth_storage_service.dart';
+import 'package:mobile/service/user/user_service.dart';
+import 'package:mobile/utils/vibe.dart';
 
 class UserProvider extends ChangeNotifier {
   UserModel? _user;
@@ -51,6 +53,42 @@ class UserProvider extends ChangeNotifier {
         break;
     }
     notifyListeners();
+  }
+
+  Future<void> _publishing = Future.value();
+
+  /// Leva a vibe e os lugares favoritos ao perfil no servidor, para quem visita
+  /// vê-los. Só chama a API quando algo mudou. Um envio por vez, na ordem: em
+  /// paralelo, o mais velho poderia chegar por último e valer.
+  Future<void> publishTaste(Vibe vibe, List<String> placeIds) {
+    final accountId = _user?.accountId;
+    return _publishing = _publishing.then((_) async {
+      final user = _user;
+      final placesBefore = user?.favoritePlaceIds;
+      // Sem saber o que está gravado, gravar por cima pode apagar.
+      if (user == null || user.accountId != accountId || placesBefore == null) {
+        return;
+      }
+      final vibeBefore = user.vibe;
+      final vibeId = vibe == Vibe.nenhuma ? vibeBefore : vibe.name;
+      if (vibeId == vibeBefore && listEquals(placeIds, placesBefore)) return;
+
+      user
+        ..vibe = vibeId
+        ..favoritePlaceIds = placeIds;
+      try {
+        await UserService().updateTaste(
+          vibe: vibeId,
+          favoritePlaceIds: placeIds,
+        );
+      } catch (e) {
+        // Volta ao que está gravado: a próxima sincronização tenta de novo.
+        debugPrint('Não foi possível gravar a vibe e os favoritos: $e');
+        user
+          ..vibe = vibeBefore
+          ..favoritePlaceIds = placesBefore;
+      }
+    });
   }
 
   /// Ajuste local do contador do perfil depois de publicar ou excluir, sem

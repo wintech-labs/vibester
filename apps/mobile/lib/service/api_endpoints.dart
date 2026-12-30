@@ -32,6 +32,7 @@ class ApiEndpoints {
   static String getProfileById(String id) => '$baseUrl/user/users/profile/$id';
   static String updateInfo() => '$baseUrl/user/users/profile/info';
   static String updateBio() => '$baseUrl/user/users/profile/bio';
+  static String updateTaste() => '$baseUrl/user/users/profile/taste';
   static String updateAvatar() => '$baseUrl/user/users/profile/avatar';
   static String increaseFollowers() =>
       '$baseUrl/user/users/profile/followers/increase';

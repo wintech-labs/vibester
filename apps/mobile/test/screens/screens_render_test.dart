@@ -1,3 +1,4 @@
+import 'package:dio/dio.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/event/event_model.dart';
@@ -32,8 +33,10 @@ import 'package:mobile/screens/user/other_users_profile_screen.dart';
 import 'package:mobile/screens/user/profile_editing_screen.dart';
 import 'package:mobile/screens/user/user_interests_screen.dart';
 import 'package:mobile/screens/user/user_profile_screen.dart';
+import 'package:mobile/service/api_client.dart';
 import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/widgets/cards/highlights/post_detail_screen.dart';
+import 'package:mobile/widgets/cards/users/vibe_card.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -291,6 +294,56 @@ void main() {
         user: fakeUser(),
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('OtherUsersProfileScreen mostra a vibe e os favoritos', (
+      tester,
+    ) async {
+      String? vibe = 'rock';
+      final api = InterceptorsWrapper(
+        onRequest: (options, handler) => handler.resolve(
+          Response(
+            requestOptions: options,
+            statusCode: 200,
+            data: options.path.contains('/profile/')
+                ? {
+                    'name': 'Bia',
+                    'username': 'bia',
+                    'vibe': vibe,
+                    'favoritePlaceIds': vibe == null ? null : ['p1', 'sumiu'],
+                  }
+                : options.path.endsWith('/establishments')
+                ? {
+                    'data': [
+                      {'id': 'p1', 'name': 'Folks'},
+                    ],
+                  }
+                : options.path.contains('/user/')
+                ? <String, dynamic>{}
+                : <dynamic>[],
+          ),
+        ),
+      );
+      ApiClient.dio.interceptors.insert(0, api);
+      addTearDown(() => ApiClient.dio.interceptors.remove(api));
+
+      Future<void> open() => pumpScreen(
+        tester,
+        OtherUsersProfileScreen(key: UniqueKey(), accountId: 'outro-1'),
+        user: fakeUser(),
+      );
+      await open();
+      expect(find.text('Bia'), findsOneWidget);
+      expect(find.text(Vibe.rock.nome), findsOneWidget);
+      expect(find.text('Folks'), findsOneWidget);
+      expect(find.text('Ver tudo'), findsNothing);
+      expect(tester.takeException(), isNull);
+
+      vibe = null;
+      await open();
+      expect(find.text('Bia'), findsOneWidget);
+      expect(find.byType(VibeCard), findsNothing);
+      expect(find.text('Lugares favoritos'), findsNothing);
     });
 
     testWidgets('EmailConfirmScreen renderiza', (tester) async {

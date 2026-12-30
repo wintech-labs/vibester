@@ -15,6 +15,7 @@ import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/interest_match.dart';
+import 'package:mobile/utils/profile_sync.dart';
 import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/widgets/graffiti/poster_rip.dart';
 import 'package:mobile/widgets/onboarding/onboarding_posters.dart';
@@ -282,6 +283,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
     );
     // Nenhum dos três diz a que veio: melhor seguir do que abrir caixa vazia.
     _vibe = vibe == Vibe.nenhuma ? null : vibe;
+    unawaited(ProfileSync.of(context).push());
     _goTo(_vibe == null ? _total - 1 : _box);
   }
 

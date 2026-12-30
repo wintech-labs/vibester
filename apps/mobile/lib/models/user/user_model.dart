@@ -42,6 +42,13 @@ class UserModel {
   String telefone;
   String dataNascimento;
   String cidade;
+
+  /// Id da vibe gravada no perfil (`Vibe.name`), ou nulo se não há.
+  String? vibe;
+
+  /// Lugares favoritos gravados no perfil, do mais antigo para o mais novo.
+  /// Nulo é "não sei": sessão lida do aparelho ou servidor sem este campo.
+  List<String>? favoritePlaceIds;
   String createdAt;
   String updatedAt;
 
@@ -63,6 +70,8 @@ class UserModel {
     this.telefone = '',
     required this.dataNascimento,
     this.cidade = '',
+    this.vibe,
+    this.favoritePlaceIds,
     this.createdAt = '',
     this.updatedAt = '',
   });
@@ -97,6 +106,8 @@ class UserModel {
       seguindo: json['following'] ?? 0,
       totalPosts: json['totalPosts'] ?? 0,
       fotoPerfil: json['avatarUrl'] ?? '',
+      vibe: json['vibe'],
+      favoritePlaceIds: (json['favoritePlaceIds'] as List?)?.cast<String>(),
       email: '',
       dataNascimento: '',
       createdAt: json['createdAt'] ?? '',

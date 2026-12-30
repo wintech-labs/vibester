@@ -102,6 +102,22 @@ class UserService {
     }
   }
 
+  /// Grava a vibe e os lugares favoritos de quem está logado: a conta vai no
+  /// token. Sem [vibe], a do perfil fica como está.
+  Future<void> updateTaste({
+    String? vibe,
+    required List<String> favoritePlaceIds,
+  }) async {
+    try {
+      await ApiClient.dio.put(
+        ApiEndpoints.updateTaste(),
+        data: {'vibe': ?vibe, 'favoritePlaceIds': favoritePlaceIds},
+      );
+    } on DioException catch (e) {
+      throw Exception(apiErrorMessage(e, 'Erro ao atualizar o perfil'));
+    }
+  }
+
   Future<Map<String, dynamic>> updateAvatar({
     required String accountId,
     required MediaItem image,

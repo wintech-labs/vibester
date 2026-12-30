@@ -150,6 +150,11 @@ enum Vibe {
 
   const Vibe(this.nome, this.frase, this.fundo, this.traco, this.mascote);
 
+  /// A vibe gravada num perfil. Nula sem vibe ou com uma que esta versão do
+  /// app ainda não conhece.
+  static Vibe? byId(String? id) =>
+      id == nenhuma.name ? null : values.asNameMap()[id];
+
   final String nome;
   final String frase;
 
@@ -264,7 +269,10 @@ Vibe? vibeForEvent(EventModel event, {PlaceModel? venue}) {
 /// A vibe da pessoa: a que mais se repete entre os [favorites]. No empate fica
 /// a mais recente, para a escolha nova aparecer.
 ///
-/// As presenças em [events] só contam sem favorito que diga algo. Somadas,
+/// Sem favorito que diga algo vale a [saved], já gravada no perfil: os
+/// favoritos ficam no aparelho, e quem troca de celular não perde a vibe.
+///
+/// As presenças em [events] só contam sem nenhuma das duas. Somadas,
 /// passavam por cima da vibe que a pessoa acabou de tirar na caixa do
 /// onboarding, que sai dos três lugares escolhidos.
 ///
@@ -274,9 +282,11 @@ Vibe vibeOf({
   required List<PlaceModel> favorites,
   required List<EventModel> events,
   List<PlaceModel> places = const [],
+  Vibe? saved,
 }) {
   final byFavorites = _mostCommon(favorites.map(vibeForPlace));
   if (byFavorites != null) return byFavorites;
+  if (saved != null) return saved;
 
   final venues = {
     for (final place in places)

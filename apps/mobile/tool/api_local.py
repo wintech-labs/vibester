@@ -13,7 +13,7 @@ As datas dos eventos são trazidas para esta semana (ver AGENDA), senão a aba
 Rolês fica vazia sempre que a base só tiver evento passado.
 
 É local, de exemplo, e some quando o processo termina: login, feed, posts,
-curtidas, seguir, bloqueios, presença em evento e notificações. Nenhuma escrita
+curtidas, seguir, vibes, favoritos, bloqueios, presença em evento e notificações. Nenhuma escrita
 sai daqui para produção.
 
 Só para desenvolvimento. Sem o --dart-define o app fala com produção, como
@@ -57,6 +57,16 @@ PERFIS_DE_EXEMPLO = {
     'exemplo-bia': ('Bia Santos', 'biasantos', 'música boa e gente boa.', 1280, 341),
     'exemplo-duda': ('Duda Alves', 'duda.alves', '', 96, 118),
 }
+
+# Vibe e favoritos semeados em quem ainda não gravou os seus, sempre os mesmos
+# para a mesma conta.
+# Os ids são os de lib/utils/vibe.dart.
+VIBES = [
+    'balada', 'eletronico', 'rock', 'sertanejo', 'festival', 'boteco', 'gastronomia',
+    'churrasco', 'cafe', 'aconchego', 'games', 'sobremesa', 'cinema', 'leitura',
+    'treino', 'trilha', 'viagem', 'rua',
+]
+VIBES_DE_EXEMPLO = {'exemplo-rafa': 'balada', 'exemplo-bia': 'rock', 'exemplo-duda': 'games'}
 
 # (id, autor, nome do lugar, foto, texto, minutos atrás, curtidas)
 # Quatro são do mesmo lugar, para a fileira "Mais 2 pessoas por lá" aparecer.
@@ -184,13 +194,33 @@ def perfil(conta):
         dados = de_producao(f'/user/users/profile/{conta}') or contas.get(conta) or {
             'accountId': conta, 'name': 'Conta de teste', 'username': 'teste', 'bio': '',
             'avatarUrl': None, 'followers': 0, 'following': 0}
-    dados = {**dados, 'profileId': conta, **perfis_editados.get(conta, {})}
+    dados = {'vibe': None, 'favoritePlaceIds': [], **dados, 'profileId': conta, **perfis_editados.get(conta, {})}
     dados['totalPosts'] = len([p for p in posts if p['userId'] == conta])
     dados['followers'] = (dados.get('followers') or 0) + sum(
         1 if alvos[conta] else -1 for alvos in seguindo.values() if conta in alvos)
     dados['following'] = (dados.get('following') or 0) + sum(
         1 if vai else -1 for vai in seguindo.get(conta, {}).values())
     return dados
+
+
+FAVORITOS_DE_EXEMPLO = {
+    'exemplo-rafa': ['Folks', 'Ultra', "Filin'", 'New York'],
+    'exemplo-bia': ['Gin Bar', 'Irish', 'MPB', 'Democratic'],
+    'exemplo-duda': ['Budega', 'Turco', 'Hands', 'Atari'],
+}
+
+
+def favoritos_semeados(conta):
+    lugares = (de_producao('/establishment/establishments?limit=100') or {}).get('data') or []
+    if conta in FAVORITOS_DE_EXEMPLO:
+        return [l['id'] for nome in FAVORITOS_DE_EXEMPLO[conta]
+                for l in lugares if l['name'].startswith(nome) or f' {nome} ' in l['name']]
+    sorte = sum(conta.encode())
+    return [lugares[(sorte + i * 5) % len(lugares)]['id'] for i in range(3 + sorte % 4)] if lugares else []
+
+
+def vibe_semeada(conta):
+    return VIBES_DE_EXEMPLO.get(conta) or VIBES[sum(conta.encode()) % len(VIBES)]
 
 
 def entrar(corpo):
@@ -326,7 +356,15 @@ def rota(metodo, url, corpo, conta, host):
         r = resto[1:]
         if r[:1] == ['profile']:
             if metodo == 'GET':
-                return perfil(r[1])
+                dados = perfil(r[1])
+                # Os próprios não são semeados: quem testa quer ver os que marcou.
+                if r[1] != conta:
+                    dados['vibe'] = dados['vibe'] or vibe_semeada(r[1])
+                    dados['favoritePlaceIds'] = dados['favoritePlaceIds'] or favoritos_semeados(r[1])
+                return dados
+            if r[1] == 'taste':
+                perfis_editados.setdefault(conta, {}).update(corpo)
+                return perfil(conta)
             if r[1] == 'followers':
                 alvo, quem = corpo['followingId'], corpo['followerId']
                 base = de_producao(f'/user/users/{quem}/follows/{alvo}') or {}

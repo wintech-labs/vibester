@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:mobile/providers/notification/notification_provider.dart';
+import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/routes/app_routes.dart';
@@ -11,6 +14,7 @@ import 'package:mobile/screens/home/today_screen.dart';
 import 'package:mobile/screens/user/user_profile_screen.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/profile_sync.dart';
 import 'package:mobile/widgets/navigation/navbar_icons.dart';
 import 'package:mobile/widgets/navigation/vibester_navbar.dart';
 import 'package:provider/provider.dart';
@@ -174,6 +178,21 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _refreshUnreadCount();
       _loadBlocks();
     });
+
+    _places = context.read<PlaceListProvider>()..addListener(_scheduleSync);
+    _scheduleSync();
+  }
+
+  late final PlaceListProvider _places;
+  Timer? _syncTimer;
+
+  /// Leva a vibe e os favoritos ao perfil pouco depois da última mudança, para
+  /// marcar vários lugares seguidos virar um envio só.
+  void _scheduleSync() {
+    _syncTimer?.cancel();
+    _syncTimer = Timer(const Duration(seconds: 2), () {
+      if (mounted) ProfileSync.of(context).push();
+    });
   }
 
   /// Lista de perfis bloqueados, para feed e busca esconderem na hora.
@@ -187,6 +206,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    _places.removeListener(_scheduleSync);
+    _syncTimer?.cancel();
     _pageController.dispose();
     _navbarDragPosition.dispose();
     super.dispose();

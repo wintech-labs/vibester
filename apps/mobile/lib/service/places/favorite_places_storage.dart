@@ -14,17 +14,21 @@ class FavoritePlacesStorage {
 
   static String _key(String accountId) => 'favorite_places_$accountId';
 
-  static Future<List<PlaceModel>> load(String accountId) async {
+  /// Nulo quando esta conta nunca gravou favoritos neste aparelho (ou não deu
+  /// para ler), o que é diferente de ter tirado todos.
+  static Future<List<PlaceModel>?> load(String accountId) async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getStringList(_key(accountId));
+      if (saved == null) return null;
       return [
-        for (final raw in prefs.getStringList(_key(accountId)) ?? const [])
+        for (final raw in saved)
           PlaceModel.fromJson(jsonDecode(raw) as Map<String, dynamic>)
             ..isFavorite = true,
       ];
     } catch (e) {
       debugPrint('Não foi possível ler os favoritos: $e');
-      return [];
+      return null;
     }
   }
 

@@ -83,6 +83,22 @@ void main() {
     );
   });
 
+  test('sem favorito vale a vibe gravada no perfil, antes das presenças', () {
+    final events = [event('Baile', placeId: 'Ultra')];
+    expect(
+      vibeOf(favorites: [], events: events, places: [ultra], saved: Vibe.rock),
+      Vibe.rock,
+    );
+    expect(
+      vibeOf(favorites: [neco], events: events, saved: Vibe.rock),
+      Vibe.boteco,
+    );
+    expect(Vibe.byId('rock'), Vibe.rock);
+    expect(Vibe.byId('vibe do futuro'), isNull);
+    expect(Vibe.byId(Vibe.nenhuma.name), isNull);
+    expect(Vibe.byId(null), isNull);
+  });
+
   test('toda vibe tem o mascote empacotado', () {
     final pubspec = File('pubspec.yaml').readAsStringSync();
     for (final vibe in Vibe.values) {

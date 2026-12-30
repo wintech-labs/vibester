@@ -8,19 +8,19 @@ import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/screens/highlights/property_highlights_screen.dart';
 import 'package:mobile/service/user/user_service.dart';
 import 'package:mobile/utils/numbers.dart';
+import 'package:mobile/utils/profile_sync.dart';
 import 'package:mobile/utils/username.dart';
-import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/cards/place/favorite_places_rail.dart';
 import 'package:mobile/widgets/cards/users/profile_counters.dart';
 import 'package:mobile/widgets/cards/users/vibe_card.dart';
+import 'package:mobile/widgets/cards/users/vibe_glow.dart';
 import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
-import 'package:mobile/widgets/common/vibester_image.dart';
-import 'package:mobile/widgets/graffiti/spray_glow.dart';
 import 'package:mobile/widgets/media/profile_photo_viewer.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:provider/provider.dart';
@@ -95,8 +95,13 @@ class UserProfileScreenState extends State<UserProfileScreen> {
 
   /// Chamado pela casca da Home ao entrar neste destino: as telas do
   /// `IndexedStack` são montadas uma vez só e não se atualizariam sozinhas.
-  Future<void> refreshProfileData() =>
-      Future.wait([_fetchProfile(), _fetchVibe()]);
+  Future<void> refreshProfileData() => _refreshData();
+
+  Future<void> _refreshData({bool force = false}) async {
+    final sync = ProfileSync.of(context);
+    await Future.wait([sync.pull(), _fetchVibe(force: force)]);
+    await sync.push();
+  }
 
   /// O que a vibe usa: a listagem de lugares e as presenças em eventos. Os
   /// favoritos já estão no aparelho.
@@ -112,26 +117,8 @@ class UserProfileScreenState extends State<UserProfileScreen> {
     ]);
   }
 
-  Future<void> _fetchProfile() async {
-    final user = context.read<UserProvider>().user;
-    final accountId = user?.accountId;
-    if (accountId == null) return;
-
-    try {
-      final profileData = await _userService.getProfile(accountId);
-      final atualizado = UserModel.fromProfileJson(
-        profileData,
-        accountId: accountId,
-        token: user?.token,
-      );
-      if (mounted) context.read<UserProvider>().setUser(atualizado);
-    } catch (_) {
-      // Mantém os dados atuais em tela caso a atualização falhe.
-    }
-  }
-
   Future<void> _onRefresh() async {
-    await Future.wait([_fetchProfile(), _fetchVibe(force: true)]);
+    await _refreshData(force: true);
     await _highlightsKey.currentState?.refresh();
   }
 
@@ -179,58 +166,74 @@ class UserProfileScreenState extends State<UserProfileScreen> {
         color: colors.ambar,
         backgroundColor: colors.surface,
         onRefresh: _onRefresh,
-        child: CustomScrollView(
-          controller: _scrollController,
-          physics: const AlwaysScrollableScrollPhysics(),
-          slivers: [
-            SliverToBoxAdapter(
-              child: _ProfileIdentity(
-                user: user,
-                postsCount: _gridCount ?? user.totalPosts,
-              ),
-            ),
-            SliverToBoxAdapter(child: _ProfileActions(onShare: _shareProfile)),
-            const SliverToBoxAdapter(child: _ProfileVibe()),
-            const SliverToBoxAdapter(child: _FavoritePlaces()),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screen,
-                  AppSpacing.lg,
-                  AppSpacing.screen,
-                  0,
-                ),
-                child: BlockTitle(
-                  'Seus registros',
-                  count: formatCount(_gridCount ?? user.totalPosts),
+        child: VibeGlow(
+          vibe: myVibe(
+            context.watch<UserProvider>(),
+            context.watch<PlaceListProvider>(),
+            context.watch<EventsListProvider>(),
+          ),
+          child: CustomScrollView(
+            controller: _scrollController,
+            physics: const AlwaysScrollableScrollPhysics(),
+            slivers: [
+              SliverToBoxAdapter(
+                child: _ProfileIdentity(
+                  user: user,
+                  postsCount: _gridCount ?? user.totalPosts,
                 ),
               ),
-            ),
-            PropertyHighlightsScreen(
-              key: _highlightsKey,
-              accountId: user.accountId ?? '',
-              asSliver: true,
-              empty: Padding(
-                padding: const EdgeInsets.fromLTRB(
-                  AppSpacing.screen,
-                  AppSpacing.sm,
-                  AppSpacing.screen,
-                  AppSpacing.dockGap,
+              SliverToBoxAdapter(
+                child: _ProfileActions(onShare: _shareProfile),
+              ),
+              const SliverToBoxAdapter(child: _ProfileVibe()),
+              SliverToBoxAdapter(
+                child: FavoritePlacesRail(
+                  places: context.select<PlaceListProvider, List<PlaceModel>>(
+                    (p) => p.favorites,
+                  ),
+                  onSeeAll: () => Navigator.pushNamed(context, AppRoutes.saved),
                 ),
-                child: Text(
-                  'Suas fotos dos rolês ficam aqui.',
-                  style: context.typography.bodyMedium.copyWith(
-                    color: colors.textSecondary,
+              ),
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.lg,
+                    AppSpacing.screen,
+                    0,
+                  ),
+                  child: BlockTitle(
+                    'Seus registros',
+                    count: formatCount(_gridCount ?? user.totalPosts),
                   ),
                 ),
               ),
-              onCountChanged: (count) {
-                if (mounted && count != _gridCount) {
-                  setState(() => _gridCount = count);
-                }
-              },
-            ),
-          ],
+              PropertyHighlightsScreen(
+                key: _highlightsKey,
+                accountId: user.accountId ?? '',
+                asSliver: true,
+                empty: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.sm,
+                    AppSpacing.screen,
+                    AppSpacing.dockGap,
+                  ),
+                  child: Text(
+                    'Suas fotos dos rolês ficam aqui.',
+                    style: context.typography.bodyMedium.copyWith(
+                      color: colors.textSecondary,
+                    ),
+                  ),
+                ),
+                onCountChanged: (count) {
+                  if (mounted && count != _gridCount) {
+                    setState(() => _gridCount = count);
+                  }
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -259,103 +262,91 @@ class _ProfileIdentity extends StatelessWidget {
           AppSpacing.screen,
           0,
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              right: -70,
-              top: -50,
-              child: SprayGlow(color: colors.brasa, size: 200, intensity: 0.16),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               children: [
-                Row(
-                  children: [
-                    // Retrato colado: quadrado com canto rasgado e leve
-                    // inclinação, no lugar do avatar circular centralizado.
-                    Transform.rotate(
-                      angle: -0.022,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.scrim.withValues(alpha: 0.5),
-                              offset: const Offset(4, 4),
-                            ),
-                          ],
+                // Retrato colado: quadrado com canto rasgado e leve
+                // inclinação, no lugar do avatar circular centralizado.
+                Transform.rotate(
+                  angle: -0.022,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.scrim.withValues(alpha: 0.5),
+                          offset: const Offset(4, 4),
                         ),
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(AppRadius.sm),
-                            topRight: Radius.circular(AppRadius.sm),
-                            bottomRight: Radius.circular(AppRadius.sm),
-                          ),
-                          child: SizedBox(
-                            width: 84,
-                            height: 96,
-                            child: ProfilePortraitPhoto(
-                              source: user.fotoPerfil,
-                              accountId: user.accountId ?? '',
-                            ),
-                          ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(AppRadius.sm),
+                        topRight: Radius.circular(AppRadius.sm),
+                        bottomRight: Radius.circular(AppRadius.sm),
+                      ),
+                      child: SizedBox(
+                        width: 84,
+                        height: 96,
+                        child: ProfilePortraitPhoto(
+                          source: user.fotoPerfil,
+                          accountId: user.accountId ?? '',
                         ),
                       ),
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FitText(
-                            user.nome.isEmpty ? 'Sem nome' : user.nome,
-                            fill: true,
-                            // Teto de largura: nome curto ocupa a coluna sem
-                            // virar manchete.
-                            maxWidth: 108,
-                            maxLines: 2,
-                            // Sobrenome comprido em tela estreita ou com fonte
-                            // aumentada diminui o corpo em vez de ser cortado.
-                            minScale: 0.4,
-                            style: type.displayLarge.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              formatHandle(user.nomeUsuario),
-                              style: type.titleSmall.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                if (user.bio.isNotEmpty) ...[
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    user.bio,
-                    style: type.bodyMedium.copyWith(
-                      color: colors.textSecondary,
                     ),
                   ),
-                ],
-
-                // Os contadores já trazem folga de toque em cima e embaixo.
-                const SizedBox(height: AppSpacing.xs),
-                ProfileCounters(
-                  accountId: user.accountId ?? '',
-                  nome: user.nome,
-                  postsCount: postsCount,
-                  seguidores: user.seguidores,
-                  seguindo: user.seguindo,
+                ),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FitText(
+                        user.nome.isEmpty ? 'Sem nome' : user.nome,
+                        fill: true,
+                        // Teto de largura: nome curto ocupa a coluna sem
+                        // virar manchete.
+                        maxWidth: 108,
+                        maxLines: 2,
+                        // Sobrenome comprido em tela estreita ou com fonte
+                        // aumentada diminui o corpo em vez de ser cortado.
+                        minScale: 0.4,
+                        style: type.displayLarge.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          formatHandle(user.nomeUsuario),
+                          style: type.titleSmall.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
                 ),
               ],
+            ),
+
+            if (user.bio.isNotEmpty) ...[
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                user.bio,
+                style: type.bodyMedium.copyWith(color: colors.textSecondary),
+              ),
+            ],
+
+            // Os contadores já trazem folga de toque em cima e embaixo.
+            const SizedBox(height: AppSpacing.xs),
+            ProfileCounters(
+              accountId: user.accountId ?? '',
+              nome: user.nome,
+              postsCount: postsCount,
+              seguidores: user.seguidores,
+              seguindo: user.seguindo,
             ),
           ],
         ),
@@ -457,11 +448,7 @@ class _ProfileVibe extends StatelessWidget {
   Widget build(BuildContext context) {
     final places = context.watch<PlaceListProvider>();
     final events = context.watch<EventsListProvider>();
-    final vibe = vibeOf(
-      favorites: places.favorites,
-      events: events.checkIns,
-      places: places.places,
-    );
+    final vibe = myVibe(context.watch<UserProvider>(), places, events);
     final hasOutings =
         places.favorites.isNotEmpty || events.checkIns.isNotEmpty;
 
@@ -477,127 +464,6 @@ class _ProfileVibe extends StatelessWidget {
         onTap: () => Navigator.pushNamed(
           context,
           hasOutings ? AppRoutes.saved : AppRoutes.hotPlaces,
-        ),
-      ),
-    );
-  }
-}
-
-/// Trilho dos lugares favoritos, do mais recente para o mais antigo. Some
-/// enquanto não há nenhum: o cartão da vibe já convida a favoritar.
-class _FavoritePlaces extends StatelessWidget {
-  const _FavoritePlaces();
-
-  @override
-  Widget build(BuildContext context) {
-    final favorites = context
-        .watch<PlaceListProvider>()
-        .favorites
-        .reversed
-        .toList();
-    if (favorites.isEmpty) return const SizedBox.shrink();
-
-    return Padding(
-      padding: const EdgeInsets.only(top: AppSpacing.sm),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.screen),
-            child: Row(
-              children: [
-                const Expanded(child: BlockTitle('Lugares favoritos')),
-                VibesterPressable(
-                  onTap: () => Navigator.pushNamed(context, AppRoutes.saved),
-                  child: Container(
-                    height: 44,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.screen,
-                    ),
-                    child: Text(
-                      'Ver tudo',
-                      style: context.typography.labelLarge.copyWith(
-                        color: context.colors.accentText,
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(
-            // Logo, folga e uma linha de nome, no aumento de fonte do sistema.
-            height:
-                _FavoritePlace.logo +
-                AppSpacing.sm +
-                MediaQuery.textScalerOf(context).scale(20),
-            child: ListView.separated(
-              scrollDirection: Axis.horizontal,
-              padding: AppSpacing.screenH,
-              itemCount: favorites.length,
-              separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.md),
-              itemBuilder: (_, i) => _FavoritePlace(favorites[i]),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _FavoritePlace extends StatelessWidget {
-  final PlaceModel place;
-
-  const _FavoritePlace(this.place);
-
-  static const double logo = 60;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Semantics(
-      button: true,
-      child: VibesterPressable(
-        onTap: () {
-          if (place.id == null) return;
-          Navigator.pushNamed(
-            context,
-            AppRoutes.placeDetail,
-            arguments: place.id,
-          );
-        },
-        child: SizedBox(
-          width: 68,
-          child: Column(
-            children: [
-              Container(
-                width: logo,
-                height: logo,
-                clipBehavior: Clip.antiAlias,
-                foregroundDecoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: colors.outline),
-                ),
-                decoration: const BoxDecoration(shape: BoxShape.circle),
-                child: VibesterImage(
-                  source: place.profileImage,
-                  placeholderIcon: Icons.storefront_outlined,
-                ),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                place.nome,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: context.typography.meta.copyWith(
-                  fontSize: 13,
-                  color: colors.textSecondary,
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

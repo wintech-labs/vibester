@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
+import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/models/safety/blocked_profile.dart';
 import 'package:mobile/models/safety/report_reason.dart';
 import 'package:mobile/models/user/user_model.dart';
+import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/screens/highlights/property_highlights_screen.dart';
@@ -11,15 +14,18 @@ import 'package:mobile/service/safety/safety_service.dart';
 import 'package:mobile/service/user/user_service.dart';
 import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/utils/username.dart';
+import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/users/profile_counters.dart';
+import 'package:mobile/widgets/cards/place/favorite_places_rail.dart';
+import 'package:mobile/widgets/cards/users/vibe_card.dart';
+import 'package:mobile/widgets/cards/users/vibe_glow.dart';
 import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
-import 'package:mobile/widgets/graffiti/spray_glow.dart';
 import 'package:mobile/widgets/media/profile_photo_viewer.dart';
 import 'package:mobile/widgets/motion/presence_pop.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
@@ -38,6 +44,9 @@ import 'package:share_plus/share_plus.dart';
 /// O menu ⋯ oferece denunciar e bloquear (App Store Guideline 1.2). Perfil
 /// bloqueado esconde as publicações e troca Seguir por Desbloquear; perfil que
 /// bloqueou quem está vendo aparece como indisponível.
+///
+/// A vibe e os lugares favoritos são os gravados no perfil **dela**, nunca os
+/// dos providers da sessão atual.
 ///
 /// As abas de "favoritos" e "check-in" saíram: elas mostravam,
 /// para qualquer visitante, os favoritos e os check-ins do **usuário logado**,
@@ -61,6 +70,12 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
   final GlobalKey<PropertyHighlightsScreenState> _highlightsKey = GlobalKey();
 
   late Future<UserModel> _userFuture = _loadUser();
+
+  /// Favoritos da pessoa. Chegam depois do perfil, sem segurá-lo.
+  List<PlaceModel> _favorites = const [];
+
+  /// O trilho mostra os mais recentes; o resto não vale a busca.
+  static const _maxFavorites = 12;
 
   bool _isFollowing = false;
   bool _loadingFollow = false;
@@ -112,7 +127,25 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
       });
     }
 
-    return UserModel.fromProfileJson(profileData, accountId: widget.accountId);
+    final user = UserModel.fromProfileJson(
+      profileData,
+      accountId: widget.accountId,
+    );
+    unawaited(_loadFavorites(user.favoritePlaceIds ?? const []));
+    return user;
+  }
+
+  Future<void> _loadFavorites(List<String> ids) async {
+    if (!mounted) return;
+    try {
+      final places = await context.read<PlaceListProvider>().byIds(
+        ids.sublist(max(0, ids.length - _maxFavorites)),
+      );
+      if (mounted) setState(() => _favorites = places);
+    } catch (e) {
+      // Sem os lugares o trilho não aparece; o perfil segue inteiro.
+      debugPrint('Não foi possível carregar os favoritos do perfil: $e');
+    }
   }
 
   bool get _podeModerar {
@@ -316,65 +349,83 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
             color: colors.ambar,
             backgroundColor: colors.surface,
             onRefresh: _onRefresh,
-            child: CustomScrollView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              slivers: [
-                SliverToBoxAdapter(
-                  child: _OtherIdentity(
-                    user: user,
-                    postsCount: _gridCount ?? user.totalPosts,
-                    isFollowing: _isFollowing,
-                    loading: _loadingFollow,
-                    pops: _followPops,
-                    shakes: _followShakes,
-                    blocked: bloqueando,
-                    loadingUnblock: _loadingUnblock,
-                    onFollow: () => _alternarSeguir(user),
-                    onUnblock: _desbloquear,
-                    onShare: _shareProfile,
-                    onMore: _podeModerar ? () => _abrirOpcoes(user) : null,
-                  ),
-                ),
-                if (bloqueando)
+            child: VibeGlow(
+              vibe: bloqueando ? null : Vibe.byId(user.vibe),
+              child: CustomScrollView(
+                physics: const AlwaysScrollableScrollPhysics(),
+                slivers: [
                   SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppSpacing.screen),
-                      child: Text(
-                        'Você bloqueou este perfil. As publicações ficam '
-                        'ocultas enquanto o bloqueio existir.',
-                        style: context.typography.bodyMedium.copyWith(
-                          color: colors.textSecondary,
+                    child: _OtherIdentity(
+                      user: user,
+                      postsCount: _gridCount ?? user.totalPosts,
+                      isFollowing: _isFollowing,
+                      loading: _loadingFollow,
+                      pops: _followPops,
+                      shakes: _followShakes,
+                      blocked: bloqueando,
+                      loadingUnblock: _loadingUnblock,
+                      onFollow: () => _alternarSeguir(user),
+                      onUnblock: _desbloquear,
+                      onShare: _shareProfile,
+                      onMore: _podeModerar ? () => _abrirOpcoes(user) : null,
+                    ),
+                  ),
+                  if (bloqueando)
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.all(AppSpacing.screen),
+                        child: Text(
+                          'Você bloqueou este perfil. As publicações ficam '
+                          'ocultas enquanto o bloqueio existir.',
+                          style: context.typography.bodyMedium.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ),
+                    )
+                  else ...[
+                    if (Vibe.byId(user.vibe) case final vibe?)
+                      SliverToBoxAdapter(
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(
+                            AppSpacing.screen,
+                            AppSpacing.lg + VibeCard.overhang,
+                            AppSpacing.screen,
+                            0,
+                          ),
+                          child: VibeCard(vibe: vibe),
+                        ),
+                      ),
+                    SliverToBoxAdapter(
+                      child: FavoritePlacesRail(places: _favorites),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(
+                          AppSpacing.screen,
+                          AppSpacing.xxl,
+                          AppSpacing.screen,
+                          AppSpacing.sm,
+                        ),
+                        child: BlockTitle(
+                          'Publicações',
+                          count: formatCount(_gridCount ?? user.totalPosts),
                         ),
                       ),
                     ),
-                  )
-                else ...[
-                  SliverToBoxAdapter(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(
-                        AppSpacing.screen,
-                        AppSpacing.xxl,
-                        AppSpacing.screen,
-                        AppSpacing.sm,
-                      ),
-                      child: BlockTitle(
-                        'Publicações',
-                        count: formatCount(_gridCount ?? user.totalPosts),
-                      ),
+                    PropertyHighlightsScreen(
+                      key: _highlightsKey,
+                      accountId: widget.accountId,
+                      asSliver: true,
+                      onCountChanged: (count) {
+                        if (mounted && count != _gridCount) {
+                          setState(() => _gridCount = count);
+                        }
+                      },
                     ),
-                  ),
-                  PropertyHighlightsScreen(
-                    key: _highlightsKey,
-                    accountId: widget.accountId,
-                    asSliver: true,
-                    onCountChanged: (count) {
-                      if (mounted && count != _gridCount) {
-                        setState(() => _gridCount = count);
-                      }
-                    },
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           );
         },
@@ -462,182 +513,172 @@ class _OtherIdentity extends StatelessWidget {
           AppSpacing.screen,
           0,
         ),
-        child: Stack(
-          clipBehavior: Clip.none,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Positioned(
-              right: -70,
-              top: -40,
-              child: SprayGlow(color: colors.ambar, size: 190, intensity: 0.14),
-            ),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
               children: [
-                Row(
-                  children: [
-                    const _BackButton(),
-                    const Spacer(),
-                    Semantics(
-                      button: true,
-                      label: 'Compartilhar perfil',
-                      child: VibesterPressable(
-                        onTap: onShare,
-                        borderRadius: AppRadius.pillAll,
-                        child: SizedBox(
-                          width: 44,
-                          height: 44,
-                          child: Icon(
-                            Icons.ios_share_rounded,
-                            size: 20,
-                            color: colors.textSecondary,
-                          ),
-                        ),
+                const _BackButton(),
+                const Spacer(),
+                Semantics(
+                  button: true,
+                  label: 'Compartilhar perfil',
+                  child: VibesterPressable(
+                    onTap: onShare,
+                    borderRadius: AppRadius.pillAll,
+                    child: SizedBox(
+                      width: 44,
+                      height: 44,
+                      child: Icon(
+                        Icons.ios_share_rounded,
+                        size: 20,
+                        color: colors.textSecondary,
                       ),
                     ),
-                    if (onMore != null)
-                      Semantics(
-                        button: true,
-                        label: 'Mais opções do perfil',
-                        child: VibesterPressable(
-                          onTap: onMore,
-                          borderRadius: AppRadius.pillAll,
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Icon(
-                              Icons.more_horiz_rounded,
-                              size: 22,
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-
-                const SizedBox(height: AppSpacing.lg),
-
-                Row(
-                  children: [
-                    Transform.rotate(
-                      angle: 0.02,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          boxShadow: [
-                            BoxShadow(
-                              color: colors.scrim.withValues(alpha: 0.5),
-                              offset: const Offset(4, 4),
-                            ),
-                          ],
-                        ),
-                        child: ClipRRect(
-                          borderRadius: const BorderRadius.only(
-                            topLeft: Radius.circular(AppRadius.sm),
-                            topRight: Radius.circular(AppRadius.sm),
-                            bottomRight: Radius.circular(AppRadius.sm),
-                          ),
-                          child: SizedBox(
-                            width: 92,
-                            height: 106,
-                            child: ProfilePortraitPhoto(
-                              source: user.fotoPerfil,
-                              accountId: user.accountId ?? '',
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: AppSpacing.lg),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          FitText(
-                            user.nome.isEmpty ? 'Sem nome' : user.nome,
-                            fill: true,
-                            // Teto de largura: nome curto ocupa a coluna sem
-                            // virar manchete.
-                            maxWidth: 108,
-                            maxLines: 2,
-                            // Sobrenome comprido em tela estreita ou com fonte
-                            // aumentada diminui o corpo em vez de ser cortado.
-                            minScale: 0.4,
-                            style: type.displayLarge.copyWith(
-                              color: colors.textPrimary,
-                            ),
-                          ),
-                          if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
-                            const SizedBox(height: AppSpacing.xs),
-                            Text(
-                              formatHandle(user.nomeUsuario),
-                              style: type.titleSmall.copyWith(
-                                color: colors.textSecondary,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-
-                if (user.bio.isNotEmpty && !blocked) ...[
-                  const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    user.bio,
-                    style: type.bodyMedium.copyWith(color: colors.textSecondary),
                   ),
-                ],
-
-                const SizedBox(height: AppSpacing.lg),
-                ProfileCounters(
-                  accountId: user.accountId ?? '',
-                  nome: user.nome,
-                  postsCount: postsCount,
-                  seguidores: user.seguidores,
-                  seguindo: user.seguindo,
-                  // Perfil bloqueado esconde as publicações; a gente dele
-                  // segue a mesma regra.
-                  enabled: !blocked,
                 ),
-
-                const SizedBox(height: AppSpacing.xl),
-                if (blocked)
-                  VibesterButton(
-                    label: 'Desbloquear',
-                    icon: Icons.lock_open_rounded,
-                    variant: VibesterButtonVariant.outline,
-                    state: loadingUnblock
-                        ? VibesterButtonState.loading
-                        : VibesterButtonState.idle,
-                    onPressed: onUnblock,
-                  )
-                else
-                  // Seguir celebra como confirmar presença; deixar de seguir
-                  // (ou voltar atrás por erro) mantém a tremida.
-                  VibesterShake(
-                    trigger: shakes,
-                    child: PresencePop(
-                      trigger: pops,
-                      child: VibesterButton(
-                        shakeOnStateChange: false,
-                        label: 'Seguir',
-                        successLabel: 'Seguindo',
-                        icon: Icons.person_add_alt_1_rounded,
-                        variant: isFollowing
-                            ? VibesterButtonVariant.outline
-                            : VibesterButtonVariant.primary,
-                        state: loading
-                            ? VibesterButtonState.loading
-                            : isFollowing
-                            ? VibesterButtonState.success
-                            : VibesterButtonState.idle,
-                        onPressed: onFollow,
+                if (onMore != null)
+                  Semantics(
+                    button: true,
+                    label: 'Mais opções do perfil',
+                    child: VibesterPressable(
+                      onTap: onMore,
+                      borderRadius: AppRadius.pillAll,
+                      child: SizedBox(
+                        width: 44,
+                        height: 44,
+                        child: Icon(
+                          Icons.more_horiz_rounded,
+                          size: 22,
+                          color: colors.textSecondary,
+                        ),
                       ),
                     ),
                   ),
               ],
             ),
+
+            const SizedBox(height: AppSpacing.lg),
+
+            Row(
+              children: [
+                Transform.rotate(
+                  angle: 0.02,
+                  child: Container(
+                    decoration: BoxDecoration(
+                      boxShadow: [
+                        BoxShadow(
+                          color: colors.scrim.withValues(alpha: 0.5),
+                          offset: const Offset(4, 4),
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: const BorderRadius.only(
+                        topLeft: Radius.circular(AppRadius.sm),
+                        topRight: Radius.circular(AppRadius.sm),
+                        bottomRight: Radius.circular(AppRadius.sm),
+                      ),
+                      child: SizedBox(
+                        width: 92,
+                        height: 106,
+                        child: ProfilePortraitPhoto(
+                          source: user.fotoPerfil,
+                          accountId: user.accountId ?? '',
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.lg),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      FitText(
+                        user.nome.isEmpty ? 'Sem nome' : user.nome,
+                        fill: true,
+                        // Teto de largura: nome curto ocupa a coluna sem
+                        // virar manchete.
+                        maxWidth: 108,
+                        maxLines: 2,
+                        // Sobrenome comprido em tela estreita ou com fonte
+                        // aumentada diminui o corpo em vez de ser cortado.
+                        minScale: 0.4,
+                        style: type.displayLarge.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
+                      if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          formatHandle(user.nomeUsuario),
+                          style: type.titleSmall.copyWith(
+                            color: colors.textSecondary,
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            if (user.bio.isNotEmpty && !blocked) ...[
+              const SizedBox(height: AppSpacing.lg),
+              Text(
+                user.bio,
+                style: type.bodyMedium.copyWith(color: colors.textSecondary),
+              ),
+            ],
+
+            const SizedBox(height: AppSpacing.lg),
+            ProfileCounters(
+              accountId: user.accountId ?? '',
+              nome: user.nome,
+              postsCount: postsCount,
+              seguidores: user.seguidores,
+              seguindo: user.seguindo,
+              // Perfil bloqueado esconde as publicações; a gente dele
+              // segue a mesma regra.
+              enabled: !blocked,
+            ),
+
+            const SizedBox(height: AppSpacing.xl),
+            if (blocked)
+              VibesterButton(
+                label: 'Desbloquear',
+                icon: Icons.lock_open_rounded,
+                variant: VibesterButtonVariant.outline,
+                state: loadingUnblock
+                    ? VibesterButtonState.loading
+                    : VibesterButtonState.idle,
+                onPressed: onUnblock,
+              )
+            else
+              // Seguir celebra como confirmar presença; deixar de seguir
+              // (ou voltar atrás por erro) mantém a tremida.
+              VibesterShake(
+                trigger: shakes,
+                child: PresencePop(
+                  trigger: pops,
+                  child: VibesterButton(
+                    shakeOnStateChange: false,
+                    label: 'Seguir',
+                    successLabel: 'Seguindo',
+                    icon: Icons.person_add_alt_1_rounded,
+                    variant: isFollowing
+                        ? VibesterButtonVariant.outline
+                        : VibesterButtonVariant.primary,
+                    state: loading
+                        ? VibesterButtonState.loading
+                        : isFollowing
+                        ? VibesterButtonState.success
+                        : VibesterButtonState.idle,
+                    onPressed: onFollow,
+                  ),
+                ),
+              ),
           ],
         ),
       ),
