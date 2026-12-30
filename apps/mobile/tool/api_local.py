@@ -38,7 +38,8 @@ from pathlib import Path
 
 PRODUCAO = 'https://api.vibester.com.br'
 PORTA = int(os.environ.get('PORTA', '8787'))
-IMAGENS = Path(__file__).resolve().parent.parent / 'assets' / 'img'
+APP = Path(__file__).resolve().parent.parent
+IMAGENS = [APP / 'assets' / 'img', APP.parent / 'landing-page' / 'public']
 ENVIADOS = Path(tempfile.mkdtemp(prefix='vibester-api-local-'))
 
 # Quando cada evento acontece: (dias a partir de hoje, hora, duração em horas).
@@ -57,13 +58,32 @@ PERFIS_DE_EXEMPLO = {
     'exemplo-duda': ('Duda Alves', 'duda.alves', '', 96, 118),
 }
 
-# (id, autor, lugar na lista por movimento, foto, texto, minutos atrás, curtidas)
+# (id, autor, nome do lugar, foto, texto, minutos atrás, curtidas)
+# Quatro são do mesmo lugar, para a fileira "Mais 2 pessoas por lá" aparecer.
 POSTS_DE_EXEMPLO = [
-    ('exemplo-1', 'exemplo-rafa', 0, 'baladas.jpg',
+    ('exemplo-1', 'exemplo-rafa', 'Ultra Club', 'baladas.jpg',
      'pista cheia e o som tá absurdo. quem ainda tá em casa, vem.', 6, 148),
-    ('exemplo-2', 'exemplo-bia', 1, 'bares.jpg', 'happy hour que virou noite', 24, 63),
-    ('exemplo-3', 'exemplo-duda', 2, 'lounges.jpg', 'primeira vez aqui. já quero voltar.', 75, 21),
-    ('exemplo-4', 'exemplo-rafa', 3, 'restaurantes.jpg', 'janta antes do rolê é lei', 190, 34),
+    ('exemplo-2', 'exemplo-bia', 'Boteco Do Neco', 'vibe-story-2.png',
+     'happy hour que virou noite', 24, 63),
+    ('exemplo-5', 'exemplo-bia', 'Ultra Club', 'vibe-story-5.png', 'esse drop', 31, 92),
+    ('exemplo-6', 'exemplo-duda', 'Ultra Club', 'eventos.jpg', '', 48, 17),
+    ('exemplo-7', 'exemplo-bia', 'Ultra Club', 'vibe-story-1.png', 'ainda cedo', 66, 40),
+    ('exemplo-3', 'exemplo-duda', 'New York Lounge - NYL', 'lounges.jpg',
+     'primeira vez aqui. já quero voltar.', 75, 21),
+    ('exemplo-8', 'exemplo-bia', 'Folks Pub Sertanejo - Maringá', 'vibe-story-3.png',
+     'fui pela banda, fiquei pela galera', 130, 58),
+    ('exemplo-4', 'exemplo-rafa', 'The Irish House Pub Bar e Restaurante', 'restaurantes.jpg',
+     'janta antes do rolê é lei', 190, 34),
+    ('exemplo-9', 'exemplo-duda', 'Gin Bar Maringá', 'vibe-story-4.png',
+     'pedi um drink e veio um show', 260, 71),
+    ('exemplo-10', 'exemplo-rafa', "Filin'", 'bares.jpg', 'saideira. juro.', 400, 29),
+]
+
+# Fora do feed; só na página do lugar e na sugestão "Fotos de quem postou de lá".
+POSTS_SO_DO_LUGAR = [
+    ('exemplo-11', 'exemplo-bia', 'Hands Bar Board Games', 'vibe-story-6.png', 'mesa grande, noite boa', 4000, 18),
+    ('exemplo-12', 'exemplo-duda', 'Hands Bar Board Games', 'bares.jpg', '', 5600, 9),
+    ('exemplo-13', 'exemplo-rafa', 'Hands Bar Board Games', 'vibe-story-2.png', '', 9000, 26),
 ]
 
 trava = threading.RLock()
@@ -202,11 +222,11 @@ def par_de_tokens(conta):
 # --------------------------------------------------------------------- posts
 
 
-def posts_de_exemplo(host):
+def posts_de_exemplo(host, exemplos):
     lugares = (de_producao('/establishment/establishments') or {}).get('data') or []
-    lugares = sorted(lugares, key=lambda l: -(l.get('nivelMovimento') or 0))
-    for id_, autor, lugar, foto, texto, minutos, likes in POSTS_DE_EXEMPLO:
-        onde = lugares[lugar] if lugar < len(lugares) else {}
+    lugares = {l['name']: l for l in lugares}
+    for id_, autor, lugar, foto, texto, minutos, likes in exemplos:
+        onde = lugares.get(lugar, {})
         url = f'http://{host}/imagens/{foto}'
         yield {
             'postId': id_, 'userId': autor, 'caption': texto,
@@ -218,11 +238,11 @@ def posts_de_exemplo(host):
         }
 
 
-def todos_os_posts(host):
+def todos_os_posts(host, exemplos=POSTS_DE_EXEMPLO + POSTS_SO_DO_LUGAR):
     return [
         {**p, 'isLiked': p['postId'] in curtidas,
          'totalLikes': p['totalLikes'] + (p['postId'] in curtidas)}
-        for p in [*reversed(posts), *posts_de_exemplo(host)]
+        for p in [*reversed(posts), *posts_de_exemplo(host, exemplos)]
     ]
 
 
@@ -374,7 +394,7 @@ def rota(metodo, url, corpo, conta, host):
             return dados
 
     if servico == 'feed':
-        return {'items': [como_item_de_feed(p, conta) for p in todos_os_posts(host)],
+        return {'items': [como_item_de_feed(p, conta) for p in todos_os_posts(host, POSTS_DE_EXEMPLO)],
                 'nextCursor': None}
 
     if servico == 'post':
@@ -426,7 +446,10 @@ class Atendente(BaseHTTPRequestHandler):
         bruto = self.rfile.read(int(self.headers.get('Content-Length') or 0))
 
         if url.path.startswith('/imagens/'):
-            return self.arquivo(IMAGENS / Path(url.path).name, 'image/jpeg')
+            nome = Path(url.path).name
+            tipo = 'image/png' if nome.endswith('.png') else 'image/jpeg'
+            pasta = next((p for p in IMAGENS if (p / nome).is_file()), IMAGENS[0])
+            return self.arquivo(pasta / nome, tipo)
         if url.path.startswith('/enviados/'):
             chave = Path(url.path).name
             if chave not in tipos_enviados:

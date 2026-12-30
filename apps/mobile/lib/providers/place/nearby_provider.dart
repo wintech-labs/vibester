@@ -70,6 +70,18 @@ class NearbyProvider extends ChangeNotifier {
     return _inFlight = _load(force: force).whenComplete(() => _inFlight = null);
   }
 
+  /// Carrega só se a permissão já existe. É o caminho do feed: a distância
+  /// ajuda, mas não vale um pedido de permissão no meio dos posts.
+  Future<void> loadIfAllowed() async {
+    try {
+      if (!await _location.isAllowed()) return;
+    } catch (e) {
+      debugPrint('NearbyProvider: sem leitura de permissão ($e)');
+      return;
+    }
+    return load();
+  }
+
   Future<void>? _inFlight;
 
   /// Botão "Permitir": pede a localização ou, se ela já foi negada de vez,

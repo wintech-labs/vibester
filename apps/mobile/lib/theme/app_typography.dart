@@ -189,6 +189,15 @@ class AppTypography {
     height: 1.3,
   );
 
+  /// Frase solta entre os posts do feed, lida como conversa.
+  TextStyle get statement => const TextStyle(
+    fontFamily: sansFamily,
+    fontSize: 22,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+    height: 1.45,
+  );
+
   /// Linha principal de lista e de ajuste; valor de ficha.
   TextStyle get titleMedium => const TextStyle(
     fontFamily: sansFamily,

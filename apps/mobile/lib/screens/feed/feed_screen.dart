@@ -1,20 +1,36 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:mobile/models/feed/publication_model.dart';
+import 'package:mobile/models/highlights/highlight_model.dart';
+import 'package:mobile/providers/events/events_list_provider.dart';
 import 'package:mobile/providers/feed/publication_list_provider.dart';
+import 'package:mobile/providers/place/nearby_provider.dart';
+import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/models/interaction/interaction_event_model.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/routes/route_observer.dart';
+import 'package:mobile/screens/feed/place_publications_screen.dart';
+import 'package:mobile/service/highlights/highlights_service.dart';
 import 'package:mobile/service/interaction/interaction_tracker.dart';
+import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/event_time.dart';
+import 'package:mobile/utils/feed_mix.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/feed/publication_card.dart';
-import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
+import 'package:mobile/widgets/feed/event_line.dart';
+import 'package:mobile/widgets/feed/feed_shapes.dart';
+import 'package:mobile/widgets/feed/interest_choice_view.dart';
+import 'package:mobile/widgets/feed/nearby_tip_line.dart';
+import 'package:mobile/widgets/feed/place_spotlight_view.dart';
+import 'package:mobile/widgets/feed/same_place_strip.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:mobile/widgets/navigation/navbar_tokens.dart';
 import 'package:mobile/widgets/tracking/tracked_feed_item.dart';
@@ -36,7 +52,10 @@ class FeedScreen extends StatefulWidget {
   /// direto; a casca da Home não precisa mais dele para esconder a navegação.
   final ValueNotifier<bool>? navbarVisibleNotifier;
 
-  const FeedScreen({super.key, this.navbarVisibleNotifier});
+  /// Leva à aba Rolês, no fim do feed. Nulo fora da Home: o botão não aparece.
+  final VoidCallback? onSeeToday;
+
+  const FeedScreen({super.key, this.navbarVisibleNotifier, this.onSeeToday});
 
   @override
   State<FeedScreen> createState() => FeedScreenState();
@@ -44,6 +63,27 @@ class FeedScreen extends StatefulWidget {
 
 class FeedScreenState extends State<FeedScreen> with RouteAware {
   final _scrollController = ScrollController();
+
+  /// O que vai entre os posts, segundo os interesses do onboarding.
+  final _composer = FeedComposer();
+  String _interestKey = '';
+
+  /// Posts com foto dos lugares que podem virar sugestão, por id.
+  final Map<String, List<HighlightModel>> _postsByPlace = {};
+  final _highlights = HighlightsService();
+  bool _searching = false;
+  int _spotlightTries = 0;
+
+  /// Teto de buscas de foto por carga do feed.
+  static const _maxSpotlightTries = 5;
+
+  /// Último bloco já montado. Recomendação que fica pronta tarde só entra
+  /// daqui para baixo, senão empurraria o post que a pessoa está vendo.
+  int _lastBuilt = 0;
+
+  /// Proporções que se revezam para o ritmo não ficar igual. A API não informa
+  /// o tamanho da foto; tocar nela abre o post em 4:5.
+  static const _ratios = [1 / 1.08, 4 / 3, 4 / 5, 1.0];
 
   /// Guardado aqui porque `context.read` não pode ser chamado no `dispose`.
   InteractionTracker? _tracker;
@@ -68,12 +108,187 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
     WidgetsBinding.instance.addPostFrameCallback((_) => _load());
   }
 
-  void _load({bool force = false}) {
+  Future<void> _load({bool force = false}) async {
     final userId = context.read<UserProvider>().user?.accountId;
     if (userId == null) return;
-    context.read<PublicationListProvider>().fetchPublications(
+    final posts = context.read<PublicationListProvider>().fetchPublications(
       userId,
       force: force,
+    );
+    // Matéria-prima das recomendações. Cada provider reusa o que já tem, e uma
+    // falha aqui só deixa o feed com posts.
+    context.read<PlaceListProvider>().fetchPlaces();
+    context.read<EventsListProvider>().fetchEvents();
+    context.read<NearbyProvider>().loadIfAllowed();
+    await posts;
+  }
+
+  Future<void> _refresh() async {
+    await _load(force: true);
+    if (!mounted) return;
+    setState(() {
+      _composer.reset();
+      _lastBuilt = 0;
+      _postsByPlace.clear();
+      _spotlightTries = 0;
+    });
+  }
+
+  LatLng? _userPosition(NearbyProvider nearby) => nearby.hasLocation
+      ? LatLng(nearby.latitude!, nearby.longitude!)
+      : null;
+
+  /// Recomeça as recomendações quando os interesses mudam nos Ajustes.
+  void _checkInterests(FeedRecommender recommender) {
+    final key = recommender.interests.map((i) => i.id).join(',');
+    if (key != _interestKey) {
+      _interestKey = key;
+      _composer.reset();
+      _lastBuilt = 0;
+    }
+  }
+
+  /// Procura um lugar com foto de quem foi, para a próxima sugestão. Tenta um
+  /// por vez e poucos por vez: a maioria dos lugares ainda não tem post.
+  Future<void> _findSpotlight(
+    List<FeedBlock> blocks,
+    FeedRecommender recommender,
+  ) async {
+    if (_searching) return;
+    final candidates = recommender.spotlightCandidates(
+      except: _composer.usedPlaces,
+      inFeed: {for (final b in blocks) ?b.lead.establishmentId},
+    );
+    final ready = candidates.any((p) => _postsByPlace[p.id]?.isNotEmpty ?? false);
+    if (ready || _spotlightTries >= _maxSpotlightTries) return;
+
+    _searching = true;
+    try {
+      for (final place in candidates) {
+        final id = place.id!;
+        if (_postsByPlace.containsKey(id)) continue;
+        if (!mounted || _spotlightTries++ >= _maxSpotlightTries) return;
+        final posts = await _highlights.getHighlightsByEstablishmentId(id);
+        _postsByPlace[id] = [
+          for (final post in posts)
+            if (!post.foiDeletado && post.imagensUrls.isNotEmpty) post,
+        ];
+        if (_postsByPlace[id]!.isNotEmpty) return;
+      }
+    } catch (e) {
+      debugPrint('Feed sem sugestão de lugar ($e)');
+    } finally {
+      _searching = false;
+    }
+  }
+
+  TrackedItem? _tracked(PublicationModel post, int position) {
+    // Post recém-criado, ainda só local: sem id não há o que rastrear, e um
+    // itemId vazio reprovaria o lote inteiro no interaction-service.
+    final id = post.id;
+    if (id == null) return null;
+    return TrackedItem(
+      itemId: id,
+      itemType: InteractionItemType.post,
+      source: InteractionSource.feed,
+      position: position,
+      authorId: post.authorId,
+    );
+  }
+
+  void _openPosts(String title, List<PublicationModel> posts, int position) {
+    final tracked = _tracked(posts.first, position);
+    if (tracked == null) return;
+    _tracker?.recordTap(tracked, InteractionType.tapDetail);
+    Navigator.pushNamed(
+      context,
+      AppRoutes.placePublications,
+      arguments: PlacePublicationsArgs(
+        title: title,
+        postIds: [for (final post in posts) ?post.id],
+      ),
+    );
+  }
+
+  Widget _buildBlock(
+    FeedBlock block,
+    int index,
+    FeedRecommender recommender,
+  ) {
+    if (index > _lastBuilt) _lastBuilt = index;
+    final post = block.lead;
+    final here = recommender.userPosition;
+    final tracked = _tracked(post, block.position);
+
+    Widget card = PublicationCard(
+      publication: post,
+      // Vídeo costuma vir em pé: cortar para deitado perderia quase tudo.
+      aspectRatio: post.media.any((m) => m.isVideo)
+          ? 4 / 5
+          : _ratios[index % _ratios.length],
+      placeMeters: metersBetween(
+        here,
+        recommender.placeById(post.establishmentId),
+      ),
+      onAuthorTap: tracked == null
+          ? null
+          : () => _tracker?.recordTap(tracked, InteractionType.profileOpen),
+      onPhotoTap: tracked == null
+          ? null
+          : () => _openPosts('Post', [post], block.position),
+    );
+    if (tracked != null) card = TrackedFeedItem(item: tracked, child: card);
+
+    final extra = _composer.after(block);
+    final extraView = switch (extra) {
+      null => null,
+      NearbyTip() => NearbyTipLine(tip: extra),
+      // Pode ter acabado com o app aberto.
+      EventTip(:final event) =>
+        event.isUpcoming ? EventLine(event: event) : null,
+      InterestChoice() => InterestChoiceView(choice: extra, userPosition: here),
+      PlaceSpotlight() => PlaceSpotlightView(
+        spotlight: extra,
+        userPosition: here,
+      ),
+    };
+
+    return Padding(
+      key: ValueKey(post.id ?? post),
+      padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          card,
+          if (block.others.isNotEmpty)
+            SamePlaceStrip(
+              lead: post,
+              others: block.others,
+              tileBuilder: (i, tile) {
+                final item = _tracked(
+                  block.others[i],
+                  block.positionOfOther(i),
+                );
+                return item == null
+                    ? tile
+                    : TrackedFeedItem(item: item, child: tile);
+              },
+              onOpen: (i) => _openPosts(
+                post.location ?? 'Posts',
+                [
+                  block.others[i],
+                  for (final other in block.others)
+                    if (other != block.others[i]) other,
+                ],
+                block.positionOfOther(i),
+              ),
+            ),
+          if (extraView != null) ...[
+            const SizedBox(height: AppSpacing.xxl),
+            extraView,
+          ],
+        ],
+      ),
     );
   }
 
@@ -170,7 +385,11 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
   void didPushNext() => _tracker?.setCoveredByRoute(true);
 
   @override
-  void didPopNext() => _tracker?.setCoveredByRoute(false);
+  void didPopNext() {
+    _tracker?.setCoveredByRoute(false);
+    // Os interesses podem ter mudado nos Ajustes.
+    setState(() {});
+  }
 
   @override
   void dispose() {
@@ -185,15 +404,36 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
     final colors = context.colors;
     final provider = context.watch<PublicationListProvider>();
     // Bloqueio some na hora; o feed-service tira os posts do feed em seguida.
-    final blocks = context.watch<BlockProvider>();
+    final blocked = context.watch<BlockProvider>();
     // BARRAS FLUTUANTES: `select` para reconstruir só quando esta preferência
     // muda.
     final floatingBars = context.select<PreferencesProvider, bool>(
       (p) => p.floatingBars,
     );
     final publications = provider.publications
-        .where((p) => !blocks.isBlocked(p.authorId))
+        .where((p) => !blocked.isBlocked(p.authorId))
         .toList();
+    final blocks = groupByPlace(publications, pageOf: provider.pageOf);
+
+    final places = context.watch<PlaceListProvider>();
+    final events = context.watch<EventsListProvider>();
+    final nearby = context.watch<NearbyProvider>();
+    final recommender = FeedRecommender(
+      interests: InterestsStorage.selected,
+      places: places.places,
+      events: events.events,
+      postsByPlace: _postsByPlace,
+      userPosition: _userPosition(nearby),
+      city: context.select<UserProvider, String>((p) => p.user?.cidade ?? ''),
+    );
+    _checkInterests(recommender);
+    // A localização não segura nada: o GPS pode levar dez segundos, e ela só
+    // melhora a ordem e mostra a distância.
+    final ready = places.places.isNotEmpty && !events.isLoading;
+    final from = _scrollController.hasClients && _scrollController.offset > 0
+        ? _lastBuilt + 1
+        : 0;
+    if (ready && blocks.isNotEmpty) _findSpotlight(blocks, recommender);
 
     return Scaffold(
       backgroundColor: colors.noturno,
@@ -209,7 +449,7 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
                 // O indicador de refresh nasce abaixo do cabeçalho, não
                 // escondido atrás dele.
                 edgeOffset: _headerHeight,
-                onRefresh: () async => _load(force: true),
+                onRefresh: _refresh,
                 child: CustomScrollView(
                   controller: _scrollController,
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -249,49 +489,30 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
                       )
                     else
                       SliverList.builder(
-                        itemCount: publications.length,
-                        itemBuilder: (context, index) {
-                          final publication = publications[index];
-                          final itemId = publication.id;
-
-                          // Post recém-criado, ainda só local: sem id não há o
-                          // que rastrear, e um itemId vazio reprovaria o lote
-                          // inteiro no interaction-service.
-                          if (itemId == null) {
-                            return StaggeredEntrance(
-                              index: index,
-                              child: PublicationCard(
-                                publication: publication,
-                                index: index,
-                              ),
+                        itemCount: blocks.length,
+                        itemBuilder: (_, index) {
+                          if (ready) {
+                            _composer.fill(
+                              blocks,
+                              recommender,
+                              from: from,
+                              until: index,
                             );
                           }
-
-                          // A posição é a da lista já filtrada por bloqueio —
-                          // a que a pessoa viu de fato, que é o que torna a
-                          // comparação entre itens justa.
-                          final tracked = TrackedItem(
-                            itemId: itemId,
-                            itemType: InteractionItemType.post,
-                            source: InteractionSource.feed,
-                            position: index,
-                            authorId: publication.authorId,
+                          final item = _buildBlock(
+                            blocks[index],
+                            index,
+                            recommender,
                           );
-
-                          return StaggeredEntrance(
-                            index: index,
-                            child: TrackedFeedItem(
-                              item: tracked,
-                              child: PublicationCard(
-                                publication: publication,
-                                index: index,
-                                onAuthorTap: () => _tracker?.recordTap(
-                                  tracked,
-                                  InteractionType.profileOpen,
-                                ),
-                              ),
-                            ),
-                          );
+                          // Só a abertura tem entrada animada. Mais abaixo, o
+                          // atraso deixaria buracos para quem rola rápido.
+                          return index < 2
+                              ? StaggeredEntrance(
+                                  key: item.key,
+                                  index: index,
+                                  child: item,
+                                )
+                              : item;
                         },
                       ),
 
@@ -316,7 +537,9 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
                         ),
                       )
                     else if (publications.isNotEmpty && !provider.hasMore)
-                      const SliverToBoxAdapter(child: _FeedEnd()),
+                      SliverToBoxAdapter(
+                        child: _FeedEnd(onSeeToday: widget.onSeeToday),
+                      ),
 
                     const SliverPadding(
                       padding: EdgeInsets.only(bottom: AppSpacing.dockGap),
@@ -346,7 +569,7 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
   }
 }
 
-/// Cabeçalho do feed: a logo no centro, sobre o mesmo fundo da tela.
+/// Cabeçalho do feed: a logo pequena à esquerda, sobre o mesmo fundo da tela.
 ///
 /// Espelha a `VibesterNavbar`, no mesmo tempo dela: desliza para cima e apaga
 /// ao descer, volta ao subir. O `ClipRect` corta o que passa da borda da área
@@ -381,11 +604,12 @@ class _FeedHeader extends StatelessWidget {
             child: Container(
               height: height,
               color: context.colors.noturno,
-              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: feedTextInset),
+              alignment: Alignment.centerLeft,
               child: Semantics(
                 label: 'Vibester',
                 image: true,
-                child: Image.asset(logo, height: 22, fit: BoxFit.contain),
+                child: Image.asset(logo, height: 18, fit: BoxFit.contain),
               ),
             ),
           ),
@@ -402,8 +626,8 @@ class _FeedSkeleton extends StatelessWidget {
   Widget build(BuildContext context) {
     return const Padding(
       padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.screen,
-        vertical: AppSpacing.lg,
+        horizontal: feedPhotoInset,
+        vertical: AppSpacing.xs,
       ),
       child: Column(
         children: [
@@ -436,7 +660,7 @@ class _PostSkeleton extends StatelessWidget {
           ],
         ),
         const SizedBox(height: AppSpacing.md),
-        const AspectRatio(aspectRatio: 4 / 5, child: VibesterSkeleton()),
+        const AspectRatio(aspectRatio: 1 / 1.08, child: VibesterSkeleton()),
         const SizedBox(height: AppSpacing.md),
         const VibesterSkeletonLines(lines: 2),
       ],
@@ -484,38 +708,40 @@ class _FeedMoreError extends StatelessWidget {
   }
 }
 
-/// Fim da lista — encerra o scroll com voz de produto em vez de silêncio.
+/// Fim da lista: diz que acabou e aponta para o que tem hoje.
 class _FeedEnd extends StatelessWidget {
-  const _FeedEnd();
+  final VoidCallback? onSeeToday;
+
+  const _FeedEnd({this.onSeeToday});
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        0,
-        AppSpacing.screen,
-        AppSpacing.xl,
+      padding: const EdgeInsets.symmetric(
+        horizontal: feedTextInset,
+        vertical: AppSpacing.xl,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Divider(
-            height: AppStroke.hairline,
-            thickness: AppStroke.hairline,
-            color: colors.hairline,
-          ),
-          const SizedBox(height: AppSpacing.xl),
-          const BlockTitle('Você viu tudo'),
-          const SizedBox(height: AppSpacing.xs),
           Text(
-            'Vai sair de casa.',
-            style: context.typography.bodyMedium.copyWith(
-              color: colors.textSecondary,
+            'É isso por agora',
+            textAlign: TextAlign.center,
+            style: context.typography.titleLarge.copyWith(
+              color: context.colors.textPrimary,
             ),
           ),
+          if (onSeeToday != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            TextButton(
+              onPressed: onSeeToday,
+              child: Text(
+                'Ver o que tem hoje',
+                style: context.typography.labelLarge.copyWith(
+                  color: context.colors.accentText,
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

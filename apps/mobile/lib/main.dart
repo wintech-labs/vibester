@@ -32,6 +32,7 @@ import 'package:mobile/screens/events/event_list_screen.dart';
 import 'package:mobile/screens/events/favorites_events_screen.dart';
 import 'package:mobile/screens/feed/feed_screen.dart';
 import 'package:mobile/screens/feed/new_publication_screen.dart';
+import 'package:mobile/screens/feed/place_publications_screen.dart';
 import 'package:mobile/screens/home/home_screen.dart';
 import 'package:mobile/screens/home/initial_screen.dart';
 import 'package:mobile/screens/notification/notifications_screen.dart';
@@ -580,6 +581,13 @@ class _MyAppState extends State<MyApp> {
               case AppRoutes.newPublication:
                 return vibesterDetailRoute(
                   const NewPublicationScreen(),
+                  settings,
+                );
+              case AppRoutes.placePublications:
+                return vibesterDetailRoute(
+                  PlacePublicationsScreen(
+                    args: settings.arguments as PlacePublicationsArgs,
+                  ),
                   settings,
                 );
               case AppRoutes.postDetail:

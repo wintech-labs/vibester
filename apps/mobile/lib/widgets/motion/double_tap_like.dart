@@ -17,7 +17,15 @@ class DoubleTapLike extends StatefulWidget {
   final Widget child;
   final VoidCallback onLike;
 
-  const DoubleTapLike({super.key, required this.child, required this.onLike});
+  /// Toque simples, quando o filho não tem um próprio (o vídeo tem).
+  final VoidCallback? onTap;
+
+  const DoubleTapLike({
+    super.key,
+    required this.child,
+    required this.onLike,
+    this.onTap,
+  });
 
   @override
   State<DoubleTapLike> createState() => _DoubleTapLikeState();
@@ -83,6 +91,7 @@ class _DoubleTapLikeState extends State<DoubleTapLike>
 
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
+      onTap: widget.onTap,
       onDoubleTap: _handleDoubleTap,
       child: Stack(
         fit: StackFit.expand,

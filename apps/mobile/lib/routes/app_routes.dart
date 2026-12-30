@@ -59,4 +59,7 @@ class AppRoutes {
   static const feed = '/feed';
   static const newPublication = '/new-publication';
   static const postDetail = '/post-detail';
+
+  // Posts abertos pela foto ou pela fileira do mesmo lugar, no feed.
+  static const placePublications = '/place-publications';
 }

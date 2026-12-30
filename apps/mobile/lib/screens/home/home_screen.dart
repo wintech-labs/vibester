@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// primeira vez que aparece (por toque ou arraste), não todos na abertura
   /// do app.
   late final List<Widget> _destinations = [
-    FeedScreen(key: _feedKey),
+    FeedScreen(key: _feedKey, onSeeToday: () => _goTo(_todayIndex)),
     ExploreScreen(key: _exploreKey),
     TodayScreen(key: _todayKey),
     UserProfileScreen(key: _profileKey),

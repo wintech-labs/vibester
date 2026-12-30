@@ -45,6 +45,11 @@ class PublicationListProvider extends ChangeNotifier {
   final Map<String, Timer> _moderationTimers = {};
 
   final List<PublicationModel> _publications = [];
+
+  /// Em que carga cada post chegou, por id (ver [pageOf]).
+  final Map<String, int> _pages = {};
+  int _page = 0;
+
   String? _nextCursor;
   String? _userId;
   DateTime? _lastFetchedAt;
@@ -74,6 +79,21 @@ class PublicationListProvider extends ChangeNotifier {
   static const _maxPaginasSemPost = 5;
 
   List<PublicationModel> get publications => _publications;
+
+  /// Carga em que o post chegou: 0 na primeira, 1 na seguinte. O feed só junta
+  /// posts do mesmo lugar dentro da mesma carga. Publicado agora por esta
+  /// conta, e ainda fora do servidor, é -1.
+  int pageOf(PublicationModel publication) => _pages[publication.id] ?? -1;
+
+  void _markPage(List<PublicationModel> posts, int page) {
+    _page = page;
+    if (page == 0) _pages.clear();
+    for (final post in posts) {
+      final id = post.id;
+      if (id != null) _pages[id] = page;
+    }
+  }
+
   bool get isLoading => _isLoading;
   bool get isLoadingMore => _isLoadingMore;
   bool get hasMore => _hasMore;
@@ -122,6 +142,7 @@ class PublicationListProvider extends ChangeNotifier {
       _publications
         ..clear()
         ..addAll(_mergeOwn(carga.posts));
+      _markPage(carga.posts, 0);
       _nextCursor = carga.nextCursor;
       _hasMore = carga.nextCursor != null;
       _lastFetchedAt = DateTime.now();
@@ -144,7 +165,9 @@ class PublicationListProvider extends ChangeNotifier {
     try {
       final carga = await _carregar(_userId!, cursor: _nextCursor);
       final ownIds = {for (final p in _ownPublications) p.id};
-      _publications.addAll(carga.posts.where((p) => !ownIds.contains(p.id)));
+      final novos = carga.posts.where((p) => !ownIds.contains(p.id)).toList();
+      _publications.addAll(novos);
+      _markPage(novos, _page + 1);
       _nextCursor = carga.nextCursor;
       _hasMore = carga.nextCursor != null;
     } catch (e) {

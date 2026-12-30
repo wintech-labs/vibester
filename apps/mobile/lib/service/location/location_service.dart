@@ -14,6 +14,13 @@ class LocationService {
     return false;
   }
 
+  /// Se dá para ler a posição sem abrir o pedido de permissão do sistema.
+  Future<bool> isAllowed() async {
+    final permission = await Geolocator.checkPermission();
+    return permission == LocationPermission.whileInUse ||
+        permission == LocationPermission.always;
+  }
+
   Future<Position> getCurrentPosition() async {
     final servicoAtivado = await Geolocator.isLocationServiceEnabled();
     if (!servicoAtivado) {

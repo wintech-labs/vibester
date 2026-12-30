@@ -129,11 +129,10 @@ void main() {
         findsNothing,
       );
 
-      // Abaixo do avatar...
-      final avatar = find.byType(ClipOval).first;
+      // Abaixo do @...
       expect(
         tester.getTopLeft(local).dy,
-        greaterThanOrEqualTo(tester.getBottomLeft(avatar).dy),
+        greaterThanOrEqualTo(tester.getBottomLeft(find.text('@ana')).dy),
       );
 
       // ...e acima da foto.
@@ -162,7 +161,9 @@ void main() {
         size: TestScreens.small,
       );
 
-      expect(find.byIcon(Icons.place_outlined), findsOneWidget);
+      final nome = tester.widget<Text>(find.textContaining('Espaço Cultural'));
+      expect(nome.maxLines, 1);
+      expect(nome.overflow, TextOverflow.ellipsis);
     });
 
     // LOCAL CLICÁVEL
