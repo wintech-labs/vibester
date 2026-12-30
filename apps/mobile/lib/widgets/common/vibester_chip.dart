@@ -10,8 +10,8 @@ import 'package:mobile/theme/theme_extensions.dart';
 /// `ambar` e o texto ganha peso; a transição é de cor e escala, não de
 /// aparecer/sumir, pra o dedo não perder o alvo.
 ///
-/// Área de toque garantida em 44px de altura mesmo com o pill visualmente
-/// menor (§80 do briefing: nada de alvo minúsculo por elegância).
+/// Área de toque garantida em 44px de altura, com o pill quase do mesmo
+/// tamanho: nada de alvo minúsculo por elegância.
 class VibesterChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -39,24 +39,30 @@ class VibesterChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final foreground = selected ? colors.onAmbar : colors.textSecondary;
+    final foreground = selected ? colors.onAmbar : colors.textPrimary;
 
     return Semantics(
       button: true,
       selected: selected,
-      label: label,
+      // Sem isto o leitor de tela falaria o emoji e repetiria o nome.
+      label: count == null ? label : '$label, $count',
+      excludeSemantics: true,
+      onTap: onTap,
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
         child: SizedBox(
           height: 44,
+          // `widthFactor`: sem ele o Center ocupa a linha inteira dentro de um
+          // `Wrap`, e cada chip vai parar sozinho numa linha.
           child: Center(
+            widthFactor: 1,
             child: AnimatedContainer(
               duration: context.adaptiveMotion(AppMotion.micro),
               curve: AppMotion.standard,
               padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.md + 2,
-                vertical: AppSpacing.sm,
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.sm + 2,
               ),
               decoration: BoxDecoration(
                 color: selected ? colors.ambar : Colors.transparent,
@@ -70,27 +76,28 @@ class VibesterChip extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (emoji != null) ...[
-                    Text(emoji!, style: const TextStyle(fontSize: 14)),
+                    Text(
+                      emoji!,
+                      style: const TextStyle(fontSize: 16, height: 1.15),
+                    ),
                     const SizedBox(width: AppSpacing.xs + 2),
                   ] else if (icon != null) ...[
-                    Icon(icon, size: 14, color: foreground),
+                    Icon(icon, size: 17, color: foreground),
                     const SizedBox(width: AppSpacing.xs + 2),
                   ],
                   Text(
                     label,
                     style: context.typography.labelLarge.copyWith(
                       color: foreground,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
                     ),
                   ),
                   if (count != null) ...[
                     const SizedBox(width: AppSpacing.sm),
                     Text(
                       '$count',
-                      style: context.typography.monoMicro.copyWith(
-                        color: selected
-                            ? foreground.withValues(alpha: 0.75)
-                            : colors.textDisabled,
+                      style: context.typography.labelMedium.copyWith(
+                        color: selected ? foreground : colors.textMuted,
                       ),
                     ),
                   ],

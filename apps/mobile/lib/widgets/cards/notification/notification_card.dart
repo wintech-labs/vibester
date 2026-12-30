@@ -95,8 +95,10 @@ class NotificationCard extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(bottom: BorderSide(color: colors.hairline)),
         ),
+        // Alinhados pelo topo: num texto de várias linhas, foto e miniatura
+        // acompanham o começo dele.
         child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             // Barra de "não lida": ocupa espaço sempre, então a lista não
             // desloca quando as notificações são marcadas como vistas.
@@ -127,12 +129,17 @@ class NotificationCard extends StatelessWidget {
 
             Expanded(
               child: Column(
+                // A altura do cartão é a do texto, qualquer que seja a do
+                // espaço em volta.
+                mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text.rich(
                     TextSpan(
                       style: type.bodyMedium.copyWith(
-                        color: colors.textSecondary,
+                        color: notification.lida
+                            ? colors.textSecondary
+                            : colors.textPrimary,
                       ),
                       children: [
                         TextSpan(
@@ -150,8 +157,8 @@ class NotificationCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 3),
                   Text(
-                    formatRelativeTime(notification.criadoEm).toUpperCase(),
-                    style: type.monoMicro.copyWith(color: colors.textDisabled),
+                    formatRelativeTime(notification.criadoEm),
+                    style: type.meta.copyWith(color: colors.textMuted),
                   ),
                 ],
               ),

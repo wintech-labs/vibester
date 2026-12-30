@@ -6,6 +6,7 @@ import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/onboarding/onboarding_motion.dart';
 import 'package:provider/provider.dart';
@@ -18,15 +19,19 @@ import 'package:provider/provider.dart';
 /// rápido da direita, como quem passa o dedo num catálogo — a variedade é
 /// mostrada, não listada.
 ///
-/// Sem estabelecimento com foto, as próprias categorias ocupam o visual em
-/// duas fileiras grandes: a página continua falando de variedade de lugar
-/// sem inventar nenhum.
+/// Sem estabelecimento com foto, ou sem altura para o trilho, as próprias
+/// categorias ocupam o visual: a página continua falando de variedade de
+/// lugar sem inventar nenhum.
 class PlacesVisual extends StatelessWidget {
   final SlideMotion motion;
 
   const PlacesVisual({super.key, required this.motion});
 
   static const _maxPlaces = 6;
+
+  /// Menor cartão do trilho e lado da capa na faixa de categorias.
+  static const _minTile = 170.0;
+  static const _strip = 92.0;
 
   static List<PlaceModel> _pick(List<PlaceModel> places) => places
       .where((p) => p.profileImage.isNotEmpty || p.bannerImage.isNotEmpty)
@@ -44,14 +49,23 @@ class PlacesVisual extends StatelessWidget {
         final width = constraints.maxWidth;
         final height = constraints.maxHeight;
 
+        // O trilho só entra se couber um `PlaceTile` em que a lotação se lê
+        // inteira; abaixo disso ficam as categorias.
+        final railMin = PlaceTile.railHeight(context, width: _minTile);
+
         final List<_Row> rows;
-        if (places.isNotEmpty) {
-          // Categorias numa faixa fina em cima (se houver altura), lugares
-          // no trilho principal. O `PlaceTile.rail` é foto 1:1 + ~52pt de
-          // nome e categoria.
-          final strip = height >= 230 ? (height * 0.24).clamp(52.0, 76.0) : 0.0;
+        if (places.isNotEmpty && height >= railMin) {
+          // Categorias numa faixa em cima (se houver altura), lugares no
+          // trilho principal.
+          final strip = height - railMin >= _strip + AppSpacing.lg
+              ? _strip
+              : 0.0;
           final gap = strip > 0 ? AppSpacing.lg : 0.0;
-          final tile = (height - strip - gap - 52).clamp(56.0, 176.0);
+          final chrome = railMin - _minTile;
+          final tile = (height - strip - gap - chrome).clamp(
+            _minTile,
+            PlaceTile.railWidth,
+          );
 
           rows = [
             if (strip > 0)
@@ -79,7 +93,7 @@ class PlacesVisual extends StatelessWidget {
                     ),
                   ),
               ],
-              height: tile + 52,
+              height: PlaceTile.railHeight(context, width: tile),
               spacing: AppSpacing.md,
               start: 0.08,
               enterFrom: Offset(width * 0.6, 0),
@@ -87,10 +101,13 @@ class PlacesVisual extends StatelessWidget {
             ),
           ];
         } else {
-          // Sem lugar: as seis categorias em duas fileiras desencontradas,
-          // cada uma num ritmo — ainda é "olha quanta coisa", sem nome
-          // inventado.
-          final cover = ((height - AppSpacing.md) / 2).clamp(56.0, 150.0);
+          // Sem lugar, ou sem altura para o trilho: as seis categorias em
+          // fileiras desencontradas, cada uma num ritmo — ainda é "olha
+          // quanta coisa", sem nome inventado.
+          final two = height >= _strip * 2 + AppSpacing.md;
+          final cover = two
+              ? ((height - AppSpacing.md) / 2).clamp(_strip, 150.0)
+              : height.clamp(56.0, _strip);
           final half = placeCategoryCovers.length ~/ 2;
 
           _Row coverRow(Iterable<(String, String)> covers, int n) => _Row(
@@ -107,8 +124,11 @@ class PlacesVisual extends StatelessWidget {
           );
 
           rows = [
-            coverRow(placeCategoryCovers.take(half), 0),
-            coverRow(placeCategoryCovers.skip(half), 1),
+            if (two) ...[
+              coverRow(placeCategoryCovers.take(half), 0),
+              coverRow(placeCategoryCovers.skip(half), 1),
+            ] else
+              coverRow(placeCategoryCovers, 0),
           ];
         }
 
@@ -250,11 +270,9 @@ class _CategoryCover extends StatelessWidget {
               padding: EdgeInsets.all(big ? AppSpacing.md : AppSpacing.xs + 2),
               child: Align(
                 alignment: Alignment.bottomLeft,
-                child: Text(
-                  label.toUpperCase(),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: (big ? type.headlineSmall : type.monoMicro).copyWith(
+                child: FitText(
+                  label,
+                  style: (big ? type.headlineSmall : type.sticker).copyWith(
                     color: Colors.white,
                   ),
                 ),

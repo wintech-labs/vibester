@@ -14,8 +14,7 @@ import 'package:mobile/models/onboarding/onboarding_slide.dart';
 /// avisa o motivo antes do pedido nativo aparecer.
 const onboardingSlides = <OnboardingSlide>[
   OnboardingSlide(
-    eyebrow: '01 — O CORRE',
-    headline: ['SEM SABER', 'O QUE FAZER', 'HOJE?'],
+    headline: ['Sem saber', 'o que fazer', 'hoje?'],
     body:
         'O rolê tá espalhado em story, grupo, flyer e perfil de bar. '
         'Achar algo bom vira uma busca sem fim.',
@@ -23,29 +22,26 @@ const onboardingSlides = <OnboardingSlide>[
     visual: OnboardingVisual.scattered,
   ),
   OnboardingSlide(
-    eyebrow: '02 — EVENTOS',
-    headline: ['OS EVENTOS', 'DA CIDADE', 'NUM LUGAR SÓ'],
+    headline: ['Os eventos', 'da cidade', 'num lugar só'],
     body:
-        'Veja o que tá acontecendo sem caçar evento por evento — '
-        'hoje, amanhã e no fim de semana.',
+        'Veja o que tá acontecendo sem caçar evento por evento: hoje, amanhã '
+        'e no fim de semana.',
     cta: 'Próximo',
     visual: OnboardingVisual.events,
   ),
   OnboardingSlide(
-    eyebrow: '03 — LUGARES',
-    headline: ['NÃO SABE', 'ONDE IR?'],
+    headline: ['Não sabe', 'onde ir?'],
     body:
         'Bares, baladas, restaurantes e lounges pra transformar uma ideia '
-        'num rolê — com o movimento de cada um.',
+        'num rolê, com o movimento de cada um.',
     cta: 'Próximo',
     visual: OnboardingVisual.places,
   ),
   OnboardingSlide(
-    eyebrow: '04 — QUAL É A BOA?',
-    headline: ['SEU PRÓXIMO', 'ROLÊ COMEÇA', 'AQUI'],
+    headline: ['Seu próximo', 'rolê começa', 'aqui'],
     body:
         'Descobre, escolhe e vai. Com a sua localização a gente mostra o que '
-        'tá perto — sem ela, o app funciona igual.',
+        'tá perto. Sem ela, o app funciona igual.',
     cta: 'Começar a explorar',
     visual: OnboardingVisual.discovery,
   ),

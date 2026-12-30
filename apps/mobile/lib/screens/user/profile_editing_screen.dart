@@ -164,7 +164,6 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
                 children: [
                   const ScreenHeader(
                     title: 'Monta seu\nperfil',
-                    eyebrow: 'COMO VÃO TE VER',
                     showBack: false,
                   ),
                   Center(
@@ -179,9 +178,9 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
                   const SizedBox(height: AppSpacing.md),
                   Center(
                     child: Text(
-                      'ESCOLHE UMA FOTO',
-                      style: context.typography.monoMicro.copyWith(
-                        color: colors.textDisabled,
+                      'Escolhe uma foto',
+                      style: context.typography.labelLarge.copyWith(
+                        color: colors.textSecondary,
                       ),
                     ),
                   ),
@@ -211,7 +210,6 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
                           controller: _bioController,
                           label: 'Bio',
                           hint: 'Uma linha sobre você',
-                          icon: Icons.notes_rounded,
                           maxLines: 3,
                           textInputAction: TextInputAction.newline,
                           inputFormatters: [

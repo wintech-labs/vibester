@@ -104,7 +104,6 @@ class _UserInterestsScreenState extends State<UserInterestsScreen> {
                 // configurações ela é uma tela comum e a seta funciona.
                 ScreenHeader(
                   title: 'O que você\ncurte?',
-                  eyebrow: 'SUA VIBE',
                   showBack: !noCadastro,
                 ),
                 Expanded(
@@ -137,13 +136,13 @@ class _UserInterestsScreenState extends State<UserInterestsScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        selecionados == 0
-                            ? 'PODE ESCOLHER DEPOIS'
-                            : '$selecionados SELECIONADAS',
-                        style: context.typography.monoMicro.copyWith(
-                          color: selecionados == 0
-                              ? colors.textDisabled
-                              : colors.ambar,
+                        switch (selecionados) {
+                          0 => 'Pode escolher depois',
+                          1 => '1 selecionado',
+                          _ => '$selecionados selecionados',
+                        },
+                        style: context.typography.meta.copyWith(
+                          color: colors.textSecondary,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.md),

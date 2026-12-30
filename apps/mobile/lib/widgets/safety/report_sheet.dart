@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:intl/intl.dart';
 import 'package:mobile/models/safety/report_reason.dart';
 import 'package:mobile/service/safety/safety_service.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/block_title.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:mobile/widgets/text-field/primary_text_field.dart';
 
@@ -65,6 +68,9 @@ class ReportSheet extends StatefulWidget {
 }
 
 class _ReportSheetState extends State<ReportSheet> {
+  static const _maxDetalhes = 1000;
+  static final _milhar = NumberFormat.decimalPattern('pt_BR');
+
   final _detalhesController = TextEditingController();
   ReportReason? _motivo;
   bool _enviando = false;
@@ -126,9 +132,13 @@ class _ReportSheetState extends State<ReportSheet> {
           AppSpacing.xl,
         ),
         children: [
-          Text(
-            'Denunciar $alvo',
-            style: type.titleLarge.copyWith(color: colors.textPrimary),
+          Semantics(
+            header: true,
+            child: FitText(
+              'Denunciar $alvo',
+              maxLines: 2,
+              style: type.headlineLarge.copyWith(color: colors.textPrimary),
+            ),
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
@@ -137,10 +147,7 @@ class _ReportSheetState extends State<ReportSheet> {
             style: type.bodyMedium.copyWith(color: colors.textSecondary),
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text(
-            'QUAL O PROBLEMA?',
-            style: type.monoEyebrow.copyWith(color: colors.ambar),
-          ),
+          const BlockTitle('Qual o problema?'),
           const SizedBox(height: AppSpacing.sm),
           for (final motivo in ReportReason.values)
             _ReasonRow(
@@ -149,15 +156,34 @@ class _ReportSheetState extends State<ReportSheet> {
               onTap: _enviando ? null : () => setState(() => _motivo = motivo),
             ),
           const SizedBox(height: AppSpacing.lg),
-          PrimaryTextField(
-            controller: _detalhesController,
-            label: 'Detalhes (opcional)',
-            hint: 'Conta o que aconteceu',
-            maxLines: 3,
-            enabled: !_enviando,
-            textInputAction: TextInputAction.newline,
-            keyboardType: TextInputType.multiline,
-            inputFormatters: [LengthLimitingTextInputFormatter(1000)],
+          // O contador fica na linha do rótulo do campo, à direita.
+          Stack(
+            children: [
+              PrimaryTextField(
+                controller: _detalhesController,
+                label: 'Detalhes (opcional)',
+                hint: 'Conta o que aconteceu',
+                maxLines: 3,
+                enabled: !_enviando,
+                textInputAction: TextInputAction.newline,
+                keyboardType: TextInputType.multiline,
+                inputFormatters: [
+                  LengthLimitingTextInputFormatter(_maxDetalhes),
+                ],
+              ),
+              Positioned(
+                top: 0,
+                right: 0,
+                child: ValueListenableBuilder(
+                  valueListenable: _detalhesController,
+                  builder: (context, value, _) => Text(
+                    '${_milhar.format(value.text.characters.length)}/'
+                    '${_milhar.format(_maxDetalhes)}',
+                    style: type.meta.copyWith(color: colors.textMuted),
+                  ),
+                ),
+              ),
+            ],
           ),
           if (_erro != null) ...[
             const SizedBox(height: AppSpacing.md),
@@ -215,8 +241,9 @@ class _ReasonRow extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: context.typography.bodyLarge.copyWith(
-                    color: selected ? colors.textPrimary : colors.textSecondary,
+                  style: context.typography.titleSmall.copyWith(
+                    color: colors.textPrimary,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
                   ),
                 ),
               ),

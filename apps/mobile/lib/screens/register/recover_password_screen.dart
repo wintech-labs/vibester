@@ -66,14 +66,18 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
         children: [
           const Positioned.fill(child: Grain(opacity: 0.04, density: 0.4)),
           SafeArea(
+            // A lista corre até a borda; o respiro do gesto vai no `padding`.
+            bottom: false,
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(
+                  bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: [
                   const ScreenHeader(
                     title: 'Recuperar\nacesso',
-                    eyebrow: 'ESQUECEU A SENHA',
+                    bottomSpacing: AppSpacing.md,
                   ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -83,10 +87,10 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Informe o email da sua conta. A gente manda um '
+                          'Informe o e-mail da sua conta. A gente manda um '
                           'código de 6 dígitos pra você criar uma senha nova.',
                           style: context.typography.bodyLarge.copyWith(
-                            color: colors.textMuted,
+                            color: colors.textSecondary,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),

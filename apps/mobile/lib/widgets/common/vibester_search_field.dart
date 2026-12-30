@@ -9,8 +9,6 @@ import 'package:mobile/theme/theme_extensions.dart';
 ///
 /// * O traço da esquerda em `ambar` cresce quando o campo ganha foco — o
 ///   estado ativo é comunicado por forma, não só por cor de borda.
-/// * O texto digitado é DM Mono: busca é uma operação de sistema, e a fonte
-///   reforça que ali se digita um termo, não se escreve uma frase.
 /// * O botão de limpar só existe quando há texto, e tem 44px de alvo mesmo
 ///   com o ícone pequeno.
 class VibesterSearchField extends StatefulWidget {
@@ -87,9 +85,9 @@ class _VibesterSearchFieldState extends State<VibesterSearchField> {
               autofocus: widget.autofocus,
               textInputAction: TextInputAction.search,
               cursorColor: colors.ambar,
-              style: context.typography.mono.copyWith(
+              style: context.typography.bodyLarge.copyWith(
                 color: colors.textPrimary,
-                fontSize: 14,
+                fontWeight: FontWeight.w500,
               ),
               onChanged: (value) {
                 setState(() {});
@@ -99,8 +97,8 @@ class _VibesterSearchFieldState extends State<VibesterSearchField> {
               decoration: InputDecoration(
                 isDense: true,
                 hintText: widget.hint,
-                hintStyle: context.typography.bodyMedium.copyWith(
-                  color: colors.textDisabled,
+                hintStyle: context.typography.bodyLarge.copyWith(
+                  color: colors.textMuted,
                 ),
                 border: InputBorder.none,
                 contentPadding: const EdgeInsets.symmetric(
@@ -125,8 +123,8 @@ class _VibesterSearchFieldState extends State<VibesterSearchField> {
                   height: 44,
                   child: Icon(
                     Icons.close_rounded,
-                    size: 18,
-                    color: colors.textMuted,
+                    size: 22,
+                    color: colors.textSecondary,
                   ),
                 ),
               ),
@@ -136,8 +134,8 @@ class _VibesterSearchFieldState extends State<VibesterSearchField> {
               padding: const EdgeInsets.only(right: AppSpacing.lg),
               child: Icon(
                 Icons.search_rounded,
-                size: 20,
-                color: colors.textDisabled,
+                size: 23,
+                color: colors.textSecondary,
               ),
             ),
         ],

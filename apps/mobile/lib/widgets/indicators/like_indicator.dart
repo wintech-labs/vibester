@@ -4,6 +4,7 @@ import 'package:mobile/providers/feed/publication_list_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/widgets/motion/like_heart.dart';
 import 'package:provider/provider.dart';
 
@@ -21,10 +22,6 @@ class LikeIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = publication.isLiked
-        ? context.colors.brasa
-        : context.colors.textDisabled;
-
     return Semantics(
       button: true,
       label: publication.isLiked ? 'Descurtir' : 'Curtir',
@@ -33,8 +30,9 @@ class LikeIndicator extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         child: Padding(
           // Alvo de toque confortável sem caixa visível em volta: a ação é o
-          // ícone, não um botão desenhado.
-          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+          // ícone, não um botão desenhado. Sem respiro à esquerda, para o
+          // coração alinhar com a legenda.
+          padding: const EdgeInsets.fromLTRB(0, 10, 12, 10),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
@@ -43,7 +41,7 @@ class LikeIndicator extends StatelessWidget {
                 // "celebra" a troca de dados como se fosse uma curtida.
                 key: ValueKey(publication.id),
                 liked: publication.isLiked,
-                inactiveColor: context.colors.textDisabled,
+                inactiveColor: context.colors.textSecondary,
               ),
               const SizedBox(width: 8),
               TweenAnimationBuilder<int>(
@@ -51,8 +49,10 @@ class LikeIndicator extends StatelessWidget {
                 duration: context.adaptiveMotion(AppMotion.ui),
                 curve: AppMotion.standard,
                 builder: (context, value, _) => Text(
-                  value.toString().padLeft(2, '0'),
-                  style: context.typography.mono.copyWith(color: color),
+                  formatCount(value),
+                  style: context.typography.titleSmall.copyWith(
+                    color: context.colors.textPrimary,
+                  ),
                 ),
               ),
             ],

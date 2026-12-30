@@ -60,6 +60,39 @@ class SlideMotion {
   }
 }
 
+/// Desenha uma composição solta numa altura de pelo menos [minHeight] e a
+/// reduz inteira quando o espaço é menor: os elementos encolhem juntos, sem
+/// se amontoar nem invadir o título embaixo.
+class MinHeightCanvas extends StatelessWidget {
+  final double minHeight;
+  final Widget child;
+
+  const MinHeightCanvas({
+    super.key,
+    required this.minHeight,
+    required this.child,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final height = constraints.maxHeight;
+        if (height >= minHeight) return child;
+        if (height <= 0) return const SizedBox.shrink();
+
+        return FittedBox(
+          child: SizedBox(
+            width: constraints.maxWidth * minHeight / height,
+            height: minHeight,
+            child: child,
+          ),
+        );
+      },
+    );
+  }
+}
+
 /// Um laço lento e contínuo (0 → 1 → 0) para o que flutua no fundo.
 ///
 /// Cada visual que usa monta o seu, então o laço morre junto com a página

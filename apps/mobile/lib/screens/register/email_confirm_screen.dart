@@ -23,6 +23,8 @@ import 'package:provider/provider.dart';
 /// da ida ao servidor; e o erro exibido era o `toString()` da exceção crua num
 /// SnackBar. Agora a caixa de código treme quando o código é rejeitado —
 /// resposta imediata, no lugar onde o erro aconteceu.
+///
+/// As seis caixas dividem por igual a largura do conteúdo.
 class EmailConfirmScreen extends StatefulWidget {
   final String email;
   final String senha;
@@ -169,13 +171,10 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Dígito em DM Mono: é um código de sistema, não uma palavra.
     final defaultTheme = PinTheme(
-      width: 48,
       height: 58,
-      textStyle: context.typography.monoDisplay.copyWith(
+      textStyle: context.typography.number.copyWith(
         color: context.colors.textPrimary,
-        fontSize: 22,
       ),
       decoration: BoxDecoration(
         color: context.colors.surface,
@@ -208,12 +207,16 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
         children: [
           const Positioned.fill(child: Grain(opacity: 0.04, density: 0.4)),
           SafeArea(
+            // A lista corre até a borda; o respiro do gesto vai no `padding`.
+            bottom: false,
             child: ListView(
-              padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+              padding: EdgeInsets.only(
+                bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+              ),
               children: [
                 const ScreenHeader(
                   title: 'Confirma\nseu e-mail',
-                  eyebrow: 'ÚLTIMO PASSO',
+                  bottomSpacing: AppSpacing.md,
                 ),
                 Padding(
                   padding: const EdgeInsets.symmetric(
@@ -225,54 +228,90 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
                       Text.rich(
                         TextSpan(
                           style: context.typography.bodyLarge.copyWith(
-                            color: context.colors.textMuted,
+                            color: context.colors.textSecondary,
                           ),
                           children: [
-                            const TextSpan(text: 'Mandamos um código de 6 '),
-                            const TextSpan(text: 'dígitos para\n'),
+                            const TextSpan(
+                              text: 'Mandamos um código de 6 dígitos para ',
+                            ),
                             TextSpan(
                               text: widget.email,
                               style: TextStyle(
-                                color: context.colors.ambar,
-                                fontWeight: FontWeight.w700,
+                                color: context.colors.textPrimary,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
+                            const TextSpan(text: '.'),
                           ],
                         ),
                       ),
 
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.xl),
 
                       // Treme a cada rejeição — inclusive quando é o mesmo
                       // erro de novo, porque o contador muda junto.
                       VibesterShake(
                         trigger: _errorTick,
-                        child: Pinput(
-                          length: _codeLength,
-                          defaultPinTheme: defaultTheme,
-                          focusedPinTheme: focusedTheme,
-                          errorPinTheme: errorTheme,
-                          controller: _pinController,
-                          forceErrorState: _pinError,
-                          onChanged: (_) {
-                            if (_pinError) setState(() => _pinError = false);
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            const gap = AppSpacing.sm;
+                            final width =
+                                (constraints.maxWidth -
+                                    gap * (_codeLength - 1)) /
+                                _codeLength;
+
+                            return Pinput(
+                              length: _codeLength,
+                              defaultPinTheme: defaultTheme.copyWith(
+                                width: width,
+                              ),
+                              focusedPinTheme: focusedTheme.copyWith(
+                                width: width,
+                              ),
+                              errorPinTheme: errorTheme.copyWith(width: width),
+                              cursor: Container(
+                                width: AppStroke.regular,
+                                height: AppSpacing.xl,
+                                color: context.colors.ambar,
+                              ),
+                              separatorBuilder: (_) =>
+                                  const SizedBox(width: gap),
+                              controller: _pinController,
+                              forceErrorState: _pinError,
+                              onChanged: (_) {
+                                if (_pinError) {
+                                  setState(() => _pinError = false);
+                                }
+                              },
+                              onCompleted: (_) => _verificarCodigo(),
+                            );
                           },
-                          onCompleted: (_) => _verificarCodigo(),
                         ),
                       ),
 
                       if (_pinError)
                         Padding(
                           padding: const EdgeInsets.only(top: AppSpacing.md),
-                          child: Text(
-                            'CÓDIGO INVÁLIDO OU INCOMPLETO',
-                            style: context.typography.monoMicro.copyWith(
-                              color: context.colors.error,
-                            ),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.error_outline_rounded,
+                                size: 18,
+                                color: context.colors.error,
+                              ),
+                              const SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Text(
+                                  'Código inválido ou incompleto',
+                                  style: context.typography.labelMedium
+                                      .copyWith(color: context.colors.error),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
 
-                      const SizedBox(height: AppSpacing.xxl),
+                      const SizedBox(height: AppSpacing.xl),
                       VibesterButton(
                         label: 'Verificar e-mail',
                         state: _isLoading

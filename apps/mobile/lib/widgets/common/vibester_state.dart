@@ -1,19 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/graffiti/scribble_mark.dart';
-import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 /// Estado vazio ou de erro do Vibester.
 ///
 /// Um estado vazio é uma tela como outra qualquer: precisa dizer **o que
 /// aconteceu**, **por quê** e **o que fazer agora**. A personalidade entra na
-/// manchete curta em caixa alta (a voz de cartaz do produto), nunca no lugar
-/// da informação — "NADA POR AQUI. AINDA." é a manchete; a linha de baixo
-/// continua explicando o motivo em português claro.
+/// manchete curta (a voz de cartaz do produto), nunca no lugar da informação
+/// — "Hoje tá quieto" é a manchete; a linha de baixo continua explicando o
+/// motivo em português claro.
 class VibesterState extends StatelessWidget {
-  /// Manchete curta, 1–3 palavras. Exibida em caixa alta.
+  /// Manchete curta, 1–4 palavras, em caixa normal.
   final String headline;
 
   /// O que aconteceu e o que o usuário pode fazer. Uma ou duas linhas.
@@ -29,7 +30,8 @@ class VibesterState extends StatelessWidget {
   /// Ilustração (asset) exibida no lugar do bloco com ícone — ex.: o mascote.
   final String? illustration;
 
-  /// Usa `brasa` no lugar de `ambar` e trata a manchete como falha.
+  /// Usa `brasa` no ícone e no risco. O botão continua âmbar: quem resolve o
+  /// erro é a ação principal da tela.
   final bool isError;
 
   /// Altura da ilustração. Largura segue a proporção do asset.
@@ -50,7 +52,7 @@ class VibesterState extends StatelessWidget {
   /// nunca uma `DioException` crua.
   const VibesterState.error({
     super.key,
-    this.headline = 'DEU RUIM',
+    this.headline = 'Deu ruim',
     required this.message,
     this.actionLabel = 'Tentar de novo',
     this.onAction,
@@ -63,10 +65,13 @@ class VibesterState extends StatelessWidget {
     final colors = context.colors;
     final accent = isError ? colors.brasa : colors.ambar;
 
-    return Center(
+    return Align(
+      // À esquerda, na margem da tela: centralizado, um texto curto deslocava
+      // o bloco inteiro para o meio.
+      alignment: Alignment.centerLeft,
       child: Padding(
         padding: const EdgeInsets.symmetric(
-          horizontal: AppSpacing.xxl,
+          horizontal: AppSpacing.screen,
           vertical: AppSpacing.huge,
         ),
         child: Column(
@@ -107,53 +112,42 @@ class VibesterState extends StatelessWidget {
             Stack(
               clipBehavior: Clip.none,
               children: [
-                Text(
-                  headline.toUpperCase(),
-                  style: context.typography.displayMedium.copyWith(
+                FitText(
+                  headline,
+                  fill: true,
+                  maxWidth: 108,
+                  maxLines: 3,
+                  style: context.typography.displayLarge.copyWith(
                     color: colors.textPrimary,
+                    fontSize: 40,
                   ),
                 ),
                 Positioned(
                   left: -6,
                   right: -10,
-                  bottom: -6,
+                  bottom: -9,
                   child: ScribbleMark(
                     shape: ScribbleShape.underline,
-                    color: accent.withValues(alpha: 0.7),
-                    size: const Size(140, 12),
-                    strokeWidth: 2,
+                    color: accent.withValues(alpha: 0.85),
+                    size: const Size(140, 13),
+                    strokeWidth: 2.6,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: AppSpacing.md + 2),
+            const SizedBox(height: AppSpacing.xl),
             Text(
               message,
               style: context.typography.bodyMedium.copyWith(
-                color: colors.textMuted,
+                color: colors.textSecondary,
               ),
             ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xl),
-              VibesterPressable(
-                onTap: onAction,
-                borderRadius: AppRadius.pillAll,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.xl,
-                    vertical: AppSpacing.md,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: AppRadius.pillAll,
-                  ),
-                  child: Text(
-                    actionLabel!,
-                    style: context.typography.titleMedium.copyWith(
-                      color: colors.onFill(accent),
-                    ),
-                  ),
-                ),
+              VibesterButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                expand: false,
               ),
             ],
           ],

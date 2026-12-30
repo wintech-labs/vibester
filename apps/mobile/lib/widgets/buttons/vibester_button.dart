@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:mobile/widgets/motion/vibester_shake.dart';
 
@@ -16,6 +17,11 @@ enum VibesterButtonVariant {
 
   /// Ação secundária — contorno, fundo transparente.
   outline,
+
+  /// Confirmação do que não dá pra desfazer (excluir, bloquear): tinta cheia
+  /// na cor do texto. Pesa como ação principal sem usar o âmbar, que é a cor
+  /// da ação que o app recomenda.
+  inverse,
 
   /// Ação terciária — só texto, sem caixa.
   ghost,
@@ -39,6 +45,10 @@ class VibesterButton extends StatelessWidget {
   final VibesterButtonVariant variant;
   final VibesterButtonState state;
   final IconData? icon;
+
+  /// No lugar de [icon], para quem anima o próprio ícone. Use 18px no
+  /// [compact] e 22px no normal.
+  final Widget? leading;
 
   /// Ocupa toda a largura disponível. Padrão para CTA de formulário e de
   /// rodapé; deixe `false` para ação inline.
@@ -65,6 +75,7 @@ class VibesterButton extends StatelessWidget {
     this.variant = VibesterButtonVariant.primary,
     this.state = VibesterButtonState.idle,
     this.icon,
+    this.leading,
     this.expand = true,
     this.compact = false,
     this.successLabel,
@@ -96,9 +107,14 @@ class VibesterButton extends StatelessWidget {
         null,
       ),
       (VibesterButtonVariant.accent, _) => (colors.brasa, colors.onBrasa, null),
+      (VibesterButtonVariant.inverse, _) => (
+        colors.textPrimary,
+        colors.noturno,
+        null,
+      ),
       (VibesterButtonVariant.outline, VibesterButtonState.success) => (
         colors.ambar.withValues(alpha: 0.14),
-        colors.ambar,
+        colors.accentText,
         colors.ambar,
       ),
       (VibesterButtonVariant.outline, _) => (
@@ -119,13 +135,15 @@ class VibesterButton extends StatelessWidget {
       _ => label,
     };
 
+    final iconSize = compact ? 18.0 : 22.0;
+
     final content = AnimatedSwitcher(
       duration: context.adaptiveMotion(AppMotion.micro),
       child: _isBusy
           ? SizedBox(
               key: const ValueKey('loading'),
-              width: 20,
-              height: 20,
+              width: 22,
+              height: 22,
               child: CircularProgressIndicator(
                 strokeWidth: 2.2,
                 color: foreground,
@@ -137,20 +155,21 @@ class VibesterButton extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 if (state == VibesterButtonState.success) ...[
-                  Icon(Icons.check_rounded, size: 18, color: foreground),
+                  Icon(Icons.check_rounded, size: iconSize, color: foreground),
+                  const SizedBox(width: AppSpacing.sm),
+                ] else if (leading != null) ...[
+                  leading!,
                   const SizedBox(width: AppSpacing.sm),
                 ] else if (icon != null) ...[
-                  Icon(icon, size: 18, color: foreground),
+                  Icon(icon, size: iconSize, color: foreground),
                   const SizedBox(width: AppSpacing.sm),
                 ],
                 Flexible(
-                  child: Text(
+                  child: FitText(
                     text,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: context.typography.titleMedium.copyWith(
+                    style: context.typography.button.copyWith(
                       color: foreground,
-                      fontWeight: FontWeight.w700,
+                      fontSize: compact ? 15 : null,
                     ),
                   ),
                 ),
@@ -161,7 +180,9 @@ class VibesterButton extends StatelessWidget {
     return Semantics(
       button: true,
       enabled: !disabled,
-      label: text,
+      // O rótulo já vem do texto; repetir aqui faz o leitor de tela falar duas
+      // vezes. Só entra quando o indicador toma o lugar do texto.
+      label: _isBusy ? text : null,
       child: VibesterShake(
         trigger: shakeOnStateChange ? state : null,
         child: Opacity(

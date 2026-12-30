@@ -125,12 +125,14 @@ class _MediaPreviewState extends State<MediaPreview> {
                   Expanded(
                     child: Text(
                       multiple
-                          ? '${_page + 1} / ${widget.items.length}'
+                          ? '${_page + 1} de ${widget.items.length}'
                           : (current?.isVideo ?? false)
-                          ? 'PRÉVIA DO VÍDEO'
-                          : 'PRÉVIA',
+                          ? 'Prévia do vídeo'
+                          : 'Prévia',
                       textAlign: TextAlign.center,
-                      style: type.monoEyebrow.copyWith(color: colors.textMuted),
+                      style: type.titleMedium.copyWith(
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
                   if (multiple && widget.onRemove != null)
@@ -248,9 +250,9 @@ class _ProgressLine extends StatelessWidget {
             ),
             const SizedBox(width: AppSpacing.md),
             Text(
-              'PREPARANDO $percent%',
-              style: context.typography.monoMicro.copyWith(
-                color: colors.textMuted,
+              'Preparando $percent%',
+              style: context.typography.meta.copyWith(
+                color: colors.textSecondary,
               ),
             ),
           ],
@@ -306,7 +308,7 @@ class _PreviewImage extends StatelessWidget {
             cacheWidth: cacheWidth,
             gaplessPlayback: true,
             errorBuilder: (_, _, _) =>
-                const _Unreadable(message: 'NÃO DEU PRA MOSTRAR ESSA FOTO'),
+                const _Unreadable(message: 'Não deu pra mostrar essa foto.'),
           ),
         ),
       ),
@@ -368,7 +370,7 @@ class _PreviewVideoState extends State<_PreviewVideo> {
     final colors = context.colors;
 
     if (_failed) {
-      return const _Unreadable(message: 'NÃO DEU PRA MOSTRAR ESSE VÍDEO');
+      return const _Unreadable(message: 'Não deu pra mostrar esse vídeo.');
     }
     if (!_ready) {
       return Center(
@@ -430,12 +432,17 @@ class _PreviewVideoState extends State<_PreviewVideo> {
                     ),
                     Positioned(
                       left: AppSpacing.md,
+                      right: AppSpacing.md,
                       bottom: AppSpacing.md,
-                      child: _Chip(
-                        text: tooLong
-                            ? '${formatClock(duration)} · LIMITE ${formatClock(max)}'
-                            : formatClock(duration),
-                        color: tooLong ? colors.brasa : null,
+                      child: Align(
+                        alignment: Alignment.bottomLeft,
+                        child: _Chip(
+                          text: tooLong
+                              ? 'Vídeos de até ${formatClock(max)}. '
+                                    'Esse tem ${formatClock(duration)}.'
+                              : formatClock(duration),
+                          color: tooLong ? colors.brasa : null,
+                        ),
                       ),
                     ),
                   ],
@@ -471,7 +478,7 @@ class _Chip extends StatelessWidget {
       ),
       child: Text(
         text,
-        style: context.typography.monoMicro.copyWith(
+        style: context.typography.labelMedium.copyWith(
           color: color == null ? colors.textPrimary : colors.onFill(background),
         ),
       ),
@@ -502,11 +509,16 @@ class _Unreadable extends StatelessWidget {
               children: [
                 Icon(Icons.broken_image_outlined, color: colors.textMuted),
                 const SizedBox(height: AppSpacing.sm),
-                Text(
-                  message,
-                  textAlign: TextAlign.center,
-                  style: context.typography.monoMicro.copyWith(
-                    color: colors.textMuted,
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                  ),
+                  child: Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style: context.typography.bodySmall.copyWith(
+                      color: colors.textSecondary,
+                    ),
                   ),
                 ),
               ],

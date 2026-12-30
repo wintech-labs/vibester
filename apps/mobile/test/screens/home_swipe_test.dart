@@ -106,7 +106,7 @@ void main() {
       await pumpScreen(tester, const HomeScreen(), preferences: desligado());
 
       // Destinos inativos não têm rótulo; o ícone da BUSCA é o de explorar.
-      await tester.tap(find.byIcon(Icons.explore_outlined));
+      await tester.tap(find.byIcon(Icons.search_rounded));
       await esperarDestinoNovo(tester);
 
       expect(find.text('BUSCA'), findsOneWidget);

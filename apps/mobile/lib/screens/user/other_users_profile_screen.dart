@@ -9,11 +9,14 @@ import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/screens/highlights/property_highlights_screen.dart';
 import 'package:mobile/service/safety/safety_service.dart';
 import 'package:mobile/service/user/user_service.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/utils/username.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/users/profile_counters.dart';
+import 'package:mobile/widgets/common/block_title.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
 import 'package:mobile/widgets/graffiti/spray_glow.dart';
@@ -29,7 +32,7 @@ import 'package:share_plus/share_plus.dart';
 /// Perfil de outra pessoa.
 ///
 /// Mesma composição do perfil próprio (retrato colado, nome grande, números em
-/// DM Mono, grade de fotos), com a ação trocada: onde o seu perfil tem "Seus
+/// destaque, grade de fotos), com a ação trocada: onde o seu perfil tem "Seus
 /// rolês", aqui fica **Seguir** — a única decisão que essa tela pede.
 ///
 /// O menu ⋯ oferece denunciar e bloquear (App Store Guideline 1.2). Perfil
@@ -340,7 +343,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                         'Você bloqueou este perfil. As publicações ficam '
                         'ocultas enquanto o bloqueio existir.',
                         style: context.typography.bodyMedium.copyWith(
-                          color: colors.textMuted,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),
@@ -354,24 +357,9 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                         AppSpacing.screen,
                         AppSpacing.sm,
                       ),
-                      child: Row(
-                        children: [
-                          Text(
-                            'PUBLICAÇÕES',
-                            style: context.typography.monoEyebrow.copyWith(
-                              color: colors.ambar,
-                            ),
-                          ),
-                          const Spacer(),
-                          Text(
-                            (_gridCount ?? user.totalPosts)
-                                .toString()
-                                .padLeft(2, '0'),
-                            style: context.typography.monoSmall.copyWith(
-                              color: colors.textDisabled,
-                            ),
-                          ),
-                        ],
+                      child: BlockTitle(
+                        'Publicações',
+                        count: formatCount(_gridCount ?? user.totalPosts),
                       ),
                     ),
                   ),
@@ -530,7 +518,6 @@ class _OtherIdentity extends StatelessWidget {
                 const SizedBox(height: AppSpacing.lg),
 
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Transform.rotate(
                       angle: 0.02,
@@ -565,22 +552,29 @@ class _OtherIdentity extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
+                          FitText(
                             user.nome.isEmpty ? 'Sem nome' : user.nome,
+                            fill: true,
+                            // Teto de largura: nome curto ocupa a coluna sem
+                            // virar manchete.
+                            maxWidth: 108,
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.headlineLarge.copyWith(
+                            // Sobrenome comprido em tela estreita ou com fonte
+                            // aumentada diminui o corpo em vez de ser cortado.
+                            minScale: 0.4,
+                            style: type.displayLarge.copyWith(
                               color: colors.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            formatHandle(user.nomeUsuario).isEmpty
-                                ? '@—'
-                                : formatHandle(user.nomeUsuario),
-                            style: type.monoSmall.copyWith(color: colors.ambar),
-                          ),
+                          if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              formatHandle(user.nomeUsuario),
+                              style: type.titleSmall.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -591,7 +585,7 @@ class _OtherIdentity extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     user.bio,
-                    style: type.bodyLarge.copyWith(color: colors.textSecondary),
+                    style: type.bodyMedium.copyWith(color: colors.textSecondary),
                   ),
                 ],
 

@@ -5,6 +5,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/date_input.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 
 /// Roda de data em bottom sheet — dia, mês e ano lado a lado.
 ///
@@ -150,10 +151,10 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              widget.title.toUpperCase(),
+            FitText(
+              widget.title,
               textAlign: TextAlign.center,
-              style: type.monoEyebrow.copyWith(color: colors.textMuted),
+              style: type.headlineLarge.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: AppSpacing.lg),
 
@@ -230,11 +231,11 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
             const SizedBox(height: AppSpacing.lg),
             Text(
               valida
-                  ? '${BrDate.age(_selecionada)} ANOS'
-                  : 'DATA FORA DO INTERVALO',
+                  ? '${BrDate.age(_selecionada)} anos'
+                  : 'Data fora do intervalo',
               textAlign: TextAlign.center,
-              style: type.monoMicro.copyWith(
-                color: valida ? colors.ambar : colors.error,
+              style: type.titleSmall.copyWith(
+                color: valida ? colors.accentText : colors.error,
               ),
             ),
             const SizedBox(height: AppSpacing.md),

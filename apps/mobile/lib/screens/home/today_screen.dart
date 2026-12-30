@@ -15,10 +15,14 @@ import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
+import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/section_header.dart';
+import 'package:mobile/widgets/common/status_bar_sliver.dart';
 import 'package:mobile/widgets/common/vibester_chip.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
@@ -138,8 +142,7 @@ class TodayScreenState extends State<TodayScreen> {
   /// uma ida à rede a cada toque de chip deixaria o filtro lento justamente
   /// no gesto que precisa parecer instantâneo.
   bool _matches(String categoria) =>
-      _category == null ||
-      categoria.toLowerCase().contains(_category!.toLowerCase());
+      _category == null || categoryMatches(categoria, _category!);
 
   List<EventModel> _filterEvents(List<EventModel> source) =>
       source.where((e) => _matches(e.categoria)).toList();
@@ -207,6 +210,9 @@ class TodayScreenState extends State<TodayScreen> {
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
           slivers: [
+            // Segura a régua de categorias abaixo do relógio ao rolar.
+            const StatusBarSliver(),
+
             SliverToBoxAdapter(
               child: _Masthead(happeningNow: happeningNow.length),
             ),
@@ -226,7 +232,6 @@ class TodayScreenState extends State<TodayScreen> {
             else ...[
               if (happeningNow.isNotEmpty)
                 _EventCarousel(
-                  eyebrow: 'ACONTECENDO AGORA',
                   title: 'Tá rolando',
                   events: happeningNow,
                   brush: next() == 1,
@@ -238,14 +243,12 @@ class TodayScreenState extends State<TodayScreen> {
               if (laterToday.isNotEmpty)
                 _rail(
                   index: next(),
-                  eyebrow: 'AINDA HOJE',
                   title: 'Seu próximo rolê',
                   items: laterToday,
                 ),
 
               if (weekTakesOver)
                 _EventCarousel(
-                  eyebrow: 'ESSA SEMANA',
                   title: 'Dá pra se planejar',
                   events: week.take(12).toList(),
                   subtitle: _category == null
@@ -255,9 +258,7 @@ class TodayScreenState extends State<TodayScreen> {
               else if (nothingToday)
                 SliverToBoxAdapter(child: _NothingToday(category: _category)),
 
-              if (nearby.status != LocationStatus.unavailable ||
-                  nearbyPlaces.isNotEmpty)
-                _NearbySection(places: nearbyPlaces, provider: nearby),
+              _NearbySection(places: nearbyPlaces, provider: nearby),
 
               if (hot.isNotEmpty) _HotSection(places: hot.take(5).toList()),
 
@@ -278,7 +279,6 @@ class TodayScreenState extends State<TodayScreen> {
   /// Trilho horizontal de cartazes de evento.
   Widget _rail({
     required int index,
-    required String eyebrow,
     required String title,
     required List<EventModel> items,
   }) {
@@ -287,7 +287,6 @@ class TodayScreenState extends State<TodayScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            eyebrow: eyebrow,
             title: title,
             brush: index == 1,
             onActionTap: () =>
@@ -361,12 +360,11 @@ class _Masthead extends StatelessWidget {
     final unread = context.watch<NotificationProvider>().unreadCount;
 
     final city = (user?.cidade ?? '').trim();
-    final stamp = [
-      todayStamp(),
-      if (city.isNotEmpty) city.toUpperCase(),
-    ].join('  ·  ');
+    final stamp = [todayStamp(), if (city.isNotEmpty) city].join(' · ');
 
     return SafeArea(
+      // O topo já vem reservado pelo `StatusBarSliver`.
+      top: false,
       bottom: false,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
@@ -394,9 +392,7 @@ class _Masthead extends StatelessWidget {
                     Expanded(
                       child: Text(
                         stamp,
-                        style: type.monoEyebrow.copyWith(
-                          color: colors.textMuted,
-                        ),
+                        style: type.meta.copyWith(color: colors.textSecondary),
                       ),
                     ),
                     _BellButton(unread: unread),
@@ -404,22 +400,22 @@ class _Masthead extends StatelessWidget {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                // "O QUE TEM HOJE?" em três linhas, com o mascote ocupando o
-                // espaço morto à direita na altura exata do bloco.
+                // "O que tem hoje?" em duas linhas, com o mascote ocupando o
+                // espaço à direita.
                 const _Headline(),
 
                 const SizedBox(height: AppSpacing.lg),
                 if (happeningNow > 0)
                   VibesterTag(
                     happeningNow == 1
-                        ? '1 ROLÊ ACONTECENDO AGORA'
-                        : '$happeningNow ROLÊS ACONTECENDO AGORA',
+                        ? '1 rolê acontecendo agora'
+                        : '$happeningNow rolês acontecendo agora',
                     tone: TagTone.live,
                   )
                 else
                   Text(
                     greetingForNow(),
-                    style: type.monoSmall.copyWith(color: colors.textDisabled),
+                    style: type.meta.copyWith(color: colors.textSecondary),
                   ),
               ],
             ),
@@ -430,17 +426,15 @@ class _Masthead extends StatelessWidget {
   }
 }
 
-/// A manchete em três linhas com o mascote ao lado.
+/// A manchete em duas linhas de mesma largura, com o mascote ao lado.
 ///
-/// O tamanho do mascote não é uma constante chutada: as três linhas são
-/// medidas com [TextPainter] na fonte real e no fator de acessibilidade em
-/// uso, e a imagem recebe exatamente essa altura. Se o usuário aumentar a
-/// fonte do sistema, o mascote cresce junto em vez de descolar da manchete.
+/// "O que tem" abre pequeno e "hoje?" responde grande, em âmbar. A largura da
+/// coluna é uma fração da tela e o corpo das duas linhas sai dela; o [FitText]
+/// ajusta a letra para cada uma ocupar a coluna inteira, também com a fonte do
+/// sistema aumentada. O risco embaixo acompanha a mesma largura.
 ///
-/// A largura é o que sobra da linha mais longa (incluindo o risco embaixo do
-/// "HOJE?", que é mais largo que a palavra) — ou seja, o mascote nunca
-/// empurra nem espreme a tipografia, que é a dona da tela. Em aparelho
-/// estreito demais pra caber os dois, o mascote sai de cena em vez de virar
+/// O mascote fica com o resto da linha, numa altura proporcional à coluna. Em
+/// aparelho estreito demais pra caber os dois, ele sai de cena em vez de virar
 /// uma tirinha.
 class _Headline extends StatelessWidget {
   const _Headline();
@@ -458,87 +452,86 @@ class _Headline extends StatelessWidget {
   /// Abaixo disso o mascote fica irreconhecível — melhor não desenhar.
   static const _minWidth = 64.0;
 
-  /// Largura útil do [ScribbleMark] sob o "HOJE?" (168 de traço deslocado
-  /// 4px pra esquerda). Entra na conta pro mascote não encostar no risco.
-  static const _scribbleWidth = 164.0;
+  /// Fração da linha que a manchete ocupa, e o teto em tela larga.
+  static const _blockFraction = 0.61;
+  static const _maxBlockWidth = 260.0;
+
+  /// Corpo de cada linha e altura do mascote, em relação à largura da coluna.
+  static const _leadRatio = 0.2;
+  static const _punchRatio = 0.4;
+  static const _mascotRatio = 0.72;
 
   /// Respiro entre a manchete e o mascote. É só aqui que se mexe.
-  static const _gap = AppSpacing.xxl;
+  static const _gap = AppSpacing.xl;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final style = context.typography.displayHuge;
-    final scaler = MediaQuery.textScalerOf(context);
+    final type = context.typography;
     // Segue o brilho efetivo do tema, não o `ThemeMode` do provider: assim
     // `ThemeMode.system` também acerta o mascote.
     final mascote = Theme.of(context).brightness == Brightness.light
         ? _assetLight
         : _asset;
-    final direction = Directionality.of(context);
-
-    Size measure(String text) {
-      final painter = TextPainter(
-        text: TextSpan(text: text, style: style),
-        textDirection: direction,
-        textScaler: scaler,
-      )..layout();
-      final size = painter.size;
-      painter.dispose();
-      return size;
-    }
-
-    final first = measure('O QUE');
-    final second = measure('TEM');
-    final third = measure('HOJE?');
-
-    final blockHeight = first.height + second.height + third.height;
-    final blockWidth = math.max(
-      math.max(first.width, math.max(second.width, third.width)),
-      _scribbleWidth,
-    );
 
     final available = MediaQuery.sizeOf(context).width - AppSpacing.screen * 2;
+    final blockWidth = math.min(available * _blockFraction, _maxBlockWidth);
     final room = available - blockWidth - _gap;
 
     return Row(
       crossAxisAlignment: CrossAxisAlignment.center,
       children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'O QUE\nTEM',
-              style: style.copyWith(color: colors.textPrimary),
-            ),
-            Stack(
-              clipBehavior: Clip.none,
-              children: [
-                Text('HOJE?', style: style.copyWith(color: colors.ambar)),
-                Positioned(
-                  left: -4,
-                  bottom: -2,
-                  child: ScribbleMark(
-                    shape: ScribbleShape.underline,
-                    color: colors.brasa,
-                    size: const Size(168, 14),
-                    strokeWidth: 3,
-                  ),
+        SizedBox(
+          width: blockWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              FitText(
+                'O que tem',
+                fill: true,
+                style: type.displayLarge.copyWith(
+                  fontSize: blockWidth * _leadRatio,
+                  color: colors.textPrimary,
                 ),
-              ],
-            ),
-          ],
+              ),
+              Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  SizedBox(
+                    width: blockWidth,
+                    child: FitText(
+                      'hoje?',
+                      fill: true,
+                      style: type.displayHuge.copyWith(
+                        fontSize: blockWidth * _punchRatio,
+                        color: colors.ambar,
+                      ),
+                    ),
+                  ),
+                  Positioned(
+                    left: -4,
+                    bottom: -2,
+                    child: ScribbleMark(
+                      shape: ScribbleShape.underline,
+                      color: colors.brasa,
+                      size: Size(blockWidth + 8, 14),
+                      strokeWidth: 3,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
 
         if (room >= _minWidth) ...[
           const SizedBox(width: _gap),
           // Expanded em vez de largura fixa: o slot toma todo o resto da
-          // linha, e o centerRight encosta o mascote na borda. O contain
-          // mantém a altura travada na da manchete.
+          // linha, e o centerRight encosta o mascote na borda.
           Expanded(
             child: SizedBox(
-              height: blockHeight,
+              height: blockWidth * _mascotRatio,
               child: Image.asset(
                 mascote,
                 fit: BoxFit.contain,
@@ -728,7 +721,6 @@ class _CategoryRailDelegate extends SliverPersistentHeaderDelegate {
 /// pro primeiro é o que fazia o carrossel rebobinar passando por todos os
 /// cards de trás pra frente.
 class _EventCarousel extends StatefulWidget {
-  final String eyebrow;
   final String title;
   final String? subtitle;
   final List<EventModel> events;
@@ -741,7 +733,6 @@ class _EventCarousel extends StatefulWidget {
   final bool hero;
 
   const _EventCarousel({
-    required this.eyebrow,
     required this.title,
     required this.events,
     this.subtitle,
@@ -839,7 +830,6 @@ class _EventCarouselState extends State<_EventCarousel> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            eyebrow: widget.eyebrow,
             title: widget.title,
             subtitle: widget.subtitle,
             brush: widget.brush,
@@ -897,16 +887,19 @@ class _NearbySection extends StatelessWidget {
         message:
             'Liga a localização pra gente mostrar o que tá acontecendo do '
             'seu lado.',
-        actionLabel: 'PERMITIR',
-        onAction: () => provider.load(force: true),
+        actionLabel: 'Permitir',
+        onAction: provider.allowLocation,
       );
     } else if (provider.isLoading && places.isEmpty) {
-      body = const _RailSkeleton(height: 250, itemWidth: 190);
+      body = _RailSkeleton(
+        height: PlaceTile.railHeight(context),
+        itemWidth: PlaceTile.railWidth,
+      );
     } else if (provider.error != null && places.isEmpty) {
       body = _InlineNotice(
         icon: Icons.wifi_off_rounded,
         message: provider.error!,
-        actionLabel: 'TENTAR DE NOVO',
+        actionLabel: 'Tentar de novo',
         onAction: () => provider.load(force: true),
       );
     } else if (places.isEmpty) {
@@ -916,7 +909,7 @@ class _NearbySection extends StatelessWidget {
       );
     } else {
       body = SizedBox(
-        height: 250,
+        height: PlaceTile.railHeight(context),
         child: ListView.separated(
           scrollDirection: Axis.horizontal,
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
@@ -940,7 +933,7 @@ class _NearbySection extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SectionHeader(eyebrow: 'PERTO DE VOCÊ', title: 'Do seu lado'),
+          SectionHeader(title: 'Do seu lado'),
           body,
         ],
       ),
@@ -960,9 +953,8 @@ class _HotSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            eyebrow: 'EM ALTA',
             title: 'Onde tem gente',
-            subtitle: 'Movimento medido pelo próprio Vibester.',
+            subtitle: 'Os mais cheios agora',
             onActionTap: () =>
                 Navigator.pushNamed(context, AppRoutes.hotPlaces),
           ),
@@ -996,7 +988,6 @@ class _WeekSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            eyebrow: 'ESSA SEMANA',
             title: 'Dá pra se planejar',
             onActionTap: () =>
                 Navigator.pushNamed(context, AppRoutes.eventList),
@@ -1082,35 +1073,30 @@ class _InlineNotice extends StatelessWidget {
           borderRadius: AppRadius.mdAll,
           border: Border.all(color: colors.hairline),
         ),
-        child: Row(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(icon, size: 20, color: colors.textMuted),
-            const SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: Text(
-                message,
-                style: context.typography.bodySmall.copyWith(
-                  color: colors.textMuted,
-                ),
-              ),
-            ),
-            if (actionLabel != null && onAction != null) ...[
-              const SizedBox(width: AppSpacing.sm),
-              VibesterPressable(
-                onTap: onAction,
-                borderRadius: AppRadius.pillAll,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.md,
-                    vertical: AppSpacing.sm,
-                  ),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(icon, size: 22, color: colors.ambar),
+                const SizedBox(width: AppSpacing.md),
+                Expanded(
                   child: Text(
-                    actionLabel!,
-                    style: context.typography.monoMicro.copyWith(
-                      color: colors.ambar,
+                    message,
+                    style: context.typography.bodyMedium.copyWith(
+                      color: colors.textPrimary,
                     ),
                   ),
                 ),
+              ],
+            ),
+            if (actionLabel != null && onAction != null) ...[
+              const SizedBox(height: AppSpacing.lg),
+              VibesterButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                compact: true,
               ),
             ],
           ],
@@ -1148,7 +1134,10 @@ class _HomeSkeleton extends StatelessWidget {
           child: VibesterSkeleton(width: 140, height: 26),
         ),
         const SizedBox(height: AppSpacing.lg),
-        const _RailSkeleton(height: 250, itemWidth: 190),
+        _RailSkeleton(
+          height: PlaceTile.railHeight(context),
+          itemWidth: PlaceTile.railWidth,
+        ),
       ],
     );
   }
@@ -1185,9 +1174,16 @@ class _RailSkeleton extends StatelessWidget {
 class _Colophon extends StatelessWidget {
   const _Colophon();
 
+  /// O par oficial: "STER" branco no escuro, preto no claro.
+  static const _logo = 'assets/img/logo/tipografia.png';
+  static const _logoLight = 'assets/img/logo/tipografia_preto.png';
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final logo = Theme.of(context).brightness == Brightness.light
+        ? _logoLight
+        : _logo;
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(
@@ -1199,18 +1195,19 @@ class _Colophon extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'VIBESTER',
-            style: context.typography.displayMedium.copyWith(
-              color: colors.grey.withValues(alpha: 0.18),
+          Opacity(
+            opacity: 0.4,
+            child: Image.asset(
+              logo,
+              height: 22,
+              fit: BoxFit.contain,
+              excludeFromSemantics: true,
             ),
           ),
-          const SizedBox(height: AppSpacing.xs),
+          const SizedBox(height: AppSpacing.sm),
           Text(
-            'CHEGOU ATÉ AQUI  ·  PUXA PRA ATUALIZAR',
-            style: context.typography.monoMicro.copyWith(
-              color: colors.textDisabled,
-            ),
+            'Chegou até aqui. Puxa pra atualizar.',
+            style: context.typography.meta.copyWith(color: colors.textMuted),
           ),
         ],
       ),

@@ -14,7 +14,7 @@ import 'package:mobile/widgets/text-field/date_wheel_sheet.dart';
 /// no botão do calendário. Antes só existia o calendário do sistema, que para
 /// nascimento obriga a navegar mais de duas décadas mês a mês.
 ///
-/// Visualmente é o mesmo campo de `PrimaryTextField` (rótulo mono acima, caixa
+/// Visualmente é o mesmo campo de `PrimaryTextField` (rótulo acima, caixa
 /// com fio, âmbar no foco, erro com ícone abaixo), para o formulário não ter
 /// dois idiomas. Quando a data está completa e válida, a idade aparece ao lado
 /// do rótulo — a confirmação de que o ano digitado é mesmo o pretendido.
@@ -63,7 +63,9 @@ class _DatePickerFieldState extends State<DatePickerField> {
   void initState() {
     super.initState();
     _controller = TextEditingController(
-      text: widget.initialDate == null ? '' : BrDate.format(widget.initialDate!),
+      text: widget.initialDate == null
+          ? ''
+          : BrDate.format(widget.initialDate!),
     );
     _focusNode.addListener(
       () => setState(() => _focused = _focusNode.hasFocus),
@@ -154,13 +156,9 @@ class _DatePickerFieldState extends State<DatePickerField> {
               children: [
                 Expanded(
                   child: Text(
-                    widget.labelText.toUpperCase(),
-                    style: type.monoMicro.copyWith(
-                      color: hasError
-                          ? colors.error
-                          : _focused
-                          ? colors.ambar
-                          : colors.textMuted,
+                    widget.labelText,
+                    style: type.labelLarge.copyWith(
+                      color: hasError ? colors.error : colors.textPrimary,
                     ),
                   ),
                 ),
@@ -168,8 +166,8 @@ class _DatePickerFieldState extends State<DatePickerField> {
                 // ainda não está completa, então nunca mostra número errado.
                 if (idade != null && idade >= 0 && !hasError)
                   Text(
-                    '$idade ANOS',
-                    style: type.monoMicro.copyWith(color: colors.ambar),
+                    '$idade anos',
+                    style: type.labelMedium.copyWith(color: colors.accentText),
                   ),
               ],
             ),
@@ -193,8 +191,8 @@ class _DatePickerFieldState extends State<DatePickerField> {
                     padding: const EdgeInsets.only(left: AppSpacing.md),
                     child: Icon(
                       Icons.cake_outlined,
-                      size: 19,
-                      color: _focused ? colors.ambar : colors.textDisabled,
+                      size: 22,
+                      color: _focused ? colors.ambar : colors.textMuted,
                     ),
                   ),
                   Expanded(
@@ -207,6 +205,7 @@ class _DatePickerFieldState extends State<DatePickerField> {
                       inputFormatters: const [BrDateInputFormatter()],
                       style: type.bodyLarge.copyWith(
                         color: colors.textPrimary,
+                        fontWeight: FontWeight.w500,
                         // Dígito de largura fixa: a data não "anda" enquanto
                         // é digitada.
                         fontFeatures: const [FontFeature.tabularFigures()],
@@ -216,7 +215,7 @@ class _DatePickerFieldState extends State<DatePickerField> {
                       decoration: InputDecoration(
                         hintText: BrDate.mask,
                         hintStyle: type.bodyLarge.copyWith(
-                          color: colors.textDisabled,
+                          color: colors.textMuted,
                         ),
                         border: InputBorder.none,
                         isDense: true,
@@ -238,8 +237,8 @@ class _DatePickerFieldState extends State<DatePickerField> {
                         height: 52,
                         child: Icon(
                           Icons.calendar_today_outlined,
-                          size: 19,
-                          color: colors.textMuted,
+                          size: 22,
+                          color: colors.textSecondary,
                         ),
                       ),
                     ),
@@ -257,7 +256,7 @@ class _DatePickerFieldState extends State<DatePickerField> {
                         children: [
                           Icon(
                             Icons.error_outline_rounded,
-                            size: 13,
+                            size: 18,
                             color: colors.error,
                           ),
                           const SizedBox(width: AppSpacing.xs + 2),
@@ -266,6 +265,7 @@ class _DatePickerFieldState extends State<DatePickerField> {
                               field.errorText!,
                               style: type.bodySmall.copyWith(
                                 color: colors.error,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),

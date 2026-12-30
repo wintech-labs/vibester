@@ -39,11 +39,11 @@ void main() {
     await tester.tap(find.bySemanticsLabel('Excluir publicação'));
     await tester.pumpAndSettle();
 
-    expect(find.byType(AlertDialog), findsOneWidget);
-    expect(find.text('Excluir publicação'), findsOneWidget);
+    expect(find.byType(Dialog), findsOneWidget);
+    expect(find.text('Excluir publicação?'), findsOneWidget);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(Dialog), findsNothing);
   });
 
   testWidgets('no ⋯ do post de outra pessoa não há excluir', (tester) async {

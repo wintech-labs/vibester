@@ -116,10 +116,14 @@ class _EditableAvatarState extends State<EditableAvatar> {
                     children: [
                       AnimatedSwitcher(
                         duration: context.adaptiveMotion(AppMotion.ui),
-                        child: VibesterImage(
+                        // O `AnimatedSwitcher` afrouxa as restrições: sem o
+                        // `expand`, a foto quadrada não preenche o retrato.
+                        child: SizedBox.expand(
                           key: ValueKey(_image?.path ?? widget.imageUrl),
-                          source: _image?.path ?? widget.imageUrl ?? '',
-                          placeholderIcon: Icons.add_a_photo_outlined,
+                          child: VibesterImage(
+                            source: _image?.path ?? widget.imageUrl ?? '',
+                            placeholderIcon: Icons.add_a_photo_outlined,
+                          ),
                         ),
                       ),
                       const Grain(opacity: 0.06, density: 0.5),

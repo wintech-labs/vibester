@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/theme/app_colors.dart';
 import 'package:mobile/theme/app_spacing.dart';
+import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
@@ -82,8 +85,8 @@ class _PlaceAmbienceGalleryScreenState
             right: 0,
             child: Center(
               child: Text(
-                '${_current + 1} DE ${photos.length}',
-                style: context.typography.monoMicro.copyWith(
+                '${_current + 1} de ${photos.length}',
+                style: context.typography.labelMedium.copyWith(
                   color: Colors.white,
                 ),
               ),
@@ -95,73 +98,76 @@ class _PlaceAmbienceGalleryScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      body: SafeArea(
-        child: Stack(
-          children: [
-            Positioned.fill(child: _buildPhotos(context)),
+    // A galeria é preta nos dois temas; o tema escuro garante que o estado
+    // vazio continue legível sobre ela.
+    return Theme(
+      data: AppTheme.dark,
+      child: Scaffold(
+        backgroundColor: Colors.black,
+        body: SafeArea(
+          child: Stack(
+            children: [
+              Positioned.fill(child: _buildPhotos(context)),
 
-            // Cabeçalho sobre um degradê, pro título continuar legível em
-            // cima de foto clara.
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      Colors.black.withValues(alpha: 0.65),
-                      Colors.transparent,
-                    ],
+              // Cabeçalho sobre um degradê, pro título continuar legível em
+              // cima de foto clara.
+              Positioned(
+                top: 0,
+                left: 0,
+                right: 0,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.black.withValues(alpha: 0.65),
+                        Colors.transparent,
+                      ],
+                    ),
                   ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.lg,
-                    AppSpacing.sm,
-                    AppSpacing.lg,
-                    AppSpacing.xxl,
-                  ),
-                  child: Row(
-                    children: [
-                      _GalleryAction(
-                        icon: Icons.arrow_back_rounded,
-                        label: 'Voltar',
-                        onTap: () => Navigator.maybePop(context),
-                      ),
-                      const SizedBox(width: AppSpacing.md),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Text(
-                              'AMBIENTE',
-                              style: context.typography.monoMicro.copyWith(
-                                color: Colors.white.withValues(alpha: 0.7),
-                              ),
-                            ),
-                            Text(
-                              widget.placeName,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: context.typography.titleMedium.copyWith(
-                                color: Colors.white,
-                              ),
-                            ),
-                          ],
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.lg,
+                      AppSpacing.sm,
+                      AppSpacing.lg,
+                      AppSpacing.xxl,
+                    ),
+                    child: Row(
+                      children: [
+                        _GalleryAction(
+                          icon: Icons.arrow_back_rounded,
+                          label: 'Voltar',
+                          onTap: () => Navigator.maybePop(context),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                'Ambiente',
+                                style: context.typography.meta.copyWith(
+                                  color: AppColors.dark.textSecondary,
+                                ),
+                              ),
+                              FitText(
+                                widget.placeName,
+                                style: context.typography.headlineSmall.copyWith(
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

@@ -66,7 +66,7 @@ class DiscoveryVisual extends StatelessWidget {
         height: 55,
         frame: colors.ambar,
       ),
-      const StickerTag(label: 'BAR', tiltDegrees: 4, animateIn: false),
+      const StickerTag(label: 'Bar', tiltDegrees: 4, animateIn: false),
       _Photo(
         source: placeImage ?? 'assets/img/bares.jpg',
         width: 62,
@@ -75,7 +75,7 @@ class DiscoveryVisual extends StatelessWidget {
       ),
       _Badge(icon: Icons.place_outlined, color: colors.ambar),
       StickerTag(
-        label: 'BALADA',
+        label: 'Balada',
         color: colors.brasa,
         tiltDegrees: -4,
         animateIn: false,
@@ -83,60 +83,63 @@ class DiscoveryVisual extends StatelessWidget {
       _Badge(icon: Icons.check_rounded, color: colors.brasa),
     ];
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = constraints.biggest;
-        final center = size.center(Offset.zero);
-        final scale = (size.shortestSide / 280).clamp(0.6, 1.15);
-        final radius = Offset(
-          (size.width / 2 - 54 * scale).clamp(0.0, double.infinity),
-          (size.height / 2 - 36 * scale).clamp(0.0, double.infinity),
-        );
-        final logo = OnboardingLogo(width: math.min(size.width * 0.46, 220));
+    return MinHeightCanvas(
+      minHeight: 220,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          final center = size.center(Offset.zero);
+          final scale = (size.shortestSide / 280).clamp(0.6, 1.15);
+          final radius = Offset(
+            (size.width / 2 - 54 * scale).clamp(0.0, double.infinity),
+            (size.height / 2 - 36 * scale).clamp(0.0, double.infinity),
+          );
+          final logo = OnboardingLogo(width: math.min(size.width * 0.46, 220));
 
-        return AmbientLoop(
-          builder: (context, ambient) => AnimatedBuilder(
-            animation: Listenable.merge([motion.listenable, ambient]),
-            builder: (context, _) {
-              // Afastados enquanto a página não está centrada; juntos quando
-              // ela assenta.
-              final spread = 1 + motion.parallax.abs() * 0.7;
-              final brand = motion.stagger(
-                0.3,
-                span: 0.5,
-                curve: AppMotion.emphasis,
-              );
+          return AmbientLoop(
+            builder: (context, ambient) => AnimatedBuilder(
+              animation: Listenable.merge([motion.listenable, ambient]),
+              builder: (context, _) {
+                // Afastados enquanto a página não está centrada; juntos quando
+                // ela assenta.
+                final spread = 1 + motion.parallax.abs() * 0.7;
+                final brand = motion.stagger(
+                  0.3,
+                  span: 0.5,
+                  curve: AppMotion.emphasis,
+                );
 
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Positioned.fill(
-                    child: Center(
-                      child: Opacity(
-                        opacity: brand.clamp(0.0, 1.0),
-                        child: Transform.scale(
-                          scale: lerpDouble(0.8, 1, brand),
-                          child: logo,
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    Positioned.fill(
+                      child: Center(
+                        child: Opacity(
+                          opacity: brand.clamp(0.0, 1.0),
+                          child: Transform.scale(
+                            scale: lerpDouble(0.8, 1, brand),
+                            child: logo,
+                          ),
                         ),
                       ),
                     ),
-                  ),
-                  for (final (i, item) in items.indexed)
-                    _orbiting(
-                      item,
-                      i,
-                      center: center,
-                      radius: radius,
-                      scale: scale,
-                      spread: spread,
-                      ambient: ambient,
-                    ),
-                ],
-              );
-            },
-          ),
-        );
-      },
+                    for (final (i, item) in items.indexed)
+                      _orbiting(
+                        item,
+                        i,
+                        center: center,
+                        radius: radius,
+                        scale: scale,
+                        spread: spread,
+                        ambient: ambient,
+                      ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 

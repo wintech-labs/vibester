@@ -4,6 +4,7 @@ import 'package:mobile/models/media/media_source.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
@@ -18,6 +19,9 @@ Future<MediaSource?> showMediaSourceSheet(
 }) {
   return showModalBottomSheet<MediaSource>(
     context: context,
+    // A folha mede o próprio conteúdo: em tela baixa ou com letra aumentada
+    // ele passa da altura padrão de um bottom sheet.
+    isScrollControlled: true,
     builder: (_) => _MediaSourceSheet(title: title),
   );
 }
@@ -38,7 +42,7 @@ class _MediaSourceSheet extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screen,
           0,
@@ -49,11 +53,11 @@ class _MediaSourceSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text(
-              title.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: context.typography.monoEyebrow.copyWith(
-                color: colors.textMuted,
+            FitText(
+              title,
+              maxLines: 2,
+              style: context.typography.headlineLarge.copyWith(
+                color: colors.textPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.lg),
@@ -157,9 +161,9 @@ class _SourceTile extends StatelessWidget {
               ),
               const SizedBox(height: AppSpacing.xxs),
               Text(
-                hint.toUpperCase(),
+                hint,
                 textAlign: TextAlign.center,
-                style: type.monoMicro.copyWith(color: colors.textMuted),
+                style: type.bodySmall.copyWith(color: colors.textSecondary),
               ),
             ],
           ),

@@ -30,6 +30,9 @@ class OnboardingFooter extends StatelessWidget {
   /// Pedido de permissão em andamento no CTA final.
   final bool busy;
 
+  /// Respiros menores, para tela baixa.
+  final bool compact;
+
   const OnboardingFooter({
     super.key,
     required this.pages,
@@ -39,19 +42,22 @@ class OnboardingFooter extends StatelessWidget {
     required this.onNext,
     this.onSkip,
     this.busy = false,
+    this.compact = false,
   });
 
   @override
   Widget build(BuildContext context) {
     final isLast = page == total - 1;
 
+    final gap = compact ? AppSpacing.md : AppSpacing.xl;
+
     return Padding(
-      padding: const EdgeInsets.only(bottom: AppSpacing.xl),
+      padding: EdgeInsets.only(bottom: gap),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Progress(pages: pages, page: page, total: total),
-          const SizedBox(height: AppSpacing.xl),
+          SizedBox(height: gap),
           Row(
             children: [
               AnimatedSize(
@@ -61,7 +67,7 @@ class OnboardingFooter extends StatelessWidget {
                     ? const SizedBox(height: 48)
                     : Padding(
                         padding: const EdgeInsets.only(right: AppSpacing.md),
-                        child: _TextAction(label: 'PULAR', onTap: onSkip!),
+                        child: _TextAction(label: 'Pular', onTap: onSkip!),
                       ),
               ),
               Expanded(
@@ -138,10 +144,9 @@ class _Progress extends StatelessWidget {
           ),
           const Spacer(),
           Text(
-            '${(page + 1).toString().padLeft(2, '0')} / '
-            '${total.toString().padLeft(2, '0')}',
-            style: context.typography.monoMicro.copyWith(
-              color: colors.textDisabled,
+            '${page + 1} de $total',
+            style: context.typography.meta.copyWith(
+              color: colors.textSecondary,
             ),
           ),
         ],
@@ -220,8 +225,8 @@ class _TextAction extends StatelessWidget {
         ),
         child: Text(
           label,
-          style: context.typography.monoMicro.copyWith(
-            color: context.colors.textMuted,
+          style: context.typography.labelLarge.copyWith(
+            color: context.colors.textSecondary,
           ),
         ),
       ),

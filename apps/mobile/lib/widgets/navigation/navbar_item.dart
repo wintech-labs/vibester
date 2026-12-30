@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/physics.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
+import 'package:mobile/theme/app_typography.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/navigation/navbar_tokens.dart';
 
@@ -177,6 +178,19 @@ class _NavbarItemState extends State<NavbarItem> with TickerProviderStateMixin {
   }
 }
 
+/// Letra da navbar.
+///
+/// A barra não acompanhou a troca de tipografia do app: ela continua em DM
+/// Mono, exatamente como era. O estilo mora aqui, e não em `AppTypography`,
+/// para nenhuma tela nova começar a usá-lo.
+const _navLabel = TextStyle(
+  fontFamily: AppTypography.navFamily,
+  fontSize: 9,
+  fontWeight: FontWeight.w500,
+  letterSpacing: 1.0,
+  height: 1.1,
+);
+
 class _Content extends StatelessWidget {
   final NavbarDestination destination;
   final bool active;
@@ -241,9 +255,7 @@ class _Content extends StatelessWidget {
                     child: ExcludeSemantics(
                       child: Text(
                         destination.label,
-                        style: context.typography.monoMicro.copyWith(
-                          color: colors.ambar,
-                        ),
+                        style: _navLabel.copyWith(color: colors.ambar),
                       ),
                     ),
                   ),
@@ -279,10 +291,7 @@ class _Badge extends StatelessWidget {
       child: Text(
         count > 99 ? '99+' : '$count',
         textAlign: TextAlign.center,
-        style: context.typography.monoMicro.copyWith(
-          color: colors.onBrasa,
-          fontSize: 8,
-        ),
+        style: _navLabel.copyWith(color: colors.onBrasa, fontSize: 8),
       ),
     );
   }

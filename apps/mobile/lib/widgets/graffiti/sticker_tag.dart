@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 
 /// **Sticker → destaque.**
 ///
@@ -12,8 +13,9 @@ import 'package:mobile/theme/theme_extensions.dart';
 /// deixam de destacar coisa alguma.
 ///
 /// Para metadado corrido (data, distância, categoria) use `VibesterTag`, que
-/// é reto e silencioso — sticker é para o que precisa gritar ("HOJE",
-/// "ÚLTIMOS INGRESSOS", "DESTAQUE").
+/// é reto e silencioso — sticker é para o que precisa gritar ("Hoje",
+/// "Rolando agora", a categoria colada no cartaz do evento). A letra é a dos
+/// títulos, então sai em maiúscula; passe o texto em caixa normal.
 class StickerTag extends StatelessWidget {
   final String label;
 
@@ -51,7 +53,7 @@ class StickerTag extends StatelessWidget {
   /// a afirmação — FOMO inventado é dado falso.
   const StickerTag.live({
     super.key,
-    this.label = 'ROLANDO AGORA',
+    this.label = 'Rolando agora',
     this.animateIn = true,
   }) : color = null,
        foreground = null,
@@ -67,9 +69,9 @@ class StickerTag extends StatelessWidget {
     final sticker = Transform.rotate(
       angle: tiltDegrees * 3.1415926535 / 180,
       child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.sm,
-          vertical: AppSpacing.xs + 1,
+        padding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.sm + 2,
+          vertical: AppSpacing.xs + 3,
         ),
         decoration: BoxDecoration(
           color: paper,
@@ -87,11 +89,13 @@ class StickerTag extends StatelessWidget {
           children: [
             if (icon != null) ...[
               Icon(icon, size: 8, color: ink),
-              const SizedBox(width: AppSpacing.xs + 1),
+              const SizedBox(width: AppSpacing.xs + 2),
             ],
-            Text(
-              label.toUpperCase(),
-              style: context.typography.monoTag.copyWith(color: ink),
+            Flexible(
+              child: FitText(
+                label,
+                style: context.typography.sticker.copyWith(color: ink),
+              ),
             ),
           ],
         ),

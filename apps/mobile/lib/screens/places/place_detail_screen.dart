@@ -11,15 +11,21 @@ import 'package:mobile/service/share_links.dart';
 import 'package:mobile/theme/app_colors.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
+import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/theme/vibester_page_route.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/utils/hero_tags.dart';
+import 'package:mobile/utils/numbers.dart';
+import 'package:mobile/utils/price_level.dart';
+import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
-import 'package:mobile/widgets/common/vibester_tag.dart';
+import 'package:mobile/widgets/common/vibester_tabs.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/indicators/movement_indicator.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
@@ -176,28 +182,36 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
 
     return NestedScrollView(
       headerSliverBuilder: (context, _) => [
+        SliverPersistentHeader(
+          pinned: true,
+          delegate: _CollapsingHeroDelegate(
+            // Recolhido sobra só a faixa da barra de status, e as abas param
+            // embaixo dela em vez de ficarem atrás do relógio.
+            minExtent: MediaQuery.paddingOf(context).top,
+            color: colors.noturno,
+            child: _PlaceHero(
+              place: place,
+              onAmbiente: place.imagensAmbiente.isNotEmpty
+                  ? () => _abrirAmbiente(place)
+                  : null,
+              onShare: () => SharePlus.instance.share(
+                ShareParams(
+                  subject: place.nome,
+                  text: [
+                    place.nome,
+                    if (place.endereco.isNotEmpty) place.endereco,
+                    'Olha esse lugar no Vibester: '
+                        '${ShareLinks.place(widget.placeId)}',
+                  ].join('\n'),
+                ),
+              ),
+            ),
+          ),
+        ),
         SliverToBoxAdapter(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _PlaceHero(
-                place: place,
-                onAmbiente: place.imagensAmbiente.isNotEmpty
-                    ? () => _abrirAmbiente(place)
-                    : null,
-                onShare: () => SharePlus.instance.share(
-                  ShareParams(
-                    subject: place.nome,
-                    text: [
-                      place.nome,
-                      if (place.endereco.isNotEmpty) place.endereco,
-                      'Olha esse lugar no Vibester: '
-                          '${ShareLinks.place(widget.placeId)}',
-                    ].join('\n'),
-                  ),
-                ),
-              ),
-
               Padding(
                 padding: const EdgeInsets.fromLTRB(
                   AppSpacing.screen,
@@ -208,50 +222,60 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    if (place.bio.isNotEmpty) ...[
+                    if (place.categoria.isNotEmpty ||
+                        formatDistance(place.distancia).isNotEmpty) ...[
+                      _PlaceKind(
+                        categoria: categoryLabel(place.categoria),
+                        distancia: formatDistance(place.distancia),
+                      ),
+                      const SizedBox(height: AppSpacing.sm),
+                    ],
+
+                    if (place.bio.isNotEmpty)
                       Text(
                         place.bio,
-                        style: context.typography.bodyLarge.copyWith(
+                        style: context.typography.bodyMedium.copyWith(
                           color: colors.textSecondary,
                         ),
                       ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
 
-                    if (place.endereco.isNotEmpty) ...[
+                    if (place.endereco.isNotEmpty)
                       _PlaceAddress(
                         endereco: place.endereco,
                         onTap: () => _abrirNoMapa(place),
-                      ),
-                      const SizedBox(height: AppSpacing.lg),
-                    ],
+                      )
+                    else
+                      const SizedBox(height: AppSpacing.md),
+                    const SizedBox(height: AppSpacing.xs),
 
                     _PlaceNumbers(place: place),
                     const SizedBox(height: AppSpacing.lg),
 
                     Row(
                       children: [
+                        // "Como chegar" é o rótulo mais longo e leva um pouco
+                        // mais da linha.
                         Expanded(
-                          child: _PlaceAction(
-                            icon: saved
-                                ? Icons.person_add_disabled_outlined
-                                : Icons.person_add_alt_1_rounded,
-                            label: saved ? 'SEGUINDO' : 'SEGUIR',
+                          flex: 5,
+                          child: _FollowButton(
                             active: saved,
                             onTap: () => provider.toggleFavorite(place.nome),
                           ),
                         ),
                         const SizedBox(width: AppSpacing.md),
                         Expanded(
-                          child: _PlaceAction(
+                          flex: 6,
+                          child: VibesterButton(
+                            variant: VibesterButtonVariant.outline,
+                            compact: true,
                             icon: Icons.near_me_outlined,
-                            label: 'COMO CHEGAR',
-                            onTap: () => _abrirNoMapa(place),
+                            label: 'Como chegar',
+                            onPressed: () => _abrirNoMapa(place),
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: AppSpacing.lg),
+                    const SizedBox(height: AppSpacing.md),
                   ],
                 ),
               ),
@@ -263,20 +287,16 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
           pinned: true,
           delegate: _StickyTabBarDelegate(
             color: colors.noturno,
-            child: TabBar(
-              controller: _tabController,
-              unselectedLabelColor: colors.textDisabled,
-              labelColor: colors.textPrimary,
-              dividerColor: colors.hairline,
-              indicatorColor: colors.ambar,
-              indicatorSize: TabBarIndicatorSize.tab,
-              indicatorWeight: AppStroke.marker,
-              labelStyle: context.typography.monoMicro,
-              unselectedLabelStyle: context.typography.monoMicro,
-              tabs: const [
-                Tab(text: 'ROLANDO'),
-                Tab(text: 'EVENTOS'),
-              ],
+            // Acompanha a animação do controller para a linha trocar de aba
+            // também no meio do deslize.
+            child: AnimatedBuilder(
+              animation: _tabController.animation!,
+              builder: (context, _) => VibesterTabs(
+                padding: EdgeInsets.zero,
+                tabs: const [VibesterTab('Rolando'), VibesterTab('Eventos')],
+                selected: _tabController.animation!.value.round(),
+                onSelected: _tabController.animateTo,
+              ),
             ),
           ),
         ),
@@ -295,6 +315,8 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
 // -----------------------------------------------------------------------
 
 class _PlaceHero extends StatelessWidget {
+  static const double height = 340;
+
   final PlaceModel place;
   final VoidCallback onShare;
 
@@ -312,7 +334,6 @@ class _PlaceHero extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.typography;
-    final distance = formatDistance(place.distancia);
 
     // O fundo é a **foto de perfil** do estabelecimento — é ela que o usuário
     // reconhece do card que o trouxe até aqui. O `banner` só entra quando o
@@ -322,7 +343,7 @@ class _PlaceHero extends StatelessWidget {
         : place.bannerImage;
 
     return SizedBox(
-      height: 340,
+      height: height,
       child: Stack(
         fit: StackFit.expand,
         children: [
@@ -366,65 +387,92 @@ class _PlaceHero extends StatelessWidget {
             ),
           ),
 
+          // O bloco de identidade tem um véu próprio, que cresce com ele: um
+          // nome em duas linhas continua legível sobre logotipo claro.
           Positioned(
-            left: AppSpacing.screen,
-            right: AppSpacing.screen,
-            bottom: AppSpacing.lg,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                // Foto de perfil como selo quadrado colado sobre o banner —
-                // não um avatar circular flutuando meio pra dentro, meio pra
-                // fora, que era o que exigia o `Positioned(bottom: -25)`.
-                Hero(
-                  tag: placeImageHeroTag(place),
-                  child: ClipRRect(
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(AppRadius.sm),
-                      topRight: Radius.circular(AppRadius.sm),
-                      bottomRight: Radius.circular(AppRadius.sm),
-                    ),
-                    child: SizedBox(
-                      width: 64,
-                      height: 64,
-                      child: VibesterImage(
-                        source: place.profileImage,
-                        placeholderIcon: Icons.storefront_outlined,
+            left: 0,
+            right: 0,
+            bottom: 0,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: const [0.0, 0.45],
+                  colors: [
+                    colors.scrim.withValues(alpha: 0),
+                    colors.scrim.withValues(alpha: 0.5),
+                  ],
+                ),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  AppSpacing.xxl,
+                  AppSpacing.screen,
+                  AppSpacing.lg,
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    // Foto de perfil como selo quadrado colado sobre o banner —
+                    // não um avatar circular flutuando meio pra dentro, meio
+                    // pra fora, que era o que exigia o
+                    // `Positioned(bottom: -25)`.
+                    Hero(
+                      tag: placeImageHeroTag(place),
+                      child: ClipRRect(
+                        borderRadius: const BorderRadius.only(
+                          topLeft: Radius.circular(AppRadius.sm),
+                          topRight: Radius.circular(AppRadius.sm),
+                          bottomRight: Radius.circular(AppRadius.sm),
+                        ),
+                        child: SizedBox(
+                          width: 64,
+                          height: 64,
+                          child: VibesterImage(
+                            source: place.profileImage,
+                            placeholderIcon: Icons.storefront_outlined,
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Wrap(
-                        spacing: AppSpacing.sm,
-                        runSpacing: AppSpacing.xs,
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          if (place.categoria.isNotEmpty)
-                            VibesterTag(place.categoria),
-                          if (distance.isNotEmpty)
-                            VibesterTag(distance, icon: Icons.near_me_outlined),
+                          FitText(
+                            place.nome,
+                            fill: true,
+                            // Nome curto não vira manchete: para antes da
+                            // letra mais larga.
+                            maxWidth: 122,
+                            maxLines: 2,
+                            // Nome comprido diminui em vez de ser cortado.
+                            minScale: 0.4,
+                            style: type.displayLarge.copyWith(
+                              color: Colors.white,
+                            ),
+                          ),
+                          if (place.nivelMovimento > 0) ...[
+                            const SizedBox(height: AppSpacing.sm),
+                            // Fica sobre a foto escurecida nos dois temas, por
+                            // isso o rótulo usa as cores do escuro.
+                            Theme(
+                              data: AppTheme.dark,
+                              child: MovimentoIndicator(
+                                nivel: place.nivelMovimento,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
-                      const SizedBox(height: AppSpacing.sm),
-                      Text(
-                        place.nome,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: type.displayMedium.copyWith(color: Colors.white),
-                      ),
-                      if (place.nivelMovimento > 0) ...[
-                        const SizedBox(height: AppSpacing.sm),
-                        MovimentoIndicator(nivel: place.nivelMovimento),
-                      ],
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
@@ -491,8 +539,8 @@ class _HeroAction extends StatelessWidget {
                   ),
                   child: Text(
                     '$badge',
-                    style: context.typography.monoMicro.copyWith(
-                      color: colors.noturno,
+                    style: context.typography.labelSmall.copyWith(
+                      color: colors.onAmbar,
                     ),
                   ),
                 ),
@@ -504,7 +552,39 @@ class _HeroAction extends StatelessWidget {
   }
 }
 
-/// Endereço do estabelecimento. Toque abre o mesmo destino de "COMO CHEGAR".
+/// Categoria e distância, em uma frase: "Balada · a 800 m de você".
+class _PlaceKind extends StatelessWidget {
+  final String categoria;
+  final String distancia;
+
+  const _PlaceKind({required this.categoria, required this.distancia});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final type = context.typography;
+
+    return Text.rich(
+      TextSpan(
+        children: [
+          if (categoria.isNotEmpty)
+            TextSpan(
+              text: categoria,
+              style: type.titleSmall.copyWith(color: colors.textPrimary),
+            ),
+          if (distancia.isNotEmpty)
+            TextSpan(
+              text:
+                  '${categoria.isNotEmpty ? '  ·  ' : ''}a $distancia de você',
+            ),
+        ],
+      ),
+      style: type.bodyMedium.copyWith(color: colors.textSecondary),
+    );
+  }
+}
+
+/// Endereço do estabelecimento. Toque abre o mesmo destino de "Como chegar".
 class _PlaceAddress extends StatelessWidget {
   final String endereco;
   final VoidCallback onTap;
@@ -514,6 +594,9 @@ class _PlaceAddress extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final style = context.typography.titleSmall.copyWith(
+      color: colors.textPrimary,
+    );
 
     return Semantics(
       button: true,
@@ -521,28 +604,36 @@ class _PlaceAddress extends StatelessWidget {
       child: VibesterPressable(
         onTap: onTap,
         borderRadius: AppRadius.smAll,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(Icons.location_on_outlined, size: 18, color: colors.brasa),
-            const SizedBox(width: AppSpacing.sm),
-            Expanded(
-              child: Text(
-                endereco,
-                style: context.typography.bodyMedium.copyWith(
-                  color: colors.textPrimary,
+        child: Padding(
+          // O respiro faz parte do toque: a linha chega a 44px.
+          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                // Altura da primeira linha do texto, para o ícone alinhar
+                // com ela quando o endereço quebra.
+                height:
+                    MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+                    style.height!,
+                child: Icon(
+                  Icons.location_on_outlined,
+                  size: 20,
+                  color: colors.brasa,
                 ),
               ),
-            ),
-          ],
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(child: Text(endereco, style: style)),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-/// Números reais do estabelecimento, em DM Mono. Cada célula só aparece se a
-/// API mandou o dado — uma linha de zeros diria menos que a ausência dela.
+/// Números reais do estabelecimento. Cada célula só aparece se a API mandou o
+/// dado — uma linha de zeros diria menos que a ausência dela.
 class _PlaceNumbers extends StatelessWidget {
   final PlaceModel place;
 
@@ -552,15 +643,20 @@ class _PlaceNumbers extends StatelessWidget {
   Widget build(BuildContext context) {
     final cells = <(String, String)>[
       if (place.avaliacao > 0)
-        (place.avaliacao.toStringAsFixed(1).replaceAll('.', ','), 'NOTA MÉDIA'),
-      if (place.qtdAvaliacoes > 0) ('${place.qtdAvaliacoes}', 'AVALIAÇÕES'),
-      if (place.nivelPrecoMedio.isNotEmpty)
-        (place.nivelPrecoMedio.toUpperCase(), 'PREÇO'),
+        (place.avaliacao.toStringAsFixed(1).replaceAll('.', ','), 'nota média'),
+      if (place.qtdAvaliacoes > 0)
+        (formatCount(place.qtdAvaliacoes), 'avaliações'),
+      if (priceGlyph(place.nivelPrecoMedio).isNotEmpty)
+        (
+          priceGlyph(place.nivelPrecoMedio),
+          priceCaption(place.nivelPrecoMedio),
+        ),
     ];
 
     if (cells.isEmpty) return const SizedBox.shrink();
 
     final colors = context.colors;
+    final type = context.typography;
 
     return Container(
       decoration: BoxDecoration(
@@ -571,24 +667,27 @@ class _PlaceNumbers extends StatelessWidget {
       ),
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           for (final (i, cell) in cells.indexed) ...[
-            if (i > 0) Container(width: 1, height: 34, color: colors.hairline),
+            if (i > 0) const SizedBox(width: AppSpacing.sm),
             Expanded(
               child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
+                  FitText(
                     cell.$1,
-                    style: context.typography.monoDisplay.copyWith(
-                      color: colors.textPrimary,
-                      fontSize: 20,
-                    ),
+                    style: type.number.copyWith(color: colors.textPrimary),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Text(
-                    cell.$2,
-                    style: context.typography.monoMicro.copyWith(
-                      color: colors.textDisabled,
+                  // Com fonte aumentada em tela estreita, a legenda encolhe
+                  // em vez de quebrar no meio da palavra.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(
+                      cell.$2,
+                      style: type.meta.copyWith(color: colors.textSecondary),
                     ),
                   ),
                 ],
@@ -601,24 +700,19 @@ class _PlaceNumbers extends StatelessWidget {
   }
 }
 
-class _PlaceAction extends StatefulWidget {
-  final IconData? icon;
-  final String label;
+/// "Seguir" / "Seguindo". Ao passar a seguir, o ícone pulsa e solta um confete
+/// pequeno nas cores da marca.
+class _FollowButton extends StatefulWidget {
   final bool active;
   final VoidCallback onTap;
 
-  const _PlaceAction({
-    required this.icon,
-    required this.label,
-    required this.onTap,
-    this.active = false,
-  });
+  const _FollowButton({required this.active, required this.onTap});
 
   @override
-  State<_PlaceAction> createState() => _PlaceActionState();
+  State<_FollowButton> createState() => _FollowButtonState();
 }
 
-class _PlaceActionState extends State<_PlaceAction>
+class _FollowButtonState extends State<_FollowButton>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
@@ -626,8 +720,7 @@ class _PlaceActionState extends State<_PlaceAction>
   );
 
   // Mesma ideia do LikeIndicator (encolhe → cresce com overshoot → assenta),
-  // mas com amplitude discreta — é um botão de texto pequeno, não um coração
-  // de tela cheia.
+  // com amplitude discreta: é um ícone de botão, não um coração de tela cheia.
   static final _scaleSequence = TweenSequence<double>([
     TweenSequenceItem(
       tween: Tween(
@@ -652,32 +745,28 @@ class _PlaceActionState extends State<_PlaceAction>
     ),
   ]);
 
-  // Confete pequeno em volta do ícone ao seguir — três cores da marca
-  // (âmbar, brasa, navy) em vez do anel monocromático anterior.
   static const _burstAngles = [-90.0, -30.0, 30.0, 90.0, 150.0, 210.0];
 
-  List<Widget> _buildBurst(double progress, AppColors colors) {
+  List<Widget> _burst(double progress, AppColors colors) {
     final palette = [colors.ambar, colors.brasa, colors.navy];
-    final eased = Curves.easeOut.transform(progress);
-    final opacity = (1 - progress).clamp(0.0, 1.0);
-    return List.generate(_burstAngles.length, (i) {
-      final angle = _burstAngles[i] * math.pi / 180;
-      final distance = 11.0 * eased;
-      return Transform.translate(
-        offset: Offset(math.cos(angle) * distance, math.sin(angle) * distance),
-        child: Opacity(
-          opacity: opacity,
+    final distance = 13.0 * Curves.easeOut.transform(progress);
+
+    return [
+      for (final (i, degrees) in _burstAngles.indexed)
+        Transform.translate(
+          offset: Offset.fromDirection(degrees * math.pi / 180, distance),
           child: Container(
-            width: 3.5,
-            height: 3.5,
+            width: 4,
+            height: 4,
             decoration: BoxDecoration(
-              color: palette[i % palette.length],
+              color: palette[i % palette.length].withValues(
+                alpha: 1 - progress,
+              ),
               shape: BoxShape.circle,
             ),
           ),
         ),
-      );
-    });
+    ];
   }
 
   @override
@@ -698,62 +787,36 @@ class _PlaceActionState extends State<_PlaceAction>
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final foreground = widget.active ? colors.onAmbar : colors.textPrimary;
+    final icon = Icon(
+      widget.active ? Icons.check_rounded : Icons.person_add_alt_1_rounded,
+      size: 18,
+      color: colors.textPrimary,
+    );
 
     return Semantics(
-      button: true,
       selected: widget.active,
-      label: widget.label,
-      child: VibesterPressable(
-        onTap: _handleTap,
-        borderRadius: AppRadius.mdAll,
-        child: AnimatedBuilder(
+      child: VibesterButton(
+        variant: VibesterButtonVariant.outline,
+        compact: true,
+        leading: AnimatedBuilder(
           animation: _controller,
-          builder: (context, child) {
-            final progress = _controller.value;
-            return Container(
-              height: 36,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: widget.active ? colors.ambar : Colors.transparent,
-                borderRadius: AppRadius.mdAll,
-                border: Border.all(
-                  color: colors.ambar,
-                  width: AppStroke.regular,
-                ),
+          child: icon,
+          builder: (context, child) => Stack(
+            alignment: Alignment.center,
+            clipBehavior: Clip.none,
+            children: [
+              if (_controller.isAnimating) ..._burst(_controller.value, colors),
+              Transform.scale(
+                scale: _scaleSequence.evaluate(_controller),
+                child: child,
               ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  SizedBox(
-                    width: 18,
-                    height: 18,
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        if (progress > 0 && progress < 1)
-                          ..._buildBurst(progress, colors),
-                        Transform.scale(
-                          scale: _scaleSequence.evaluate(_controller),
-                          child: Icon(widget.icon, size: 14, color: foreground),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                  Text(
-                    widget.label,
-                    style: context.typography.monoMicro.copyWith(
-                      color: foreground,
-                      fontSize: 8,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          },
+            ],
+          ),
         ),
+        label: widget.active ? 'Seguindo' : 'Seguir',
+        // O botão não troca de estado, então não há o que tremer.
+        shakeOnStateChange: false,
+        onPressed: _handleTap,
       ),
     );
   }
@@ -767,7 +830,10 @@ class _PlaceSkeleton extends StatelessWidget {
     return const Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        VibesterSkeleton(height: 340, borderRadius: BorderRadius.zero),
+        VibesterSkeleton(
+          height: _PlaceHero.height,
+          borderRadius: BorderRadius.zero,
+        ),
         Padding(
           padding: EdgeInsets.all(AppSpacing.screen),
           child: VibesterSkeletonLines(lines: 3),
@@ -777,17 +843,66 @@ class _PlaceSkeleton extends StatelessWidget {
   }
 }
 
+/// O topo do lugar rola como uma foto comum e, no fim, deixa uma faixa da cor
+/// da tela atrás da barra de status.
+class _CollapsingHeroDelegate extends SliverPersistentHeaderDelegate {
+  @override
+  final double minExtent;
+  final Color color;
+  final Widget child;
+
+  const _CollapsingHeroDelegate({
+    required this.minExtent,
+    required this.color,
+    required this.child,
+  });
+
+  /// Trecho final do recolhimento em que a faixa aparece.
+  static const double _fade = 48;
+
+  @override
+  double get maxExtent => _PlaceHero.height;
+
+  @override
+  Widget build(BuildContext context, double shrinkOffset, bool overlaps) {
+    final left = maxExtent - minExtent - shrinkOffset;
+    final cover = (1 - left / _fade).clamp(0.0, 1.0);
+
+    return ClipRect(
+      child: Stack(
+        children: [
+          Positioned(
+            top: -shrinkOffset,
+            left: 0,
+            right: 0,
+            height: maxExtent,
+            child: child,
+          ),
+          if (cover > 0)
+            Positioned.fill(
+              child: ColoredBox(color: color.withValues(alpha: cover)),
+            ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  bool shouldRebuild(_CollapsingHeroDelegate old) =>
+      old.child != child || old.color != color || old.minExtent != minExtent;
+}
+
 class _StickyTabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar child;
+  final Widget child;
   final Color color;
 
   const _StickyTabBarDelegate({required this.child, required this.color});
 
   @override
-  double get minExtent => child.preferredSize.height;
+  double get minExtent => VibesterTabs.height;
 
   @override
-  double get maxExtent => child.preferredSize.height;
+  double get maxExtent => VibesterTabs.height;
 
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlaps) =>

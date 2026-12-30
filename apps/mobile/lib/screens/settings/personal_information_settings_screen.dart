@@ -7,12 +7,13 @@ import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/service/user/user_service.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/date_input.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/users/editing_avatar.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/settings_row.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
-import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:mobile/widgets/text-field/primary_text_field.dart';
 import 'package:provider/provider.dart';
 
@@ -196,7 +197,6 @@ class _PersonalInformationSettingsScreenState
           children: [
             const ScreenHeader(
               title: 'Seus dados',
-              eyebrow: 'INFORMAÇÕES PESSOAIS',
               bottomSpacing: AppSpacing.md,
             ),
 
@@ -212,22 +212,22 @@ class _PersonalInformationSettingsScreenState
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
-                    _isLoadingAvatar ? 'ENVIANDO…' : 'TOCA PRA TROCAR A FOTO',
-                    style: context.typography.monoMicro.copyWith(
+                    _isLoadingAvatar ? 'Enviando…' : 'Toca pra trocar a foto',
+                    style: context.typography.meta.copyWith(
                       color: _isLoadingAvatar
-                          ? colors.ambar
-                          : colors.textDisabled,
+                          ? colors.accentText
+                          : colors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
 
-            const SettingsGroupLabel('PERFIL'),
+            const SettingsGroupLabel('Perfil'),
             SettingsRow(
               icon: Icons.badge_outlined,
               label: 'Nome',
-              description: user.nome.isEmpty ? '—' : user.nome,
+              description: user.nome.isEmpty ? _naoInformado : user.nome,
               onTap: () => _editarCampo(
                 titulo: 'Nome',
                 valorAtual: user.nome,
@@ -238,7 +238,9 @@ class _PersonalInformationSettingsScreenState
             SettingsRow(
               icon: Icons.alternate_email_rounded,
               label: 'Nome de usuário',
-              description: user.nomeUsuario.isEmpty ? '—' : user.nomeUsuario,
+              description: user.nomeUsuario.isEmpty
+                  ? _naoInformado
+                  : user.nomeUsuario,
               onTap: () => _editarCampo(
                 titulo: 'Nome de usuário',
                 valorAtual: user.nomeUsuario,
@@ -249,7 +251,7 @@ class _PersonalInformationSettingsScreenState
             SettingsRow(
               icon: Icons.notes_rounded,
               label: 'Bio',
-              description: user.bio.isEmpty ? '—' : user.bio,
+              description: user.bio.isEmpty ? _naoInformado : user.bio,
               onTap: () => _editarCampo(
                 titulo: 'Bio',
                 valorAtual: user.bio,
@@ -275,12 +277,12 @@ class _PersonalInformationSettingsScreenState
               },
             ),
 
-            const SettingsGroupLabel('CONTA'),
+            const SettingsGroupLabel('Conta'),
             _ReadOnlyRow(label: 'E-mail', value: user.email),
             _ReadOnlyRow(label: 'Telefone', value: user.telefone),
             _ReadOnlyRow(
               label: 'Data de nascimento',
-              value: user.dataNascimento,
+              value: _dataBr(user.dataNascimento),
             ),
             _ReadOnlyRow(label: 'Cidade', value: user.cidade),
             Padding(
@@ -294,7 +296,7 @@ class _PersonalInformationSettingsScreenState
                 'Esses dados ainda não podem ser alterados pelo app. Se algum '
                 'estiver errado, escreve pra contato@vibester.com.br.',
                 style: context.typography.bodySmall.copyWith(
-                  color: colors.textDisabled,
+                  color: colors.textMuted,
                 ),
               ),
             ),
@@ -303,6 +305,19 @@ class _PersonalInformationSettingsScreenState
       ),
     );
   }
+}
+
+const _naoInformado = 'Não informado';
+
+/// Data da API (`AAAA-MM-DD`, com ou sem horário) em `DD/MM/AAAA`. Lê só o
+/// dia escrito, sem converter fuso; o que não for uma data válida sai como
+/// veio.
+String _dataBr(String valor) {
+  final partes = RegExp(r'^(\d{4})-(\d{2})-(\d{2})(?:$|T| )').firstMatch(valor);
+  if (partes == null) return valor;
+
+  final data = BrDate.parse('${partes[3]}/${partes[2]}/${partes[1]}');
+  return data == null ? valor : BrDate.format(data);
 }
 
 /// Linha de leitura: mesma anatomia da linha de ajuste, sem afordância de
@@ -325,21 +340,24 @@ class _ReadOnlyRow extends StatelessWidget {
       decoration: BoxDecoration(
         border: Border(bottom: BorderSide(color: colors.hairline)),
       ),
-      child: Row(
+      // Rótulo e valor dividem a linha; quando não cabem lado a lado (e-mail
+      // comprido, tela estreita, fonte aumentada), o valor desce.
+      child: Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: AppSpacing.md,
+        runSpacing: AppSpacing.xxs,
         children: [
-          Expanded(
-            child: Text(
-              label,
-              style: context.typography.titleMedium.copyWith(
-                color: colors.textSecondary,
-              ),
+          Text(
+            label,
+            style: context.typography.titleMedium.copyWith(
+              color: colors.textPrimary,
             ),
           ),
-          const SizedBox(width: AppSpacing.md),
           Text(
-            value.isEmpty ? '—' : value,
-            style: context.typography.monoSmall.copyWith(
-              color: colors.textMuted,
+            value.isEmpty ? _naoInformado : value,
+            style: context.typography.bodySmall.copyWith(
+              color: colors.textSecondary,
             ),
           ),
         ],
@@ -348,8 +366,8 @@ class _ReadOnlyRow extends StatelessWidget {
   }
 }
 
-/// Folha de edição de um campo. Uma ação principal ("Salvar"); cancelar é
-/// fechar a folha, como em qualquer bottom sheet.
+/// Folha de edição de um campo. Uma ação principal ("Salvar"); cancelar fecha
+/// a folha sem devolver nada.
 class _EditSheet extends StatefulWidget {
   final String titulo;
   final String valorAtual;
@@ -383,7 +401,7 @@ class _EditSheetState extends State<_EditSheet> {
         bottom: MediaQuery.of(context).viewInsets.bottom,
       ),
       child: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(
             AppSpacing.screen,
             AppSpacing.sm,
@@ -394,23 +412,43 @@ class _EditSheetState extends State<_EditSheet> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Semantics(
+                header: true,
+                child: FitText(
+                  widget.titulo,
+                  maxLines: 2,
+                  style: context.typography.headlineLarge.copyWith(
+                    color: context.colors.textPrimary,
+                  ),
+                ),
+              ),
+              // O título da folha já nomeia o campo; o rótulo vazio do
+              // `PrimaryTextField` serve de respiro entre os dois.
               PrimaryTextField(
                 controller: _controller,
-                label: widget.titulo,
+                label: '',
                 maxLines: widget.maxLines,
                 textInputAction: widget.maxLines > 1
                     ? TextInputAction.newline
                     : TextInputAction.done,
                 onSubmitted: (value) => Navigator.pop(context, value.trim()),
               ),
-              if (widget.maxCaracteres != null)
+              if (widget.maxCaracteres case final maximo?)
                 Padding(
-                  padding: const EdgeInsets.only(top: AppSpacing.xs),
-                  child: Text(
-                    'ATÉ ${widget.maxCaracteres} CARACTERES',
-                    style: context.typography.monoMicro.copyWith(
-                      color: context.colors.textDisabled,
-                    ),
+                  padding: const EdgeInsets.only(top: AppSpacing.sm),
+                  child: ValueListenableBuilder(
+                    valueListenable: _controller,
+                    builder: (context, valor, _) {
+                      final total = valor.text.characters.length;
+                      return Text(
+                        '$total de $maximo caracteres',
+                        style: context.typography.bodySmall.copyWith(
+                          color: total > maximo
+                              ? context.colors.error
+                              : context.colors.textMuted,
+                        ),
+                      );
+                    },
                   ),
                 ),
               const SizedBox(height: AppSpacing.lg),
@@ -420,20 +458,10 @@ class _EditSheetState extends State<_EditSheet> {
                     Navigator.pop(context, _controller.text.trim()),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Center(
-                child: VibesterPressable(
-                  onTap: () => Navigator.pop(context),
-                  borderRadius: AppRadius.pillAll,
-                  child: Padding(
-                    padding: const EdgeInsets.all(AppSpacing.md),
-                    child: Text(
-                      'CANCELAR',
-                      style: context.typography.monoMicro.copyWith(
-                        color: context.colors.textMuted,
-                      ),
-                    ),
-                  ),
-                ),
+              VibesterButton(
+                label: 'Cancelar',
+                variant: VibesterButtonVariant.outline,
+                onPressed: () => Navigator.pop(context),
               ),
             ],
           ),

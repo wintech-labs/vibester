@@ -100,7 +100,10 @@ class _FavoritesEventsScreenState extends State<FavoritesEventsScreen> {
         bottom: false,
         child: Column(
           children: [
-            const ScreenHeader(title: 'Vou ir', eyebrow: 'PRESENÇA CONFIRMADA'),
+            const ScreenHeader(
+              title: 'Vou ir',
+              subtitle: 'Presença confirmada',
+            ),
             Expanded(child: body),
           ],
         ),

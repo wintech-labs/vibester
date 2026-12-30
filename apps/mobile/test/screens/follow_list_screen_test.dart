@@ -62,10 +62,12 @@ class _FakeSafetyService extends SafetyService {
   final List<String> bloqueados;
 
   @override
-  Future<BlockedProfilesPage> listBlocked({String? cursor, int limit = 50}) async =>
-      BlockedProfilesPage(
-        perfis: [for (final id in bloqueados) BlockedProfile(accountId: id)],
-      );
+  Future<BlockedProfilesPage> listBlocked({
+    String? cursor,
+    int limit = 50,
+  }) async => BlockedProfilesPage(
+    perfis: [for (final id in bloqueados) BlockedProfile(accountId: id)],
+  );
 }
 
 FollowProfile _perfil(String id, String nome, {int seguidores = 0}) =>
@@ -107,13 +109,13 @@ void main() {
     expect(find.text('Caio'), findsOneWidget);
     // Perfil já hidratado pela API: o contador da pessoa vem junto da lista.
     expect(find.textContaining('@bia'), findsOneWidget);
-    expect(find.textContaining('12 SEGUINDO ELE'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'12\sseguidores')), findsOneWidget);
     // A outra aba não gastou requisição.
     expect(service.chamadas, ['followers:null']);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('alterna para SEGUINDO, busca a outra lista e não refaz a '
+  testWidgets('alterna para Seguindo, busca a outra lista e não refaz a '
       'busca ao voltar', (tester) async {
     final service = _FakeUserService(
       seguidores: [_perfil('conta-2', 'Bia')],
@@ -126,13 +128,13 @@ void main() {
       user: fakeUser(),
     );
 
-    await tester.tap(find.text('SEGUINDO'));
+    await tester.tap(find.text('Seguindo'));
     await tester.pumpAndSettle();
 
     expect(find.text('Duda'), findsOneWidget);
     expect(service.chamadas, ['followers:null', 'following:null']);
 
-    await tester.tap(find.text('SEGUIDORES'));
+    await tester.tap(find.text('Seguidores'));
     await tester.pumpAndSettle();
 
     expect(find.text('Bia'), findsOneWidget);
@@ -218,7 +220,7 @@ void main() {
       user: fakeUser(),
     );
 
-    expect(find.text('NINGUÉM AQUI'), findsOneWidget);
+    expect(find.text('Ninguém aqui'), findsOneWidget);
     expect(find.byType(UserRow), findsNothing);
   });
 
@@ -281,14 +283,14 @@ void main() {
       },
     );
 
-    await tester.tap(find.text('SEGUINDO'));
+    await tester.tap(find.text('seguindo'));
     await tester.pumpAndSettle();
 
     expect(rota, AppRoutes.followList);
     final args = argumentos as FollowListArgs;
     expect(args.tab, FollowTab.seguindo);
     expect(args.accountId, 'account-1');
-    // Os totais do chip vêm do perfil que o usuário acabou de ver.
+    // Os totais das abas vêm do perfil que o usuário acabou de ver.
     expect(args.totalSeguidores, 128);
     expect(args.totalSeguindo, 90);
   });

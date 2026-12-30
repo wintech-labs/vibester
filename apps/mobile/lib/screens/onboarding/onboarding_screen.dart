@@ -106,6 +106,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final slide = onboardingSlides[_page];
+    // Tela baixa aperta o rodapé para sobrar altura para a página.
+    final compact = MediaQuery.sizeOf(context).height < 700;
 
     return PopScope(
       // O onboarding é a única rota da pilha neste ponto, então deixar o
@@ -139,10 +141,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(
+                    padding: EdgeInsets.only(
                       left: AppSpacing.screen,
                       right: AppSpacing.screen,
-                      top: AppSpacing.xl,
+                      top: compact ? AppSpacing.md : AppSpacing.xl,
                     ),
                     child: OnboardingFooter(
                       pages: _controller,
@@ -152,6 +154,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onNext: _next,
                       onSkip: _page < _lastPage ? _skip : null,
                       busy: _asking,
+                      compact: compact,
                     ),
                   ),
                 ],

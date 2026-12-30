@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 /// Peças das telas de ajuste: rótulo de grupo e linha de item.
@@ -9,6 +10,7 @@ import 'package:mobile/widgets/motion/vibester_pressable.dart';
 /// linhas do mesmo jeito, sem paddings e tamanhos de fonte divergindo.
 
 class SettingsGroupLabel extends StatelessWidget {
+  /// Em caixa normal ('Conta', 'Notificações').
   final String label;
 
   const SettingsGroupLabel(this.label, {super.key});
@@ -22,12 +24,7 @@ class SettingsGroupLabel extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.sm,
       ),
-      child: Text(
-        label,
-        style: context.typography.monoEyebrow.copyWith(
-          color: context.colors.ambar,
-        ),
-      ),
+      child: BlockTitle(label, muted: true),
     );
   }
 }
@@ -74,7 +71,11 @@ class SettingsRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(icon, size: 19, color: accent ? colors.ambar : colors.textMuted),
+          Icon(
+            icon,
+            size: 23,
+            color: accent ? colors.ambar : colors.textSecondary,
+          ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
@@ -83,7 +84,7 @@ class SettingsRow extends StatelessWidget {
                 Text(
                   label,
                   style: type.titleMedium.copyWith(
-                    color: accent ? colors.ambar : colors.textPrimary,
+                    color: accent ? colors.accentText : colors.textPrimary,
                   ),
                 ),
                 if (description != null) ...[
@@ -110,7 +111,7 @@ class SettingsRow extends StatelessWidget {
           else
             Icon(
               Icons.chevron_right_rounded,
-              size: 20,
+              size: 22,
               color: colors.textDisabled,
             ),
         ],

@@ -72,6 +72,13 @@ class NearbyProvider extends ChangeNotifier {
 
   Future<void>? _inFlight;
 
+  /// Botão "Permitir": pede a localização ou, se ela já foi negada de vez,
+  /// abre os ajustes do aparelho.
+  Future<void> allowLocation() async {
+    if (await _location.openSettingsIfBlocked()) return;
+    return load(force: true);
+  }
+
   Future<void> _load({required bool force}) async {
     _isLoading = true;
     _error = null;

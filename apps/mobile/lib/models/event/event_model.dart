@@ -49,10 +49,11 @@ class EventModel {
     return EventModel(
       id: json['id'],
       placeId: json['placeId'] ?? json['establishmentId'],
+      // A API grava em UTC; o dia e a hora na tela são os do aparelho.
       dataDoEvento: json['startDate'] != null
-          ? DateTime.parse(json['startDate'])
+          ? DateTime.parse(json['startDate']).toLocal()
           : json['eventDate'] != null
-          ? DateTime.parse(json['eventDate'])
+          ? DateTime.parse(json['eventDate']).toLocal()
           : DateTime.now(),
       titulo: json['name'] ?? json['title'] ?? 'Evento sem título',
       categoria: json['category'] ?? 'Sem categoria',
@@ -66,7 +67,7 @@ class EventModel {
       distanceKm: (json['distanceKm'] ?? 0).toDouble(),
       organizador: json['organizer'] ?? '',
       dataFimEvento: json['endDate'] != null
-          ? DateTime.parse(json['endDate'])
+          ? DateTime.parse(json['endDate']).toLocal()
           : null,
       ticketLink: json['ticketLink'] ?? '',
       emDestaque: json['isFeatured'] ?? false,

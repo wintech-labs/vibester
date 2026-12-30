@@ -195,10 +195,11 @@ class PropertyHighlightsScreenState extends State<PropertyHighlightsScreen>
   /// `CustomScrollView` próprio — que é o que o detalhe do estabelecimento
   /// precisa, já que lá a grade vive dentro de uma aba.
   Widget _wrapGrid(Widget sliverGrid) {
-    const padding = EdgeInsets.fromLTRB(
-      AppSpacing.md,
-      AppSpacing.md,
-      AppSpacing.md,
+    final padding = EdgeInsets.fromLTRB(
+      AppSpacing.screen,
+      // No perfil o respiro de cima é do título da seção.
+      widget.asSliver ? AppSpacing.md : AppSpacing.lg,
+      AppSpacing.screen,
       AppSpacing.dockGap,
     );
 

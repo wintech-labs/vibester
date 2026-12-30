@@ -144,15 +144,16 @@ class _LoginScreenState extends State<LoginScreen> {
           const Positioned.fill(child: Grain(opacity: 0.04, density: 0.4)),
 
           SafeArea(
+            // A lista corre até a borda; o respiro do gesto vai no `padding`.
+            bottom: false,
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(
+                  bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: [
-                  const ScreenHeader(
-                    title: 'Bem-vindo\nde volta',
-                    eyebrow: 'ENTRAR',
-                  ),
+                  const ScreenHeader(title: 'Bem-vindo\nde volta'),
 
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -196,6 +197,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           },
                         ),
 
+                        const SizedBox(height: AppSpacing.xs),
                         Align(
                           alignment: Alignment.centerRight,
                           child: VibesterPressable(
@@ -204,21 +206,25 @@ class _LoginScreenState extends State<LoginScreen> {
                               context,
                               AppRoutes.recoverPassword,
                             ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.md,
-                              ),
-                              child: Text(
-                                'ESQUECI MINHA SENHA',
-                                style: context.typography.monoMicro.copyWith(
-                                  color: colors.textMuted,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Align(
+                                widthFactor: 1,
+                                heightFactor: 1,
+                                child: Text(
+                                  'Esqueci minha senha',
+                                  style: context.typography.labelLarge.copyWith(
+                                    color: colors.textPrimary,
+                                    decoration: TextDecoration.underline,
+                                    decorationColor: colors.textPrimary,
+                                  ),
                                 ),
                               ),
                             ),
                           ),
                         ),
 
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.sm),
                         VibesterButton(
                           label: 'Entrar',
                           state: _isLoading
@@ -239,7 +245,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Text.rich(
                                 TextSpan(
                                   style: context.typography.bodyMedium.copyWith(
-                                    color: colors.textMuted,
+                                    color: colors.textSecondary,
                                   ),
                                   children: [
                                     const TextSpan(
@@ -248,12 +254,15 @@ class _LoginScreenState extends State<LoginScreen> {
                                     TextSpan(
                                       text: 'Criar agora',
                                       style: TextStyle(
-                                        color: colors.ambar,
+                                        color: colors.accentText,
                                         fontWeight: FontWeight.w700,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: colors.accentText,
                                       ),
                                     ),
                                   ],
                                 ),
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),

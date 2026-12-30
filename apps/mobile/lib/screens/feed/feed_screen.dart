@@ -12,6 +12,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/feed/publication_card.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
@@ -489,15 +490,33 @@ class _FeedEnd extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.xl),
-      child: Center(
-        child: Text(
-          'VOCÊ VIU TUDO  ·  VAI SAIR DE CASA',
-          style: context.typography.monoMicro.copyWith(
-            color: context.colors.textDisabled,
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        0,
+        AppSpacing.screen,
+        AppSpacing.xl,
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Divider(
+            height: AppStroke.hairline,
+            thickness: AppStroke.hairline,
+            color: colors.hairline,
           ),
-        ),
+          const SizedBox(height: AppSpacing.xl),
+          const BlockTitle('Você viu tudo'),
+          const SizedBox(height: AppSpacing.xs),
+          Text(
+            'Vai sair de casa.',
+            style: context.typography.bodyMedium.copyWith(
+              color: colors.textSecondary,
+            ),
+          ),
+        ],
       ),
     );
   }

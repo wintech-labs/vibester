@@ -11,9 +11,11 @@ import 'package:mobile/service/posts/post_service.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/clock_format.dart';
 import 'package:mobile/utils/location_picker.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
@@ -183,12 +185,23 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
     } catch (e) {
       if (!mounted) return;
       setState(() => _publishing = false);
+      final colors = context.colors;
+      final type = context.typography;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            e is Exception
-                ? e.toString().replaceFirst('Exception: ', '')
-                : 'Não foi possível publicar agora',
+          content: Row(
+            children: [
+              Icon(Icons.error_outline_rounded, color: colors.liveText),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Text(
+                  e is Exception
+                      ? e.toString().replaceFirst('Exception: ', '')
+                      : 'Não foi possível publicar agora',
+                  style: type.labelMedium.copyWith(color: colors.textPrimary),
+                ),
+              ),
+            ],
           ),
         ),
       );
@@ -267,11 +280,14 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
-                    child: Text(
-                      'NOVO ROLÊ',
-                      style: type.monoEyebrow.copyWith(color: colors.textMuted),
+                    child: FitText(
+                      'Novo rolê',
+                      style: type.headlineLarge.copyWith(
+                        color: colors.textPrimary,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: AppSpacing.sm),
                   SizedBox(
                     width: 132,
                     child: VibesterButton(
@@ -302,6 +318,7 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                     item: _media.isEmpty ? null : _media[_selected],
                     position: _selected,
                     total: _media.length,
+                    limit: _maxMedia,
                     onAdd: _addMedia,
                     onRemove: () => _remove(_selected),
                   ),
@@ -319,9 +336,29 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
 
                   const SizedBox(height: AppSpacing.xl),
 
-                  Text(
-                    'LEGENDA',
-                    style: type.monoEyebrow.copyWith(color: colors.textMuted),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Expanded(
+                        child: Text(
+                          'Legenda',
+                          style: type.titleSmall.copyWith(
+                            color: colors.textPrimary,
+                          ),
+                        ),
+                      ),
+                      Text(
+                        '${_captionController.text.characters.length}/$_captionLimit',
+                        style: type.meta.copyWith(
+                          color:
+                              _captionController.text.characters.length >
+                                  _captionLimit - 20
+                              ? colors.liveText
+                              : colors.textMuted,
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   TextField(
@@ -333,50 +370,21 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                     decoration: InputDecoration(
                       hintText: 'Conta como foi…',
                       hintStyle: type.bodyLarge.copyWith(
-                        color: colors.textDisabled,
+                        color: colors.textMuted,
                       ),
                       counterText: '',
                       border: InputBorder.none,
                       contentPadding: EdgeInsets.zero,
                     ),
                   ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: Text(
-                      '${_captionController.text.characters.length}/$_captionLimit',
-                      style: type.monoMicro.copyWith(
-                        color:
-                            _captionController.text.characters.length >
-                                _captionLimit - 20
-                            ? colors.brasa
-                            : colors.textDisabled,
-                      ),
-                    ),
-                  ),
-
                   const SizedBox(height: AppSpacing.lg),
                   Divider(color: colors.hairline, height: 1),
 
-                  _PlaceRow(place: _place, onTap: _chooseLocation),
-                  if (_place != null)
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: VibesterPressable(
-                        onTap: () => setState(() => _place = null),
-                        borderRadius: AppRadius.pillAll,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(
-                            vertical: AppSpacing.sm,
-                          ),
-                          child: Text(
-                            'REMOVER LOCAL',
-                            style: type.monoMicro.copyWith(
-                              color: colors.textDisabled,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+                  _PlaceRow(
+                    place: _place,
+                    onTap: _chooseLocation,
+                    onRemove: () => setState(() => _place = null),
+                  ),
                 ],
               ),
             ),
@@ -394,6 +402,10 @@ class _MediaSlot extends StatelessWidget {
   final MediaItem? item;
   final int position;
   final int total;
+
+  /// Máximo de mídias por publicação, dito no quadro vazio.
+  final int limit;
+
   final VoidCallback onAdd;
   final VoidCallback onRemove;
 
@@ -401,6 +413,7 @@ class _MediaSlot extends StatelessWidget {
     required this.item,
     required this.position,
     required this.total,
+    required this.limit,
     required this.onAdd,
     required this.onRemove,
   });
@@ -437,11 +450,28 @@ class _MediaSlot extends StatelessWidget {
                       color: colors.ambar,
                     ),
                     const SizedBox(height: AppSpacing.md),
-                    Text(
-                      'TOCA PRA ESCOLHER FOTO OU VÍDEO',
-                      textAlign: TextAlign.center,
-                      style: context.typography.monoSmall.copyWith(
-                        color: colors.textMuted,
+                    Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.lg,
+                      ),
+                      child: Column(
+                        children: [
+                          Text(
+                            'Toca pra escolher foto ou vídeo',
+                            textAlign: TextAlign.center,
+                            style: context.typography.titleMedium.copyWith(
+                              color: colors.textPrimary,
+                            ),
+                          ),
+                          const SizedBox(height: AppSpacing.xs),
+                          Text(
+                            'Até $limit por publicação',
+                            textAlign: TextAlign.center,
+                            style: context.typography.bodySmall.copyWith(
+                              color: colors.textSecondary,
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                   ],
@@ -477,6 +507,12 @@ class _MediaSlot extends StatelessWidget {
               children: [
                 AnimatedSwitcher(
                   duration: context.adaptiveMotion(AppMotion.micro),
+                  // O padrão solta o tamanho do filho, e a foto apareceria com
+                  // faixas em cima e embaixo.
+                  layoutBuilder: (current, previous) => Stack(
+                    fit: StackFit.expand,
+                    children: [...previous, ?current],
+                  ),
                   child: VibesterImage(
                     key: ValueKey(item.coverPath),
                     source: item.coverPath,
@@ -502,7 +538,7 @@ class _MediaSlot extends StatelessWidget {
                       if (item.isVideo)
                         VibesterTag(
                           item.duration == null
-                              ? 'VÍDEO'
+                              ? 'Vídeo'
                               : formatClock(item.duration!),
                           icon: Icons.videocam_outlined,
                         ),
@@ -645,9 +681,9 @@ class _MediaStrip extends StatelessWidget {
         if (media.length > 1) ...[
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'SEGURA E ARRASTA PRA MUDAR A ORDEM',
-            style: context.typography.monoMicro.copyWith(
-              color: colors.textDisabled,
+            'Segura e arrasta pra mudar a ordem.',
+            style: context.typography.bodySmall.copyWith(
+              color: colors.textSecondary,
             ),
           ),
         ],
@@ -656,18 +692,26 @@ class _MediaStrip extends StatelessWidget {
   }
 }
 
+/// Linha do local: toca para escolher; com um lugar marcado, mostra nome e
+/// categoria e ganha o X que o remove.
 class _PlaceRow extends StatelessWidget {
   final PlaceModel? place;
   final VoidCallback onTap;
+  final VoidCallback onRemove;
 
-  const _PlaceRow({required this.place, required this.onTap});
+  const _PlaceRow({
+    required this.place,
+    required this.onTap,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final selected = place != null;
+    final type = context.typography;
+    final place = this.place;
 
-    return VibesterPressable(
+    final row = VibesterPressable(
       onTap: onTap,
       borderRadius: AppRadius.mdAll,
       child: Padding(
@@ -676,26 +720,56 @@ class _PlaceRow extends StatelessWidget {
           children: [
             Icon(
               Icons.place_outlined,
-              size: 20,
-              color: selected ? colors.ambar : colors.textMuted,
+              size: 22,
+              color: place != null ? colors.ambar : colors.textMuted,
             ),
             const SizedBox(width: AppSpacing.md),
             Expanded(
-              child: Text(
-                selected ? place!.nome : 'Marcar o lugar',
-                style: context.typography.titleMedium.copyWith(
-                  color: selected ? colors.textPrimary : colors.textMuted,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    place?.nome ?? 'Marcar o lugar',
+                    style: type.titleMedium.copyWith(color: colors.textPrimary),
+                  ),
+                  if (place != null && place.categoria.isNotEmpty)
+                    Text(
+                      categoryLabel(place.categoria),
+                      style: type.meta.copyWith(color: colors.textSecondary),
+                    ),
+                ],
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              size: 20,
-              color: colors.textDisabled,
-            ),
+            if (place == null)
+              Icon(
+                Icons.chevron_right_rounded,
+                size: 22,
+                color: colors.textMuted,
+              ),
           ],
         ),
       ),
+    );
+
+    if (place == null) return row;
+
+    return Row(
+      children: [
+        Expanded(child: row),
+        Semantics(
+          button: true,
+          label: 'Remover o lugar',
+          child: VibesterPressable(
+            onTap: onRemove,
+            borderRadius: AppRadius.pillAll,
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Icon(Icons.close_rounded, color: colors.textSecondary),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }

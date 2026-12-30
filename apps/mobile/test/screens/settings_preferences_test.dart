@@ -3,7 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
 import 'package:mobile/screens/settings/settings_screen.dart';
 import 'package:mobile/service/preferences/preferences_service.dart';
-import 'package:mobile/widgets/common/settings_row.dart';
 
 import '../helpers/pump_app.dart';
 
@@ -13,10 +12,10 @@ void main() {
 
   /// O interruptor da linha com este rótulo.
   Finder interruptorDe(String rotulo) => find.descendant(
-    of: find.ancestor(
-      of: find.text(rotulo),
-      matching: find.byType(SettingsRow),
-    ),
+    // O interruptor é irmão da linha, por cima dela.
+    of: find
+        .ancestor(of: find.text(rotulo), matching: find.byType(Stack))
+        .first,
     matching: find.byType(Switch),
   );
 
@@ -37,9 +36,9 @@ void main() {
   testWidgets('fica entre Aparência e Ajuda e privacidade', (tester) async {
     await abrirAjustes(tester);
 
-    final aparencia = tester.getTopLeft(find.text('APARÊNCIA')).dy;
-    final preferencias = tester.getTopLeft(find.text('PREFERÊNCIAS')).dy;
-    final ajuda = tester.getTopLeft(find.text('AJUDA E PRIVACIDADE')).dy;
+    final aparencia = tester.getTopLeft(find.text('Aparência')).dy;
+    final preferencias = tester.getTopLeft(find.text('Preferências')).dy;
+    final ajuda = tester.getTopLeft(find.text('Ajuda e privacidade')).dy;
 
     expect(preferencias, greaterThan(aparencia));
     expect(preferencias, lessThan(ajuda));

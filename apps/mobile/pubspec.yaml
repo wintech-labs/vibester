@@ -119,23 +119,25 @@ flutter:
     - assets/img/places/
     - assets/img/logo/
   fonts:
-    - family: Outfit
+    # Títulos, nomes, botões e números. Fonte variável (largura 50–150, peso
+    # 700–900) recortada para o latim e com a métrica centrada na caixa-alta —
+    # ver DESIGN_SYSTEM.md §3.
+    - family: Anybody
       fonts:
-        - asset: assets/fonts/Outfit/Outfit-Regular.ttf
+        - asset: assets/fonts/Anybody/Anybody-Variable.ttf
+    # Todo o resto do texto.
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter/Inter-Regular.ttf
           weight: 400
-        - asset: assets/fonts/Outfit/Outfit-Medium.ttf
+        - asset: assets/fonts/Inter/Inter-Medium.ttf
           weight: 500
-        - asset: assets/fonts/Outfit/Outfit-SemiBold.ttf
+        - asset: assets/fonts/Inter/Inter-SemiBold.ttf
           weight: 600
-        - asset: assets/fonts/Outfit/Outfit-Bold.ttf
+        - asset: assets/fonts/Inter/Inter-Bold.ttf
           weight: 700
-        - asset: assets/fonts/Outfit/Outfit-ExtraBold.ttf
-          weight: 800
+    # Só o rótulo da navbar.
     - family: DMMono
       fonts:
-        - asset: assets/fonts/DMMono/DMMono-Light.ttf
-          weight: 300
-        - asset: assets/fonts/DMMono/DMMono-Regular.ttf
-          weight: 400
         - asset: assets/fonts/DMMono/DMMono-Medium.ttf
           weight: 500

@@ -120,7 +120,7 @@ void main() {
         user: fakeUser(),
       );
 
-      final local = find.text('BAR DO ZÉ');
+      final local = find.text('Bar do Zé');
       expect(local, findsOneWidget);
 
       // Não é mais desenhado dentro da mídia.
@@ -185,7 +185,7 @@ void main() {
         },
       );
 
-      await tester.tap(find.text('BAR DO ZÉ'));
+      await tester.tap(find.text('Bar do Zé'));
       await tester.pump();
 
       expect(aberta?.name, AppRoutes.placeDetail);
@@ -207,7 +207,7 @@ void main() {
         },
       );
 
-      await tester.tap(find.text('BAR DO ZÉ'), warnIfMissed: false);
+      await tester.tap(find.text('Bar do Zé'), warnIfMissed: false);
       await tester.pump();
 
       expect(aberta, isNull);

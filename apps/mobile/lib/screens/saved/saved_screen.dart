@@ -9,13 +9,14 @@ import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
+import 'package:mobile/widgets/common/vibester_tabs.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:provider/provider.dart';
-import 'package:mobile/theme/app_motion.dart';
 
-/// SEUS ROLÊS — tudo que o usuário salvou ou confirmou.
+/// Seus rolês: tudo que o usuário salvou ou confirmou.
 ///
 /// Reúne o que antes eram três telas separadas dentro de uma aba de favoritos
 /// (`favorites_screen`, `I_will_go_screen` e as notificações) menos as
@@ -74,16 +75,16 @@ class _SavedScreenState extends State<SavedScreen> {
           children: [
             ScreenHeader(
               title: 'Seus rolês',
-              eyebrow: 'SALVOS E CONFIRMADOS',
+              subtitle: 'Salvos e confirmados',
               bottomSpacing: AppSpacing.md,
             ),
-            _Tabs(
-              selected: _tab,
-              counts: {
-                _SavedTab.events: upcoming.length,
-                _SavedTab.places: savedPlaces.length,
-              },
-              onSelected: (tab) => setState(() => _tab = tab),
+            VibesterTabs(
+              tabs: [
+                VibesterTab('Vou ir', count: upcoming.length),
+                VibesterTab('Lugares', count: savedPlaces.length),
+              ],
+              selected: _tab.index,
+              onSelected: (i) => setState(() => _tab = _SavedTab.values[i]),
             ),
             Expanded(
               child: RefreshIndicator(
@@ -106,75 +107,8 @@ class _SavedScreenState extends State<SavedScreen> {
   }
 }
 
-enum _SavedTab {
-  events('VOU IR'),
-  places('LUGARES');
-
-  const _SavedTab(this.label);
-  final String label;
-}
-
-class _Tabs extends StatelessWidget {
-  final _SavedTab selected;
-  final Map<_SavedTab, int> counts;
-  final ValueChanged<_SavedTab> onSelected;
-
-  const _Tabs({
-    required this.selected,
-    required this.counts,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      child: Row(
-        children: [
-          for (final tab in _SavedTab.values)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: tab == selected,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onSelected(tab),
-                  child: AnimatedContainer(
-                    duration: context.adaptiveMotion(AppMotion.micro),
-                    curve: AppMotion.standard,
-                    height: 48,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: tab == selected
-                              ? colors.ambar
-                              : colors.hairline,
-                          width: tab == selected
-                              ? AppStroke.marker
-                              : AppStroke.hairline,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      '${tab.label}  ${counts[tab] ?? 0}',
-                      style: context.typography.monoMicro.copyWith(
-                        color: tab == selected
-                            ? colors.textPrimary
-                            : colors.textDisabled,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
+/// Na ordem em que as abas aparecem.
+enum _SavedTab { events, places }
 
 class _EventsList extends StatelessWidget {
   final List<EventModel> upcoming;
@@ -192,7 +126,7 @@ class _EventsList extends StatelessWidget {
             headline: 'Nenhum rolê marcado',
             message:
                 'Quando você confirmar presença num evento, ele fica aqui '
-                'com data e hora — pra você não perder.',
+                'com data e hora, pra você não perder.',
             icon: Icons.event_available_outlined,
           ),
         ],
@@ -219,12 +153,7 @@ class _EventsList extends StatelessWidget {
           ),
         if (past.isNotEmpty) ...[
           const SizedBox(height: AppSpacing.xxl),
-          Text(
-            'JÁ ROLOU',
-            style: context.typography.monoEyebrow.copyWith(
-              color: context.colors.textDisabled,
-            ),
-          ),
+          const BlockTitle('Já rolou', muted: true),
           const SizedBox(height: AppSpacing.md),
           // Passado entra apagado: continua acessível como histórico, mas não
           // disputa atenção com o que ainda vai acontecer.

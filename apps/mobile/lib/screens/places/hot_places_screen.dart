@@ -4,6 +4,7 @@ import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/vibester_search_field.dart';
@@ -51,7 +52,7 @@ class _HotPlacesScreenState extends State<HotPlacesScreen> {
               .where(
                 (p) =>
                     removeDiacritics(p.nome.toLowerCase()).contains(query) ||
-                    removeDiacritics(p.categoria.toLowerCase()).contains(query),
+                    categoryMatches(p.categoria, query),
               )
               .toList();
 
@@ -73,7 +74,7 @@ class _HotPlacesScreenState extends State<HotPlacesScreen> {
           children: [
             const ScreenHeader(
               title: 'Onde tem gente',
-              eyebrow: 'MOVIMENTO AGORA',
+              subtitle: 'Os mais cheios primeiro',
               bottomSpacing: AppSpacing.md,
             ),
             Padding(

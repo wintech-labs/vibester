@@ -73,7 +73,6 @@ class _FavoritePlacesScreenState extends State<FavoritePlacesScreen> {
           children: [
             const ScreenHeader(
               title: 'Seus lugares',
-              eyebrow: 'SALVOS POR VOCÊ',
             ),
             Expanded(
               child: RefreshIndicator(

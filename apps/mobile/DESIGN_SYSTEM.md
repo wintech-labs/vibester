@@ -67,34 +67,58 @@ Profundidade se resolve por **camada**, não por matiz. Tudo abaixo é
 
 ## 3. Tipografia — `lib/theme/app_typography.dart`
 
-Duas vozes, e a separação entre elas é o que dá o tom editorial:
+Duas vozes. A primeira faz reconhecer uma tela do Vibester com o logotipo
+coberto; a segunda é para ler, na rua, andando.
 
 ```text
-OUTFIT   → emoção, marca, comunicação, ação
-DM MONO  → contexto, sistema, informação, detalhe
+ANYBODY → título, nome de rolê e de lugar, botão, aba, adesivo, número
+INTER   → todo o resto: detalhe, corpo, campo, filtro, hora, distância
 ```
 
-**Outfit** (400/500/600/700/800) é a fonte do tema (`ThemeData.fontFamily`),
-então todo `Text` já nasce nela. Escala agressiva no topo, com tracking
-negativo crescente:
+**Anybody** é uma fonte variável com eixo de **largura** (`wdth` 50–150). Larga,
+pesada e **sempre em maiúscula**. Quem escreve na tela é o `FitText`
+(`widgets/common/fit_text.dart`): o nome estreita ou alarga a própria letra até
+caber, em vez de quebrar no meio ou virar reticências.
 
-`displayHuge` 44 · `displayLarge` 34 · `displayMedium` 27 · `headlineLarge` 24 ·
-`headlineMedium` 21 · `headlineSmall` 18 · `titleLarge/Medium/Small` ·
-`bodyLarge/Medium/Small` · `labelLarge/Medium/Small`
+| Token | Corpo | Uso |
+|---|---|---|
+| `displayHuge` | 56 | manchete de tela cheia; uma por tela. No topo do evento, 84 |
+| `displayLarge` | 54 | título de tela (`ScreenHeader`) e nome no topo do detalhe |
+| `poster` | 32 | nome escrito sobre foto grande |
+| `displayMedium` | 28 | título de seção (`SectionHeader`) e de diálogo |
+| `headlineLarge` | 24 | título de folha |
+| `headlineMedium` | 21 | título de bloco dentro da tela (`BlockTitle`) |
+| `headlineSmall` | 20 | nome de lugar ou rolê em lista |
+| `button` · `tab` · `sticker` | 18 · 16 · 14 | rótulo de botão, de aba e de adesivo |
+| `number` | 28 | número que é informação: contador, nota, dia do mês, código |
 
-**DM Mono** é sempre opt-in, sempre curta, sempre com tracking positivo:
+**Inter** (400/500/600/700) é a fonte do tema, então todo `Text` já nasce nela:
+`titleLarge` 18 · `titleMedium` 17 · `titleSmall` 16 · `bodyLarge` 17 ·
+`bodyMedium` 16 · `bodySmall` 14 · `labelLarge` 15 · `labelMedium` 14 ·
+`labelSmall` 13 · `meta` 14.
 
-| Token | Uso |
-|---|---|
-| `mono` | metadado principal do card (data, hora, distância) |
-| `monoSmall` | metadado secundário |
-| `monoMicro` | selo mínimo, rótulo de dock, contador |
-| `monoEyebrow` | linha que abre uma seção (`01 / ACONTECENDO AGORA`) |
-| `monoDisplay` | número grande de sistema (dia do mês, contador de perfil) |
-| `monoTag` | texto de sticker/etiqueta sobre imagem |
+### Regras
 
-Caixa alta é decisão do call-site, não do token — nome próprio não vira
-uppercase. **DM Mono nunca em texto longo.**
+1. **Token em Anybody só dentro de `FitText`.** `Text` com `headlineSmall` sai
+   em minúscula, e a fonte do app foi ajustada para maiúscula.
+2. **Texto em caixa normal no código.** Escreva `'Seus rolês'`, nunca
+   `'SEUS ROLÊS'` nem `.toUpperCase()`: a maiúscula é da tipografia, e o leitor
+   de tela não soletra a palavra.
+3. **Nada abaixo de 13.** Rótulo miúdo, espaçado e em maiúscula não existe
+   mais. A informação vira frase: `21h30 · Filin`, `há 6 min`, `850 m`.
+4. **Sem linha miúda em cima do título.** Ou ela repetia o título, ou era
+   informação de verdade; nesse caso é o `subtitle`, em frase, embaixo.
+5. **`fill: true` só em título de tela e nome em destaque.** Em lista, não. O
+   título enche a margem: a letra alarga até o fim do eixo e, se ainda faltar
+   pouco, o corpo cresce. Para nome próprio, `maxWidth` segura a largura (108
+   no perfil, 122 no lugar) e ele ocupa só o que a letra pede.
+6. **Texto que informa não usa `textDisabled`.** Detalhe é `textSecondary`;
+   apoio é `textMuted`.
+7. **Texto colorido usa `accentText`/`liveText`**, não `ambar`/`brasa`: no tema
+   claro o laranja não tem contraste para letra, e os dois viram tinta.
+
+O DM Mono saiu do app. Ficou um peso só, e um uso só: o rótulo da navbar
+(`AppTypography.navFamily`), que não mudou com a troca.
 
 ---
 
@@ -131,11 +155,20 @@ Cada peça tem **uma** função. Sem função, não entra.
 | `Grain` | atmosfera | opacidade ≤ 0.08; um `drawPoints` por pintura, `shouldRepaint` falso |
 | `SprayGlow` | profundidade | `RadialGradient`, nunca `BackdropFilter` (blur custa uma passada de GPU por frame) |
 | `BrushRule` | separação | só entre **seções**, nunca entre itens de lista |
-| `StickerTag` | destaque | **no máximo um por composição** |
+| `StickerTag` | destaque ("Hoje", "Rolando agora", categoria no topo do evento) | **no máximo um por composição** |
+| `TornEdge` | a foto como papel arrancado do muro | **só** nas fotos do Explorar e no topo do detalhe do evento |
 | `ScribbleMark` | personalidade | **no máximo um por tela**, sempre apontando pra algo real |
 
 Todos são determinísticos (mesma semente → mesmo desenho), então nada "pisca"
 ao rolar a tela.
+
+### Onde o papel rasga
+
+`TornEdge` rasga a base da foto, com uma transição macia entre a imagem e a
+fibra do papel. Vale nas **categorias e resultados de rolê do Explorar** e no
+**topo do detalhe do evento**, e em mais nenhum lugar: foto postada por gente
+(feed, perfil, grade) e foto de estabelecimento ficam inteiras, com o canto de
+sempre. Em `EventPosterCard` o rasgo é opt-in (`torn: true`).
 
 ---
 
@@ -143,14 +176,19 @@ ao rolar a tela.
 
 | Componente | Onde | Variantes |
 |---|---|---|
-| `VibesterButton` | `buttons/` | `primary` `accent` `outline` `ghost` × `idle` `loading` `success` `error` |
-| `VibesterTag` | `common/` | `onPhoto` `outline` `brand` `live` |
+| `VibesterButton` | `buttons/` | `primary` `accent` `outline` `inverse` `ghost` × `idle` `loading` `success` `error` |
+| `FitText` | `common/` | todo título, nome e rótulo em Anybody: ajusta a largura da letra ao espaço |
+| `BlockTitle` | `common/` | título de bloco dentro da tela; `muted` para grupo de lista; `count` à direita |
+| `VibesterTabs` | `common/` | abas de largura igual, com contagem (busca, salvos, conexões, lugar) |
+| `showVibesterConfirm` | `common/` | pergunta antes de sair, bloquear ou excluir; `destructive` tira o âmbar do botão |
+| `VibesterTag` | `common/` | `onPhoto` `outline` `brand` ("Começa em 2h") `live` (só "Rolando") |
 | `VibesterChip` / `VibesterChipRail` | `common/` | filtro selecionável |
 | `VibesterImage` | `common/` | rede, arquivo, asset — com esqueleto e placeholder próprios |
 | `VibesterSkeleton` / `VibesterSkeletonLines` | `common/` | carregamento |
 | `VibesterState` / `.error` | `common/` | vazio e erro |
-| `SectionHeader` | `common/` | abertura editorial numerada |
-| `ScreenHeader` | `common/` | topo de tela secundária (substitui `AppBar`) |
+| `SectionHeader` | `common/` | abertura de seção: título, "Ver tudo" e, se preciso, uma frase |
+| `ScreenHeader` | `common/` | topo de tela secundária (substitui `AppBar`): voltar, título na largura toda e `subtitle` |
+| `StatusBarSliver` / `StatusBarCover` | `common/` | nada rola por trás do relógio: o primeiro em lista com filtro fixo, o segundo em tela que abre com foto |
 | `VibesterSearchField` | `common/` | busca |
 | `PrimaryTextField` | `text-field/` | campo de formulário |
 | `SettingsRow` / `SettingsGroupLabel` | `common/` | telas de ajuste |
@@ -199,7 +237,9 @@ continuidade, descoberta ou personalidade — sai. Sem loops infinitos de fundo.
 ## 8. Não fazer
 
 - Trocar a paleta ou hardcodar hex novo.
-- DM Mono em texto longo; uppercase em tudo.
+- Anybody em texto corrido ou em minúscula; `toUpperCase()` no conteúdo.
+- Rótulo miúdo em maiúscula espaçada, em qualquer fonte.
+- Rasgar foto de gente, de post ou de estabelecimento (ver §5).
 - Sticker ou rabisco sem função.
 - Card dentro de card dentro de card.
 - Largura fixa em pixel (ex.: `SizedBox(width: 350)`) — quebra em tela estreita.
@@ -218,12 +258,13 @@ continuidade, descoberta ou personalidade — sai. Sem loops infinitos de fundo.
 
 ## 9. Testes
 
-`flutter test` cobre o sistema em quatro frentes (133 testes):
+`flutter test` cobre o sistema em cinco frentes:
 
 | Arquivo | O que garante |
 |---|---|
-| `test/theme/palette_test.dart` | os seis tokens de marca não mudaram de valor, e o tema expõe Outfit + `AppColors` |
+| `test/theme/palette_test.dart` | os seis tokens de marca não mudaram de valor, e o tema expõe Inter + `AppColors` |
 | `test/utils/event_time_test.dart` | a leitura temporal do evento (é hoje? já começou? falta quanto?) e a formatação de distância |
+| `test/widgets/fit_text_test.dart`, `shared_pieces_test.dart` | o título nunca passa da largura, nem em fonte aumentada; abas, blocos, rasgo e confirmação |
 | `test/widgets/components_test.dart` | cada componente do DS: variantes, estados, alvo de toque de 44px, contraste de `onFill` e o texto que acompanha a cor |
 | `test/screens/screens_render_test.dart` | **toda** tela do app montada em 320/390/600px e nos dois temas |
 

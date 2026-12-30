@@ -2,230 +2,275 @@ import 'package:flutter/material.dart';
 
 /// Tokens de tipografia do Vibester.
 ///
-/// O sistema tem duas vozes, e a separação entre elas é o que dá o tom
-/// editorial/urbano do produto:
+/// O sistema tem duas vozes:
 ///
-/// * **Outfit** (`ThemeData.fontFamily`, aplicada globalmente em [AppTheme]) —
-///   emoção, marca, comunicação, ação. Títulos, corpo, botões, navegação.
-/// * **DM Mono** ([mono] e derivados) — contexto, sistema, informação,
-///   detalhe. Data, hora, categoria, distância, contador, status, tag.
-///   Nunca em texto longo: é a etiqueta impressa em cima do poster, não o
-///   poster.
+/// * **Anybody** — a assinatura. Larga, pesada e **sempre em caixa-alta**:
+///   título de tela e de seção, nome de rolê e de lugar, botão, aba, adesivo e
+///   número. É ela que faz reconhecer uma tela do Vibester com o logotipo
+///   coberto.
+/// * **Inter** (`ThemeData.fontFamily`, aplicada globalmente em [AppTheme]) —
+///   todo o resto: corpo, detalhe, campo, filtro, data, distância, contador.
+///   Em caixa normal, no tamanho de ler andando na rua.
+///
+/// Três regras que valem em qualquer tela:
+///
+/// 1. Nada abaixo de **13px**. Rótulo miúdo, espaçado e em caixa-alta não
+///    existe mais: a informação vira frase ("21h30 · Filin").
+/// 2. Título que precisa caber numa largura usa `FitText`
+///    (`widgets/common/fit_text.dart`), que estreita a letra em vez de quebrar
+///    ou cortar o nome. O arquivo da fonte é variável, com o eixo de largura
+///    (`wdth`) de 50 a 150.
+/// 3. A Anybody só tem os pesos 700–900 no arquivo do app e foi ajustada para
+///    caixa-alta: não use em texto corrido nem em minúscula.
 ///
 /// Ao contrário de `AppColors`, esta classe NÃO é um `ThemeExtension`:
-/// tamanho/peso/tracking não variam entre tema claro/escuro no Vibester —
-/// só a cor do texto varia, e isso já é resolvido via `context.colors.*`.
-/// Instância `const` única, acessada por `context.typography`
-/// (`theme_extensions.dart`).
+/// tamanho/peso não variam entre tema claro/escuro no Vibester — só a cor do
+/// texto varia, e isso já é resolvido via `context.colors.*`. Instância
+/// `const` única, acessada por `context.typography` (`theme_extensions.dart`).
 class AppTypography {
   const AppTypography();
 
-  /// Família mono, para uso pontual em `copyWith(fontFamily: ...)` quando um
-  /// dos tokens [mono*] não encaixar exatamente.
-  static const String monoFamily = 'DMMono';
+  /// Família dos títulos. Já vem dentro dos tokens; só é citada à parte por
+  /// quem monta um estilo próprio.
+  static const String displayFamily = 'Anybody';
 
-  /// Família principal. Já é o padrão do tema — só precisa ser declarada
-  /// explicitamente ao voltar de mono para sans dentro do mesmo `TextSpan`.
-  static const String sansFamily = 'Outfit';
+  /// Família do texto. É o padrão do tema — só precisa ser declarada ao
+  /// voltar para ela dentro de um `TextSpan` em Anybody.
+  static const String sansFamily = 'Inter';
+
+  /// DM Mono, usada **só** pelo rótulo da navbar, que não mudou com a troca de
+  /// tipografia. Não use em tela nova.
+  static const String navFamily = 'DMMono';
 
   static const AppTypography instance = AppTypography();
 
   // -------------------------------------------------------------------
-  // OUTFIT — display / editorial
+  // ANYBODY — títulos, nomes, números e ação
   //
-  // A escala é deliberadamente agressiva no topo: o Vibester é um produto de
-  // poster, e a manchete precisa dominar a tela, não conviver de igual para
-  // igual com o resto. Tracking negativo cresce junto com o tamanho.
+  // `height` perto de 1 e `leadingDistribution: even`: a métrica da fonte foi
+  // ajustada para a maiúscula ficar no centro da linha, então o texto já nasce
+  // centralizado em botão, aba e adesivo, sem empurrão em pixel.
   // -------------------------------------------------------------------
 
-  /// Manchete de tela cheia — "O QUE TEM HOJE?", capa de onboarding, hero de
-  /// evento. Uma por tela, no máximo.
+  static const _black = [
+    FontVariation('wght', 900),
+    FontVariation('wdth', 100),
+  ];
+
+  /// Manchete de tela cheia ("O QUE TEM HOJE?", abertura, apresentação). Uma
+  /// por tela, quase sempre dentro de um `FitText` com `fill: true`.
   TextStyle get displayHuge => const TextStyle(
-    fontSize: 44,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.6,
-    height: 0.94,
+    fontFamily: displayFamily,
+    fontSize: 56,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 0.92,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Título de evento em destaque (topo de `event_detail_screen`).
+  /// Título de tela (`ScreenHeader`) e nome em destaque no topo do detalhe.
+  /// Sempre num `FitText` com `fill: true`, que ajusta a letra à linha.
   TextStyle get displayLarge => const TextStyle(
-    fontSize: 34,
-    fontWeight: FontWeight.w800,
-    letterSpacing: -1.1,
-    height: 1.0,
+    fontFamily: displayFamily,
+    fontSize: 54,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 0.94,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Header de seção grande.
+  /// Nome escrito sobre foto grande: rolê no cartaz, categoria no Explorar.
+  TextStyle get poster => const TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 32,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 0.94,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Título de seção (`SectionHeader`) e de estado vazio.
   TextStyle get displayMedium => const TextStyle(
-    fontSize: 27,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.8,
-    height: 1.08,
+    fontFamily: displayFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 1.0,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Título das telas de onboarding / abertura de bloco.
+  /// Título de folha e de diálogo; nome de categoria sobre foto.
   TextStyle get headlineLarge => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 24,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.6,
-    height: 1.1,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 1.05,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Título de evento em card.
+  /// Título de bloco dentro de uma tela ("LINE-UP", "ONDE É").
   TextStyle get headlineMedium => const TextStyle(
+    fontFamily: displayFamily,
     fontSize: 21,
-    fontWeight: FontWeight.w700,
-    letterSpacing: -0.4,
-    height: 1.12,
+    fontWeight: FontWeight.w900,
+    fontVariations: _black,
+    letterSpacing: 0,
+    height: 1.05,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Nome de estabelecimento em card.
+  /// Nome de lugar, rolê ou pessoa em lista.
   TextStyle get headlineSmall => const TextStyle(
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.25,
-    height: 1.2,
+    fontFamily: displayFamily,
+    fontSize: 20,
+    fontWeight: FontWeight.w800,
+    fontVariations: [FontVariation('wght', 800), FontVariation('wdth', 92)],
+    letterSpacing: 0,
+    height: 1.05,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Subtítulo forte / header de bloco.
+  /// Rótulo de botão.
+  TextStyle get button => const TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w800,
+    fontVariations: [FontVariation('wght', 800), FontVariation('wdth', 100)],
+    letterSpacing: 0,
+    height: 1.0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Rótulo de aba.
+  TextStyle get tab => const TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 16,
+    fontWeight: FontWeight.w800,
+    fontVariations: [FontVariation('wght', 800), FontVariation('wdth', 98)],
+    letterSpacing: 0,
+    height: 1.0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Número que é informação: contador de perfil, nota, dia do mês, código.
+  TextStyle get number => const TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 28,
+    fontWeight: FontWeight.w900,
+    fontVariations: [FontVariation('wght', 900), FontVariation('wdth', 84)],
+    letterSpacing: 0,
+    height: 1.0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  /// Texto de adesivo colado sobre foto (`StickerTag`).
+  TextStyle get sticker => const TextStyle(
+    fontFamily: displayFamily,
+    fontSize: 14,
+    fontWeight: FontWeight.w800,
+    fontVariations: [FontVariation('wght', 800), FontVariation('wdth', 96)],
+    letterSpacing: 0,
+    height: 1.0,
+    leadingDistribution: TextLeadingDistribution.even,
+  );
+
+  // -------------------------------------------------------------------
+  // INTER — rótulos e corpo
+  // -------------------------------------------------------------------
+
+  /// Destaque em texto (nome completo numa folha, valor importante).
   TextStyle get titleLarge => const TextStyle(
+    fontFamily: sansFamily,
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
+    letterSpacing: 0,
+    height: 1.3,
+  );
+
+  /// Linha principal de lista e de ajuste; valor de ficha.
+  TextStyle get titleMedium => const TextStyle(
+    fontFamily: sansFamily,
     fontSize: 17,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.2,
-    height: 1.25,
-  );
-
-  /// Label de botão, CTA de card.
-  TextStyle get titleMedium => const TextStyle(
-    fontSize: 15,
-    fontWeight: FontWeight.w600,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.3,
   );
 
-  /// Label bold pequeno.
+  /// Nome de quem postou, ação de texto, rótulo de campo.
   TextStyle get titleSmall => const TextStyle(
-    fontSize: 14,
+    fontFamily: sansFamily,
+    fontSize: 16,
     fontWeight: FontWeight.w600,
-    letterSpacing: -0.1,
+    letterSpacing: 0,
     height: 1.3,
   );
 
-  // -------------------------------------------------------------------
-  // OUTFIT — corpo
-  // -------------------------------------------------------------------
-
-  /// Corpo principal / descrição.
+  /// Texto de abertura de tela e texto digitado em campo.
   TextStyle get bodyLarge => const TextStyle(
+    fontFamily: sansFamily,
+    fontSize: 17,
+    fontWeight: FontWeight.w400,
+    letterSpacing: 0,
+    height: 1.45,
+  );
+
+  /// Corpo principal: legenda, descrição, explicação.
+  TextStyle get bodyMedium => const TextStyle(
+    fontFamily: sansFamily,
     fontSize: 16,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
     height: 1.45,
   );
 
-  /// Corpo secundário.
-  TextStyle get bodyMedium => const TextStyle(
-    fontSize: 14,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0,
-    height: 1.5,
-  );
-
-  /// Caption.
+  /// Texto de apoio: ajuda de campo, nota legal, descrição de linha.
   TextStyle get bodySmall => const TextStyle(
-    fontSize: 13,
+    fontFamily: sansFamily,
+    fontSize: 14,
     fontWeight: FontWeight.w400,
     letterSpacing: 0,
     height: 1.4,
   );
 
-  /// Label de botão pequeno / tab.
+  /// Filtro, "Ver tudo", ação pequena de texto.
   TextStyle get labelLarge => const TextStyle(
+    fontFamily: sansFamily,
+    fontSize: 15,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
+    height: 1.2,
+  );
+
+  /// Rótulo curto com destaque (nível de lotação, contagem).
+  TextStyle get labelMedium => const TextStyle(
+    fontFamily: sansFamily,
     fontSize: 14,
     fontWeight: FontWeight.w600,
     letterSpacing: 0,
     height: 1.2,
   );
 
-  /// Chip / badge legível.
-  TextStyle get labelMedium => const TextStyle(
-    fontSize: 12,
-    fontWeight: FontWeight.w600,
-    letterSpacing: 0.1,
-    height: 1.2,
-  );
-
-  /// Selo mínimo.
+  /// Selo e contador — o menor texto do app.
   TextStyle get labelSmall => const TextStyle(
-    fontSize: 10,
-    fontWeight: FontWeight.w700,
-    letterSpacing: 0.2,
-    height: 1.1,
-  );
-
-  // -------------------------------------------------------------------
-  // DM MONO — sistema
-  //
-  // Sempre com tracking positivo (mono já é largo, mas o espaçamento extra é
-  // o que faz virar "etiqueta" em vez de "texto de código") e quase sempre
-  // em caixa alta — mas caixa alta é decisão do call-site, não do token, pra
-  // não forçar uppercase em nome próprio (ex. nome de estabelecimento).
-  // -------------------------------------------------------------------
-
-  /// Metadado principal do card: data, hora, distância. O mais usado.
-  TextStyle get mono => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 12,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 0.6,
+    fontFamily: sansFamily,
+    fontSize: 13,
+    fontWeight: FontWeight.w600,
+    letterSpacing: 0,
     height: 1.2,
   );
 
-  /// Metadado secundário, menos contraste (sub-linha de card, rodapé).
-  TextStyle get monoSmall => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 11,
-    fontWeight: FontWeight.w400,
-    letterSpacing: 0.7,
-    height: 1.2,
-  );
-
-  /// Selo mínimo — indicador de canto, contador, "AO VIVO".
-  TextStyle get monoMicro => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 9,
+  /// Detalhe de card e de linha: hora, lugar, distância, nota, "há 6 min".
+  TextStyle get meta => const TextStyle(
+    fontFamily: sansFamily,
+    fontSize: 14,
     fontWeight: FontWeight.w500,
-    letterSpacing: 1.0,
-    height: 1.1,
-  );
-
-  /// Eyebrow de seção — a linha de sistema que abre um bloco editorial
-  /// ("01 / ACONTECENDO AGORA").
-  TextStyle get monoEyebrow => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 11,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 1.8,
-    height: 1.2,
-  );
-
-  /// Número grande de sistema — dia do mês no bloco de data, contador de
-  /// perfil. Mono em tamanho display, com tracking apertado pra não virar
-  /// uma fileira de dígitos soltos.
-  TextStyle get monoDisplay => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 26,
-    fontWeight: FontWeight.w500,
-    letterSpacing: -0.5,
-    height: 1.0,
-  );
-
-  /// Texto de sticker/tag colada sobre imagem.
-  TextStyle get monoTag => const TextStyle(
-    fontFamily: monoFamily,
-    fontSize: 10,
-    fontWeight: FontWeight.w500,
-    letterSpacing: 1.2,
-    height: 1.1,
+    letterSpacing: 0,
+    height: 1.3,
   );
 }

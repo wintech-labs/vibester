@@ -12,7 +12,7 @@ extension AppColorsX on BuildContext {
 }
 
 extension AppTypographyX on BuildContext {
-  /// Tokens de tipografia do Vibester (Outfit + DM Mono). Equivale a
+  /// Tokens de tipografia do Vibester (Anybody + Inter). Equivale a
   /// `context.colors`, mas para estilo de texto — ver `app_typography.dart`.
   AppTypography get typography => AppTypography.instance;
 }

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/onboarding/onboarding_logo.dart';
 import 'package:mobile/widgets/onboarding/onboarding_motion.dart';
 
@@ -23,7 +24,7 @@ class ScatteredVisual extends StatelessWidget {
   /// Posição em fração da meia-largura/meia-altura (a partir do centro),
   /// inclinação em graus, e o tipo de fonte. O miolo fica livre para a marca.
   static const _fragments = [
-    _Fragment(Offset(-0.74, -0.66), -7, _Source.story),
+    _Fragment(Offset(-0.74, -0.88), -7, _Source.story),
     _Fragment(Offset(0.6, -0.74), 5, _Source.chat),
     _Fragment(Offset(0.8, 0.12), 8, _Source.flyer),
     _Fragment(Offset(-0.8, 0.24), -5, _Source.post),
@@ -33,48 +34,51 @@ class ScatteredVisual extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = constraints.biggest;
-        final center = size.center(Offset.zero);
-        // Fragmentos desenhados numa régua de ~300pt e escalados à área —
-        // é o que deixa a composição igual de 320 a 600 de largura.
-        final scale = (size.shortestSide / 300).clamp(0.55, 1.15);
-        final reach = Offset(
-          (size.width / 2 - 56 * scale).clamp(0.0, double.infinity),
-          (size.height / 2 - 44 * scale).clamp(0.0, double.infinity),
-        );
+    return MinHeightCanvas(
+      minHeight: 240,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final size = constraints.biggest;
+          final center = size.center(Offset.zero);
+          // Fragmentos desenhados numa régua de ~300pt e escalados à área —
+          // é o que deixa a composição igual de 320 a 600 de largura.
+          final scale = (size.shortestSide / 300).clamp(0.55, 1.15);
+          final reach = Offset(
+            (size.width / 2 - 56 * scale).clamp(0.0, double.infinity),
+            (size.height / 2 - 44 * scale).clamp(0.0, double.infinity),
+          );
 
-        return AmbientLoop(
-          builder: (context, ambient) => AnimatedBuilder(
-            animation: Listenable.merge([motion.listenable, ambient]),
-            builder: (context, _) {
-              // Convergência: acompanha o dedo, mas fecha antes da metade do
-              // gesto para a marca já estar formada quando a página 2 entra.
-              final converge = Curves.easeInOutCubic.transform(
-                (motion.delta * 1.6).clamp(0.0, 1.0),
-              );
+          return AmbientLoop(
+            builder: (context, ambient) => AnimatedBuilder(
+              animation: Listenable.merge([motion.listenable, ambient]),
+              builder: (context, _) {
+                // Convergência: acompanha o dedo, mas fecha antes da metade do
+                // gesto para a marca já estar formada quando a página 2 entra.
+                final converge = Curves.easeInOutCubic.transform(
+                  (motion.delta * 1.6).clamp(0.0, 1.0),
+                );
 
-              return Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  _brand(context, size, converge),
-                  for (final (i, fragment) in _fragments.indexed)
-                    _fragment(
-                      fragment,
-                      i,
-                      center: center,
-                      reach: reach,
-                      scale: scale,
-                      converge: converge,
-                      ambient: ambient,
-                    ),
-                ],
-              );
-            },
-          ),
-        );
-      },
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    _brand(context, size, converge),
+                    for (final (i, fragment) in _fragments.indexed)
+                      _fragment(
+                        fragment,
+                        i,
+                        center: center,
+                        reach: reach,
+                        scale: scale,
+                        converge: converge,
+                        ambient: ambient,
+                      ),
+                  ],
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 
@@ -161,7 +165,7 @@ class _Fragment {
   const _Fragment(this.at, this.tilt, this.source);
 }
 
-/// Um fragmento: ícone da fonte, rótulo em mono e barras no lugar do texto.
+/// Um fragmento: ícone da fonte, rótulo de adesivo e barras no lugar do texto.
 /// Barra, não frase — o fragmento representa "informação", não um conteúdo
 /// específico, e conteúdo inventado seria dado falso.
 class _FragmentCard extends StatelessWidget {
@@ -172,23 +176,25 @@ class _FragmentCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final type = context.typography;
+    final labelStyle = context.typography.sticker.copyWith(
+      color: colors.textPrimary,
+    );
 
     final (IconData icon, String label) = switch (source) {
-      _Source.story => (Icons.amp_stories_outlined, 'STORY'),
-      _Source.chat => (Icons.forum_outlined, 'GRUPO'),
-      _Source.flyer => (Icons.local_activity_outlined, 'FLYER'),
-      _Source.post => (Icons.photo_outlined, 'POST'),
-      _Source.link => (Icons.link, 'LINK'),
-      _Source.profile => (Icons.storefront_outlined, 'PERFIL'),
+      _Source.story => (Icons.amp_stories_outlined, 'Story'),
+      _Source.chat => (Icons.forum_outlined, 'Grupo'),
+      _Source.flyer => (Icons.local_activity_outlined, 'Flyer'),
+      _Source.post => (Icons.photo_outlined, 'Post'),
+      _Source.link => (Icons.link, 'Link'),
+      _Source.profile => (Icons.storefront_outlined, 'Perfil'),
     };
 
     final tag = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 13, color: colors.ambar),
+        Icon(icon, size: 14, color: colors.ambar),
         const SizedBox(width: AppSpacing.xs + 1),
-        Text(label, style: type.monoMicro.copyWith(color: colors.textMuted)),
+        FitText(label, style: labelStyle),
       ],
     );
 
@@ -218,7 +224,7 @@ class _FragmentCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: AppSpacing.xs + 2),
-          Text(label, style: type.monoMicro.copyWith(color: colors.textMuted)),
+          FitText(label, style: labelStyle),
         ],
       );
     }
@@ -294,10 +300,7 @@ class _FragmentCard extends StatelessWidget {
                 ),
                 const SizedBox(width: AppSpacing.sm),
                 // Sem o ícone: o avatar já diz "perfil", e a linha é curta.
-                Text(
-                  label,
-                  style: type.monoMicro.copyWith(color: colors.textMuted),
-                ),
+                FitText(label, style: labelStyle),
               ],
             )
           else

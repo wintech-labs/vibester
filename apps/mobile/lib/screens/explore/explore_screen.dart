@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:diacritic/diacritic.dart';
 import 'package:flutter/material.dart';
@@ -14,16 +13,21 @@ import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/event_time.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/search_state.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
 import 'package:mobile/widgets/cards/users/user_row.dart';
+import 'package:mobile/widgets/common/block_title.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_search_field.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
+import 'package:mobile/widgets/common/vibester_tabs.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
+import 'package:mobile/widgets/graffiti/torn_edge.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
@@ -187,7 +191,7 @@ class ExploreScreenState extends State<ExploreScreen> {
               .where(
                 (p) =>
                     _matches(p.nome, _query) ||
-                    _matches(p.categoria, _query) ||
+                    categoryMatches(p.categoria, _query) ||
                     _matches(p.endereco, _query),
               )
               .toList();
@@ -203,7 +207,7 @@ class ExploreScreenState extends State<ExploreScreen> {
                 (e) =>
                     e.isUpcoming &&
                     (_matches(e.titulo, _query) ||
-                        _matches(e.categoria, _query) ||
+                        categoryMatches(e.categoria, _query) ||
                         _matches(e.artistas, _query) ||
                         _matches(e.localizacao, _query)),
               )
@@ -226,9 +230,10 @@ class ExploreScreenState extends State<ExploreScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'EXPLORAR',
-                    style: context.typography.displayLarge.copyWith(
+                  FitText(
+                    'Explorar',
+                    fill: true,
+                    style: context.typography.displayHuge.copyWith(
                       color: colors.textPrimary,
                     ),
                   ),
@@ -256,72 +261,31 @@ class ExploreScreenState extends State<ExploreScreen> {
   // Modo descoberta
   // -------------------------------------------------------------------
 
-  /// TAMANHO DOS RÓTULOS: um tamanho de fonte só para os nomes das seis
-  /// categorias, o maior em que **todos** cabem numa linha neste aparelho.
-  ///
-  /// O nome não quebra mais de linha. Antes, num aparelho mais estreito ou
-  /// com a fonte do sistema aumentada, um nome comprido ("ENTRETENIMENTO",
-  /// "RESTAURANTES") descia para a linha de baixo — às vezes partido no meio
-  /// da palavra — e só aquele bloco ficava torto. Não há como saber de
-  /// antemão qual nome estoura em qual aparelho, então a conta é feita aqui,
-  /// com a largura real do mosaico:
-  ///
-  /// 1. mede cada nome no tamanho normal (o `headlineMedium`), com a mesma
-  ///    fonte e a mesma escala de texto do sistema que o `Text` vai usar;
-  /// 2. compara com a largura útil do bloco dele (bloco inteiro ou metade);
-  /// 3. o nome mais apertado define a redução, e ela vale para os seis — os
-  ///    nomes ficam sempre do mesmo tamanho entre si.
-  ///
-  /// Onde tudo cabe, nada muda: volta o tamanho normal de sempre.
-  ///
-  /// [mosaicWidth] é a largura do mosaico já sem as margens da tela. As
-  /// larguras dos blocos seguem a montagem do mosaico no `build`: o primeiro
-  /// ocupa a linha inteira, os demais vão em pares, e um que sobre sozinho no
-  /// fim também ocupa a linha inteira.
-  double _categoryLabelSize(BuildContext context, double mosaicWidth) {
-    final base = context.typography.headlineMedium;
-    final baseSize = base.fontSize!;
+  /// Margem de um título de bloco: a lateral é a da tela, e o respiro de cima
+  /// é maior que o de baixo, para o título ficar junto do que ele abre.
+  static EdgeInsets _blockTitlePadding({
+    required double top,
+    double bottom = AppSpacing.md,
+  }) => EdgeInsets.fromLTRB(
+    AppSpacing.screen,
+    top,
+    AppSpacing.screen,
+    bottom,
+  );
 
-    // O `Text` herda do `DefaultTextStyle` o que o estilo não diz (a família
-    // da fonte, por exemplo). A medida precisa herdar igual, ou mede uma
-    // fonte e desenha outra.
-    final style = DefaultTextStyle.of(context).style.merge(base);
-    final textScaler = MediaQuery.textScalerOf(context);
-    final textDirection = Directionality.of(context);
-
-    // Largura útil do texto: o bloco menos o respiro interno dos dois lados.
-    const padding = AppSpacing.md * 2;
-    final full = mosaicWidth - padding;
-    final half = (mosaicWidth - AppSpacing.md) / 2 - padding;
-
-    var scale = 1.0;
-    for (var i = 0; i < _categories.length; i++) {
-      final alone = i == 0 || (i.isOdd && i + 1 >= _categories.length);
-      final available = alone ? full : half;
-
-      final painter = TextPainter(
-        text: TextSpan(text: _categories[i].$1.toUpperCase(), style: style),
-        textDirection: textDirection,
-        textScaler: textScaler,
-        maxLines: 1,
-      )..layout();
-      final width = painter.width;
-      painter.dispose();
-
-      if (width > available && available > 0) {
-        scale = math.min(scale, available / width);
-      }
-    }
-
-    if (scale >= 1) return baseSize;
-
-    // Folga de 3% ao reduzir: arredondamento de subpixel não pode fazer o
-    // nome mais comprido estourar por um fio.
-    return baseSize * scale * 0.97;
+  Widget _category(int index, {required bool wide}) {
+    final (label, image) = _categories[index];
+    return _CategoryBlock(
+      label: label,
+      image: image,
+      height: index == 0 ? 150 : 118,
+      wide: wide,
+      seed: index + 1,
+      onTap: () => _searchFor(label),
+    );
   }
 
   Widget _buildDiscovery(BuildContext context, PlaceListProvider provider) {
-    final colors = context.colors;
     final trending =
         provider.places.where((p) => p.nivelMovimento >= 4).toList()
           ..sort((a, b) => b.nivelMovimento.compareTo(a.nivelMovimento));
@@ -331,95 +295,88 @@ class ExploreScreenState extends State<ExploreScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.dockGap),
       children: [
         if (ultimasPesquisas.isNotEmpty) ...[
-          _MiniHeader(label: 'VOCÊ BUSCOU'),
+          Padding(
+            padding: _blockTitlePadding(
+              top: AppSpacing.md,
+              bottom: AppSpacing.xs,
+            ),
+            child: const BlockTitle('Você buscou'),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
             child: Wrap(
               spacing: AppSpacing.sm,
-              runSpacing: AppSpacing.sm,
               children: [
                 for (final term in ultimasPesquisas)
                   VibesterPressable(
                     onTap: () => _searchFor(term),
                     borderRadius: AppRadius.stickerAll,
-                    child: VibesterTag(
-                      term,
-                      tone: TagTone.outline,
-                      icon: Icons.history_rounded,
+                    // A etiqueta é baixa: a folga em volta dela completa os
+                    // 44px de toque.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 44),
+                      child: Center(
+                        widthFactor: 1,
+                        heightFactor: 1,
+                        child: VibesterTag(
+                          term,
+                          tone: TagTone.outline,
+                          icon: Icons.history_rounded,
+                        ),
+                      ),
                     ),
                   ),
               ],
             ),
           ),
-          const SizedBox(height: AppSpacing.xl),
         ],
 
-        _MiniHeader(label: 'TIPO DE ROLÊ'),
+        Padding(
+          padding: _blockTitlePadding(
+            top: ultimasPesquisas.isEmpty ? AppSpacing.md : AppSpacing.lg,
+          ),
+          child: const BlockTitle('Tipo de rolê'),
+        ),
         // Mosaico assimétrico: a primeira categoria ocupa a largura toda e as
         // demais vão em pares. Não é decoração — é hierarquia: quem chega sem
-        // saber o que quer olha primeiro pro bloco maior.
-        //
-        // TAMANHO DOS RÓTULOS: o `LayoutBuilder` dá a largura real do mosaico
-        // neste aparelho, e com ela se calcula um tamanho de fonte único para
-        // os seis nomes (ver [_categoryLabelSize]).
+        // saber o que quer olha primeiro pro bloco maior. Uma que sobre
+        // sozinha no fim também ocupa a linha inteira.
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              final labelSize = _categoryLabelSize(
-                context,
-                constraints.maxWidth,
-              );
-
-              return Column(
-                children: [
-                  _CategoryBlock(
-                    label: _categories.first.$1,
-                    image: _categories.first.$2,
-                    height: 150,
-                    labelSize: labelSize,
-                    onTap: () => _searchFor(_categories.first.$1),
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  for (var i = 1; i < _categories.length; i += 2)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: AppSpacing.md),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: _CategoryBlock(
-                              label: _categories[i].$1,
-                              image: _categories[i].$2,
-                              height: 118,
-                              labelSize: labelSize,
-                              onTap: () => _searchFor(_categories[i].$1),
-                            ),
-                          ),
-                          if (i + 1 < _categories.length) ...[
-                            const SizedBox(width: AppSpacing.md),
-                            Expanded(
-                              child: _CategoryBlock(
-                                label: _categories[i + 1].$1,
-                                image: _categories[i + 1].$2,
-                                height: 118,
-                                labelSize: labelSize,
-                                onTap: () =>
-                                    _searchFor(_categories[i + 1].$1),
-                              ),
-                            ),
-                          ],
-                        ],
+          child: Column(
+            children: [
+              _category(0, wide: true),
+              const SizedBox(height: AppSpacing.md),
+              for (var i = 1; i < _categories.length; i += 2)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.md),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _category(
+                          i,
+                          wide: i + 1 >= _categories.length,
+                        ),
                       ),
-                    ),
-                ],
-              );
-            },
+                      if (i + 1 < _categories.length) ...[
+                        const SizedBox(width: AppSpacing.md),
+                        Expanded(child: _category(i + 1, wide: false)),
+                      ],
+                    ],
+                  ),
+                ),
+            ],
           ),
         ),
 
         if (trending.isNotEmpty) ...[
-          const SizedBox(height: AppSpacing.md),
-          _MiniHeader(label: 'CHEIO AGORA'),
+          Padding(
+            padding: _blockTitlePadding(
+              top: AppSpacing.xl,
+              bottom: AppSpacing.xs,
+            ),
+            child: const BlockTitle('Cheio agora'),
+          ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
             child: Column(
@@ -439,16 +396,6 @@ class ExploreScreenState extends State<ExploreScreen> {
             child: VibesterSkeletonLines(lines: 3),
           ),
         ],
-
-        const SizedBox(height: AppSpacing.xl),
-        Center(
-          child: Text(
-            'OU DIGITA O QUE VOCÊ QUER  ↑',
-            style: context.typography.monoMicro.copyWith(
-              color: colors.textDisabled,
-            ),
-          ),
-        ),
       ],
     );
   }
@@ -470,24 +417,30 @@ class ExploreScreenState extends State<ExploreScreen> {
 
     final total = counts.values.fold(0, (a, b) => a + b);
     if (total == 0 && !_loadingUsers) {
-      return VibesterState(
-        headline: 'Nada com esse nome',
-        message:
-            'Não achamos "$_query" em lugares, rolês ou pessoas. Tenta um '
-            'termo mais curto, ou busca pela categoria.',
-        icon: Icons.search_off_rounded,
-        illustration: Theme.of(context).brightness == Brightness.light
-            ? 'assets/img/mascote/lupa.png'
-            : 'assets/img/mascote/lupa.png',
+      // Rola: em tela baixa, com o teclado aberto ou a fonte aumentada, o
+      // aviso é mais alto que o espaço.
+      return SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: AppSpacing.dockGap),
+        child: VibesterState(
+          headline: 'Nada com esse nome',
+          message:
+              'Não achamos “$_query” em lugares, rolês ou pessoas. Tenta um '
+              'termo mais curto, ou busca pela categoria.',
+          icon: Icons.search_off_rounded,
+          illustration: 'assets/img/mascote/lupa.png',
+        ),
       );
     }
 
     return Column(
       children: [
-        _ResultTabs(
-          selected: _tab,
-          counts: counts,
-          onSelected: (tab) => setState(() => _tab = tab),
+        VibesterTabs(
+          tabs: [
+            for (final tab in _ResultTab.values)
+              VibesterTab(tab.label, count: counts[tab]),
+          ],
+          selected: _tab.index,
+          onSelected: (i) => setState(() => _tab = _ResultTab.values[i]),
         ),
         Expanded(
           child: switch (_tab) {
@@ -501,7 +454,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _placeResults(List<PlaceModel> places) {
-    if (places.isEmpty) return const _EmptyTab(what: 'lugar');
+    if (places.isEmpty) return const _EmptyTab('Nenhum lugar encontrado.');
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -518,7 +471,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _eventResults(List<EventModel> events) {
-    if (events.isEmpty) return const _EmptyTab(what: 'rolê');
+    if (events.isEmpty) return const _EmptyTab('Nenhum rolê encontrado.');
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -533,6 +486,7 @@ class ExploreScreenState extends State<ExploreScreen> {
           event: events[i],
           variant: EventCardVariant.wide,
           hero: false,
+          torn: true,
         ),
       ),
     );
@@ -553,7 +507,7 @@ class ExploreScreenState extends State<ExploreScreen> {
     }
     final blocks = context.watch<BlockProvider>();
     final users = _users.where((u) => !blocks.isBlocked(u.accountId)).toList();
-    if (users.isEmpty) return const _EmptyTab(what: 'pessoa');
+    if (users.isEmpty) return const _EmptyTab('Nenhuma pessoa encontrada.');
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
@@ -578,80 +532,18 @@ class ExploreScreenState extends State<ExploreScreen> {
 }
 
 enum _ResultTab {
-  places('LUGARES'),
-  events('ROLÊS'),
-  people('PESSOAS');
+  places('Lugares'),
+  events('Rolês'),
+  people('Pessoas');
 
   const _ResultTab(this.label);
   final String label;
 }
 
-/// Abas de resultado. A contagem fica visível em todas ao mesmo tempo — o
-/// usuário decide para onde ir sabendo o que há em cada lado.
-class _ResultTabs extends StatelessWidget {
-  final _ResultTab selected;
-  final Map<_ResultTab, int> counts;
-  final ValueChanged<_ResultTab> onSelected;
-
-  const _ResultTabs({
-    required this.selected,
-    required this.counts,
-    required this.onSelected,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      child: Row(
-        children: [
-          for (final tab in _ResultTab.values)
-            Expanded(
-              child: Semantics(
-                button: true,
-                selected: tab == selected,
-                child: GestureDetector(
-                  onTap: () => onSelected(tab),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    height: 46,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      border: Border(
-                        bottom: BorderSide(
-                          color: tab == selected
-                              ? colors.ambar
-                              : colors.hairline,
-                          width: tab == selected
-                              ? AppStroke.marker
-                              : AppStroke.hairline,
-                        ),
-                      ),
-                    ),
-                    child: Text(
-                      '${tab.label}  ${counts[tab] ?? 0}',
-                      style: context.typography.monoMicro.copyWith(
-                        color: tab == selected
-                            ? colors.textPrimary
-                            : colors.textDisabled,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-}
-
 class _EmptyTab extends StatelessWidget {
-  final String what;
+  final String message;
 
-  const _EmptyTab({required this.what});
+  const _EmptyTab(this.message);
 
   @override
   Widget build(BuildContext context) {
@@ -659,10 +551,10 @@ class _EmptyTab extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Text(
-          'NENHUM $what ENCONTRADO'.toUpperCase(),
+          message,
           textAlign: TextAlign.center,
-          style: context.typography.monoSmall.copyWith(
-            color: context.colors.textDisabled,
+          style: context.typography.bodyMedium.copyWith(
+            color: context.colors.textSecondary,
           ),
         ),
       ),
@@ -670,40 +562,18 @@ class _EmptyTab extends StatelessWidget {
   }
 }
 
-class _MiniHeader extends StatelessWidget {
-  final String label;
-
-  const _MiniHeader({required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        AppSpacing.screen,
-        AppSpacing.lg,
-        AppSpacing.screen,
-        AppSpacing.md,
-      ),
-      child: Text(
-        label,
-        style: context.typography.monoEyebrow.copyWith(
-          color: context.colors.textMuted,
-        ),
-      ),
-    );
-  }
-}
-
-/// Bloco de categoria: foto tratada (escurecida e com grão) e o nome grande
-/// por cima. Sem card, sem borda — a foto é o botão.
+/// Bloco de categoria: foto tratada (escurecida e com grão), o nome grande por
+/// cima e a base rasgada como cartaz. Sem card, sem borda — a foto é o botão.
 class _CategoryBlock extends StatelessWidget {
   final String label;
   final String image;
   final double height;
 
-  /// TAMANHO DOS RÓTULOS: tamanho da fonte do nome, o mesmo nos seis blocos
-  /// (calculado pela tela em `_categoryLabelSize`).
-  final double labelSize;
+  /// Ocupa a linha inteira: o nome vai no corpo de cartaz.
+  final bool wide;
+
+  /// Semente do rasgo, uma por bloco.
+  final int seed;
 
   final VoidCallback onTap;
 
@@ -711,23 +581,22 @@ class _CategoryBlock extends StatelessWidget {
     required this.label,
     required this.image,
     required this.height,
-    required this.labelSize,
+    required this.wide,
+    required this.seed,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final type = context.typography;
 
     return VibesterPressable(
       onTap: onTap,
       borderRadius: AppRadius.mdAll,
-      child: ClipRRect(
-        borderRadius: const BorderRadius.only(
-          topLeft: Radius.circular(AppRadius.md),
-          topRight: Radius.circular(AppRadius.md),
-          bottomRight: Radius.circular(AppRadius.md),
-        ),
+      child: TornEdge(
+        seed: seed,
+        feather: 16,
         child: SizedBox(
           height: height,
           child: Stack(
@@ -738,17 +607,21 @@ class _CategoryBlock extends StatelessWidget {
               DecoratedBox(
                 decoration: BoxDecoration(gradient: colors.photoScrim),
               ),
+              // O respiro de baixo deixa o nome inteiro acima do papel.
               Padding(
-                padding: const EdgeInsets.all(AppSpacing.md),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                ),
                 child: Align(
                   alignment: Alignment.bottomLeft,
-                  // TAMANHO DOS RÓTULOS: uma linha só, nunca quebra — o
-                  // tamanho já vem calculado para caber.
-                  child: Text(
-                    label.toUpperCase(),
-                    maxLines: 1,
-                    softWrap: false,
-                    style: _labelStyle(context),
+                  child: FitText(
+                    label,
+                    style: (wide ? type.poster : type.headlineLarge).copyWith(
+                      color: Colors.white,
+                    ),
                   ),
                 ),
               ),
@@ -756,21 +629,6 @@ class _CategoryBlock extends StatelessWidget {
           ),
         ),
       ),
-    );
-  }
-
-  /// TAMANHO DOS RÓTULOS: o estilo de sempre (`headlineMedium` em branco),
-  /// no tamanho recebido. O espaçamento entre letras encolhe junto: a conta
-  /// do tamanho mediu o nome com o espaçamento normal, e só escalando os dois
-  /// na mesma proporção o nome reduzido ocupa exatamente o previsto.
-  TextStyle _labelStyle(BuildContext context) {
-    final base = context.typography.headlineMedium;
-    final ratio = labelSize / base.fontSize!;
-
-    return base.copyWith(
-      color: Colors.white,
-      fontSize: labelSize,
-      letterSpacing: (base.letterSpacing ?? 0) * ratio,
     );
   }
 }

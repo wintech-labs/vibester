@@ -19,6 +19,8 @@ import 'package:pinput/pinput.dart';
 ///
 /// O código é de uso único e expira em 10 minutos; errar 5 vezes descarta o
 /// pedido e é preciso reenviar. Terminando, volta ao login.
+///
+/// As seis caixas dividem por igual a largura do conteúdo.
 class ResetPasswordScreen extends StatefulWidget {
   final String email;
   final UserService? userService;
@@ -76,7 +78,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     try {
       await _userService.requestPasswordReset(email: widget.email);
       messenger.showSnackBar(
-        const SnackBar(content: Text('Código reenviado. Confere seu email.')),
+        const SnackBar(content: Text('Código reenviado. Confere seu e-mail.')),
       );
     } catch (e) {
       messenger.showSnackBar(
@@ -110,12 +112,15 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       HapticFeedback.mediumImpact();
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(content: Text('Senha redefinida. Entra com a nova senha.')),
+        const SnackBar(
+          content: Text('Senha redefinida. Entra com a nova senha.'),
+        ),
       );
       Navigator.pushNamedAndRemoveUntil(
         context,
         AppRoutes.login,
-        (route) => route.settings.name == AppRoutes.initialScreen || route.isFirst,
+        (route) =>
+            route.settings.name == AppRoutes.initialScreen || route.isFirst,
       );
     } catch (e) {
       debugPrint('Falha ao redefinir senha: $e');
@@ -137,12 +142,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
     final type = context.typography;
 
     final defaultTheme = PinTheme(
-      width: 48,
       height: 58,
-      textStyle: type.monoDisplay.copyWith(
-        color: colors.textPrimary,
-        fontSize: 22,
-      ),
+      textStyle: type.number.copyWith(color: colors.textPrimary),
       decoration: BoxDecoration(
         color: colors.surface,
         border: Border.all(color: colors.hairline),
@@ -156,12 +157,19 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
         children: [
           const Positioned.fill(child: Grain(opacity: 0.04, density: 0.4)),
           SafeArea(
+            // A lista corre até a borda; o respiro do gesto vai no `padding`.
+            bottom: false,
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(
+                  bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: [
-                  const ScreenHeader(title: 'Nova\nsenha', eyebrow: 'QUASE LÁ'),
+                  const ScreenHeader(
+                    title: 'Nova\nsenha',
+                    bottomSpacing: AppSpacing.md,
+                  ),
                   Padding(
                     padding: const EdgeInsets.symmetric(
                       horizontal: AppSpacing.screen,
@@ -172,78 +180,106 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         Text.rich(
                           TextSpan(
                             style: type.bodyLarge.copyWith(
-                              color: colors.textMuted,
+                              color: colors.textSecondary,
                             ),
                             children: [
                               const TextSpan(
-                                text: 'Se houver conta com esse email, o '
-                                    'código chegou em\n',
+                                text:
+                                    'Se houver conta com esse e-mail, o '
+                                    'código chegou em ',
                               ),
                               TextSpan(
                                 text: widget.email,
                                 style: TextStyle(
-                                  color: colors.ambar,
-                                  fontWeight: FontWeight.w700,
+                                  color: colors.textPrimary,
+                                  fontWeight: FontWeight.w600,
                                 ),
                               ),
+                              const TextSpan(text: '.'),
                             ],
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         VibesterShake(
                           trigger: _errorTick,
-                          child: Pinput(
-                            length: _codeLength,
-                            controller: _codigoController,
-                            defaultPinTheme: defaultTheme,
-                            focusedPinTheme: defaultTheme.copyWith(
-                              decoration: defaultTheme.decoration!.copyWith(
-                                border: Border.all(
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              const gap = AppSpacing.sm;
+                              final theme = defaultTheme.copyWith(
+                                width:
+                                    (constraints.maxWidth -
+                                        gap * (_codeLength - 1)) /
+                                    _codeLength,
+                              );
+
+                              return Pinput(
+                                length: _codeLength,
+                                controller: _codigoController,
+                                defaultPinTheme: theme,
+                                focusedPinTheme: theme.copyWith(
+                                  decoration: theme.decoration!.copyWith(
+                                    border: Border.all(
+                                      color: colors.ambar,
+                                      width: AppStroke.regular,
+                                    ),
+                                  ),
+                                ),
+                                errorPinTheme: theme.copyWith(
+                                  decoration: theme.decoration!.copyWith(
+                                    border: Border.all(
+                                      color: colors.error,
+                                      width: AppStroke.regular,
+                                    ),
+                                  ),
+                                ),
+                                cursor: Container(
+                                  width: AppStroke.regular,
+                                  height: AppSpacing.xl,
                                   color: colors.ambar,
-                                  width: AppStroke.regular,
                                 ),
-                              ),
-                            ),
-                            errorPinTheme: defaultTheme.copyWith(
-                              decoration: defaultTheme.decoration!.copyWith(
-                                border: Border.all(
-                                  color: colors.error,
-                                  width: AppStroke.regular,
-                                ),
-                              ),
-                            ),
-                            forceErrorState: _codigoInvalido,
-                            onChanged: (_) {
-                              if (_codigoInvalido) {
-                                setState(() => _codigoInvalido = false);
-                              }
+                                separatorBuilder: (_) =>
+                                    const SizedBox(width: gap),
+                                forceErrorState: _codigoInvalido,
+                                onChanged: (_) {
+                                  if (_codigoInvalido) {
+                                    setState(() => _codigoInvalido = false);
+                                  }
+                                },
+                              );
                             },
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.sm),
+                        const SizedBox(height: AppSpacing.xs),
                         Align(
                           alignment: Alignment.centerLeft,
                           child: VibesterPressable(
                             borderRadius: AppRadius.pillAll,
                             onTap: _segundosParaReenviar > 0 ? null : _reenviar,
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: AppSpacing.md,
-                              ),
-                              child: Text(
-                                _segundosParaReenviar > 0
-                                    ? 'REENVIAR CÓDIGO EM ${_segundosParaReenviar}S'
-                                    : 'REENVIAR CÓDIGO',
-                                style: type.monoMicro.copyWith(
-                                  color: _segundosParaReenviar > 0
-                                      ? colors.textDisabled
-                                      : colors.ambar,
+                            child: ConstrainedBox(
+                              constraints: const BoxConstraints(minHeight: 44),
+                              child: Align(
+                                widthFactor: 1,
+                                heightFactor: 1,
+                                child: Text(
+                                  _segundosParaReenviar > 0
+                                      ? 'Reenviar código em '
+                                            '$_segundosParaReenviar\u00A0s'
+                                      : 'Reenviar código',
+                                  style: _segundosParaReenviar > 0
+                                      ? type.meta.copyWith(
+                                          color: colors.textSecondary,
+                                        )
+                                      : type.labelLarge.copyWith(
+                                          color: colors.accentText,
+                                          decoration: TextDecoration.underline,
+                                          decorationColor: colors.accentText,
+                                        ),
                                 ),
                               ),
                             ),
                           ),
                         ),
-                        const SizedBox(height: AppSpacing.lg),
+                        const SizedBox(height: AppSpacing.xs),
                         PrimaryTextField(
                           controller: _senhaController,
                           label: 'Nova senha',
@@ -251,7 +287,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           icon: Icons.lock_outline_rounded,
                           obscure: true,
                           enabled: !_salvando,
-                          inputFormatters: [LengthLimitingTextInputFormatter(64)],
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(64),
+                          ],
                           validator: (value) {
                             if (value == null || value.isEmpty) {
                               return 'Informe a nova senha';
@@ -270,7 +308,9 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           obscure: true,
                           enabled: !_salvando,
                           textInputAction: TextInputAction.done,
-                          inputFormatters: [LengthLimitingTextInputFormatter(64)],
+                          inputFormatters: [
+                            LengthLimitingTextInputFormatter(64),
+                          ],
                           onSubmitted: (_) => _confirmar(),
                           validator: (value) {
                             if (value == null || value.isEmpty) {

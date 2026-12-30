@@ -63,14 +63,14 @@ void main() {
         agora.month,
         agora.day,
       ).add(const Duration(hours: 22));
-      expect(evento(inicio: hoje).dayLabel, 'HOJE');
+      expect(evento(inicio: hoje).dayLabel, 'Hoje');
 
       final amanha = DateTime(
         agora.year,
         agora.month,
         agora.day,
       ).add(const Duration(days: 1, hours: 22));
-      expect(evento(inicio: amanha).dayLabel, 'AMANHÃ');
+      expect(evento(inicio: amanha).dayLabel, 'Amanhã');
     });
 
     test('depois de amanhã vira dia da semana + dia do mês', () {
@@ -81,10 +81,44 @@ void main() {
       ).add(const Duration(days: 4, hours: 22));
       final label = evento(inicio: depois).dayLabel;
 
-      expect(label, isNot('HOJE'));
-      expect(label, isNot('AMANHÃ'));
-      expect(label, equals(label.toUpperCase()));
+      expect(label, isNot('Hoje'));
+      expect(label, isNot('Amanhã'));
+      // Caixa normal, sem o ponto que o `intl` põe na abreviação ('Qui 12').
+      expect(label, matches(RegExp(r'^[A-ZÁ][a-zá]{2} \d{2}$')));
       expect(label, contains(depois.day.toString().padLeft(2, '0')));
+    });
+  });
+
+  group('legenda do dia na agenda', () {
+    DateTime daqui(int dias) => DateTime(
+      agora.year,
+      agora.month,
+      agora.day,
+    ).add(Duration(days: dias, hours: 22));
+
+    test('hoje e amanhã pelo nome, a semana pelo dia', () {
+      expect(evento(inicio: daqui(0)).dayCaption, 'hoje');
+      expect(evento(inicio: daqui(1)).dayCaption, 'amanhã');
+
+      // Sem '-feira': em coluna estreita ela só ocupa espaço.
+      final quarto = evento(inicio: daqui(4)).dayCaption;
+      expect(quarto, isNot(contains('-')));
+      expect(
+        ['segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado', 'domingo'],
+        contains(quarto),
+      );
+    });
+
+    test('depois de uma semana, o mês situa melhor que o dia', () {
+      expect(evento(inicio: daqui(30)).dayCaption, matches(r'^[a-zç]{3}$'));
+    });
+  });
+
+  group('hora falada', () {
+    test('hora cheia sem minutos, resto com dois dígitos', () {
+      expect(formatHour(DateTime(2026, 1, 1, 22)), '22h');
+      expect(formatHour(DateTime(2026, 1, 1, 21, 30)), '21h30');
+      expect(formatHour(DateTime(2026, 1, 1, 9, 5)), '9h05');
     });
   });
 
@@ -93,7 +127,7 @@ void main() {
       final e = evento(
         inicio: DateTime.now().add(const Duration(hours: 3, minutes: 5)),
       );
-      expect(e.countdownLabel, 'COMEÇA EM 3H');
+      expect(e.countdownLabel, 'Começa em 3h');
     });
 
     test('mostra minutos quando falta menos de uma hora', () {
@@ -102,7 +136,7 @@ void main() {
       final e = evento(
         inicio: DateTime.now().add(const Duration(minutes: 25, seconds: 30)),
       );
-      expect(e.countdownLabel, 'COMEÇA EM 25MIN');
+      expect(e.countdownLabel, 'Começa em 25 min');
     });
 
     test(
@@ -126,17 +160,17 @@ void main() {
         local: 'Maringá',
       );
 
-      expect(e.metaLine(), 'HOJE  ·  22:30  ·  MARINGÁ');
-      expect(e.metaLine(includeLocation: false), 'HOJE  ·  22:30');
+      expect(e.metaLine(), 'Hoje · 22h30 · Maringá');
+      expect(e.metaLine(includeLocation: false), 'Hoje · 22h30');
     });
 
-    test('sem o dia, quando o card já o afirmou por um selo', () {
+    test('sem o dia, quando o card já o afirmou por um adesivo', () {
       final e = evento(
         inicio: DateTime(agora.year, agora.month, agora.day, 22, 30),
         local: 'Maringá',
       );
 
-      expect(e.metaLine(includeDay: false), '22:30  ·  MARINGÁ');
+      expect(e.metaLine(includeDay: false), '22h30 · Maringá');
     });
 
     test('omite o local quando a API não mandou', () {
@@ -144,22 +178,22 @@ void main() {
         inicio: DateTime(agora.year, agora.month, agora.day, 20, 0),
         local: '',
       );
-      expect(e.metaLine(), 'HOJE  ·  20:00');
+      expect(e.metaLine(), 'Hoje · 20h');
     });
   });
 
   group('formatDistance', () {
     test('metros arredondados em dezenas abaixo de 1km', () {
-      expect(formatDistance(120), '120M');
-      expect(formatDistance(456), '460M');
+      expect(formatDistance(120), '120 m');
+      expect(formatDistance(456), '460 m');
     });
 
     test('quilômetros com uma casa e vírgula acima de 1km', () {
-      expect(formatDistance(1500), '1,5KM');
-      expect(formatDistance(12340), '12,3KM');
+      expect(formatDistance(1500), '1,5 km');
+      expect(formatDistance(12340), '12,3 km');
     });
 
-    test('sem distância, string vazia — nada de "0M" na tela', () {
+    test('sem distância, string vazia — nada de "0 m" na tela', () {
       expect(formatDistance(null), '');
       expect(formatDistance(0), '');
       expect(formatDistance(-5), '');
@@ -168,10 +202,10 @@ void main() {
 
   group('saudação', () {
     test('acompanha a faixa do dia', () {
-      expect(greetingForNow(DateTime(2026, 1, 1, 3)), 'BOA MADRUGADA');
-      expect(greetingForNow(DateTime(2026, 1, 1, 9)), 'BOM DIA');
-      expect(greetingForNow(DateTime(2026, 1, 1, 15)), 'BOA TARDE');
-      expect(greetingForNow(DateTime(2026, 1, 1, 22)), 'BOA NOITE');
+      expect(greetingForNow(DateTime(2026, 1, 1, 3)), 'Boa madrugada');
+      expect(greetingForNow(DateTime(2026, 1, 1, 9)), 'Bom dia');
+      expect(greetingForNow(DateTime(2026, 1, 1, 15)), 'Boa tarde');
+      expect(greetingForNow(DateTime(2026, 1, 1, 22)), 'Boa noite');
     });
   });
 }

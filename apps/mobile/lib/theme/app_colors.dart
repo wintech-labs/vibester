@@ -158,6 +158,20 @@ class AppColors extends ThemeExtension<AppColors> {
   /// Texto sobre [brasa].
   Color get onBrasa => onFill(brasa);
 
+  bool get _isDark => noturno.computeLuminance() < 0.5;
+
+  /// Cor de **texto** de ação e destaque: "Ver tudo", link, aba ativa.
+  ///
+  /// No escuro é o próprio [ambar]. No claro o âmbar não tem contraste para
+  /// texto (2,3:1), então o destaque fica por conta do peso e do sublinhado,
+  /// na tinta do papel.
+  Color get accentText => _isDark ? ambar : textPrimary;
+
+  /// Cor de **texto** do que está cheio ou acontecendo agora. Mesma regra do
+  /// [accentText]: [brasa] no escuro, tinta no claro (a cor continua nas
+  /// barras de lotação e nos adesivos, que são preenchimento).
+  Color get liveText => _isDark ? brasa : textPrimary;
+
   static const AppColors dark = AppColors(
     navy: Color(0xFF17112A),
     ambar: Color(0xFFF88806),

@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
@@ -38,6 +40,13 @@ class _TermsConsentView extends StatelessWidget {
     final colors = context.colors;
     final type = context.typography;
     final hasError = errorText != null;
+    final textStyle = type.bodySmall;
+    // Meia altura da primeira linha, para alinhá-la ao centro do quadrado,
+    // qualquer que seja a fonte do sistema.
+    final halfLine =
+        MediaQuery.textScalerOf(context).scale(textStyle.fontSize!) *
+        textStyle.height! /
+        2;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,9 +61,10 @@ class _TermsConsentView extends StatelessWidget {
               child: VibesterPressable(
                 onTap: () => onChanged(!accepted),
                 borderRadius: AppRadius.smAll,
-                child: SizedBox(
+                child: Container(
                   width: 44,
                   height: 44,
+                  alignment: Alignment.centerLeft,
                   child: Icon(
                     accepted
                         ? Icons.check_box_rounded
@@ -70,24 +80,24 @@ class _TermsConsentView extends StatelessWidget {
             ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.only(top: AppSpacing.md),
+                padding: EdgeInsets.only(top: math.max(0, 22 - halfLine)),
                 child: Text.rich(
                   TextSpan(
-                    style: type.bodyMedium.copyWith(color: colors.textMuted),
+                    style: textStyle.copyWith(color: colors.textSecondary),
                     children: [
                       const TextSpan(text: 'Tenho 18 anos ou mais e aceito os '),
                       LegalLink.span(
                         context,
                         label: 'Termos de Uso',
                         uri: ExternalLinks.terms,
-                        style: type.bodyMedium,
+                        style: textStyle,
                       ),
                       const TextSpan(text: ' e a '),
                       LegalLink.span(
                         context,
                         label: 'Política de Privacidade',
                         uri: ExternalLinks.privacy,
-                        style: type.bodyMedium,
+                        style: textStyle,
                       ),
                       const TextSpan(
                         text: '. Conteúdo abusivo não é tolerado.',

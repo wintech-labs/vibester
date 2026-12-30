@@ -8,6 +8,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/onboarding/onboarding_motion.dart';
 import 'package:provider/provider.dart';
 
@@ -59,33 +60,37 @@ class EventsVisual extends StatelessWidget {
     ];
     final header = _PanelHeader(live: events.isNotEmpty);
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
-      child: LayoutBuilder(
-        builder: (context, constraints) => AnimatedBuilder(
-          animation: motion.listenable,
-          builder: (context, _) {
-            final panel = motion.stagger(0, span: 0.45);
-            final width = constraints.maxWidth;
+    // O painel é uma miniatura da tela, reduzida inteira: a fonte aumentada
+    // do sistema só cortaria o texto dentro da largura fixa.
+    return MediaQuery.withNoTextScaling(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen),
+        child: LayoutBuilder(
+          builder: (context, constraints) => AnimatedBuilder(
+            animation: motion.listenable,
+            builder: (context, _) {
+              final panel = motion.stagger(0, span: 0.45);
+              final width = constraints.maxWidth;
 
-            return Center(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Opacity(
-                  opacity: panel.clamp(0.0, 1.0),
-                  child: Transform.translate(
-                    offset:
-                        Offset(0, (1 - panel) * AppMotion.distanceLarge) +
-                        parallaxOffset(motion, width, -0.06),
-                    child: Transform.scale(
-                      scale: lerpDouble(0.94, 1, panel),
-                      child: _panel(context, header, rows, width),
+              return Center(
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Opacity(
+                    opacity: panel.clamp(0.0, 1.0),
+                    child: Transform.translate(
+                      offset:
+                          Offset(0, (1 - panel) * AppMotion.distanceLarge) +
+                          parallaxOffset(motion, width, -0.06),
+                      child: Transform.scale(
+                        scale: lerpDouble(0.94, 1, panel),
+                        child: _panel(context, header, rows, width),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
         ),
       ),
     );
@@ -159,15 +164,12 @@ class _PanelHeader extends StatelessWidget {
 
     return Row(
       children: [
-        Text(
-          'PRÓXIMOS ROLÊS',
-          style: context.typography.monoEyebrow.copyWith(color: colors.ambar),
-        ),
-        const Spacer(),
+        const Expanded(child: BlockTitle('Próximos rolês')),
+        const SizedBox(width: AppSpacing.sm),
         Icon(
           Icons.local_activity_outlined,
           size: 16,
-          color: live ? colors.ambar : colors.textDisabled,
+          color: live ? colors.ambar : colors.textMuted,
         ),
       ],
     );

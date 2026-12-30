@@ -1,65 +1,71 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/place/place_category_covers.dart';
 import 'package:mobile/screens/explore/explore_screen.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
+import 'package:mobile/widgets/graffiti/torn_edge.dart';
 
+import '../helpers/fonts.dart';
 import '../helpers/pump_app.dart';
 
-/// TAMANHO DOS RÓTULOS: os nomes das seis categorias da BUSCA ficam sempre
-/// numa linha e todos do mesmo tamanho. Se algum não cabe no aparelho, os
-/// seis diminuem juntos.
+/// Os nomes das categorias da BUSCA ficam sempre numa linha, inteiros e dentro
+/// do bloco: a letra estreita para isso.
 void main() {
-  setUpAll(setUpTestEnvironment);
-
-  final rotulos = [
-    for (final (nome, _) in placeCategoryCovers) nome.toUpperCase(),
-  ];
-
-  /// Tamanho da fonte de cada rótulo, na ordem das categorias.
-  List<double> tamanhos(WidgetTester tester) => [
-    for (final r in rotulos) tester.widget<Text>(find.text(r)).style!.fontSize!,
-  ];
-
-  /// O rótulo cabe inteiro na largura que recebeu: a largura que o texto
-  /// pediria numa linha não passa da largura que ele tem.
-  bool cabe(WidgetTester tester, String rotulo) {
-    final paragrafo = tester.renderObject<RenderParagraph>(find.text(rotulo));
-    final precisaria = paragrafo.getMaxIntrinsicWidth(double.infinity);
-    return precisaria <= paragrafo.size.width + 0.5;
-  }
+  setUpAll(() async {
+    await setUpTestEnvironment();
+    await loadAppFonts();
+  });
 
   // Altura grande para o mosaico inteiro ser montado de uma vez.
-  const estreita = Size(320, 1600);
-  const larga = Size(800, 1600);
+  for (final largura in [320.0, 390.0, 600.0]) {
+    for (final escala in [1.0, 1.35]) {
+      testWidgets('nomes inteiros em ${largura.toInt()}px, fonte $escala', (
+        tester,
+      ) async {
+        tester.platformDispatcher.textScaleFactorTestValue = escala;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
 
-  testWidgets('tela estreita e fonte do sistema grande: tudo cabe, igual', (
-    tester,
-  ) async {
-    tester.platformDispatcher.textScaleFactorTestValue = 1.3;
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpScreen(
+          tester,
+          const ExploreScreen(),
+          size: Size(largura, 1600),
+        );
 
-    await pumpScreen(tester, const ExploreScreen(), size: estreita);
+        for (final (nome, _) in placeCategoryCovers) {
+          final texto = find.widgetWithText(TornEdge, nome);
+          final rotulo = find.descendant(
+            of: texto,
+            matching: find.byType(FitText),
+          );
+          final caixa = tester.renderObject<RenderBox>(rotulo);
+          final bloco = tester.getRect(texto);
+          final area = tester.getRect(rotulo);
 
-    for (final r in rotulos) {
-      expect(cabe(tester, r), isTrue, reason: '$r estourou a linha');
+          // Menor largura em que o nome sai sem reticências.
+          expect(
+            caixa.getMinIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(caixa.constraints.maxWidth - 0.5),
+            reason: '$nome seria cortado',
+          );
+
+          final estilo = tester.widget<FitText>(rotulo).style!;
+          expect(
+            area.height,
+            lessThan(estilo.fontSize! * escala * estilo.height! * 1.5),
+            reason: '$nome saiu em mais de uma linha',
+          );
+
+          expect(area.left, greaterThanOrEqualTo(bloco.left), reason: nome);
+          expect(area.right, lessThanOrEqualTo(bloco.right), reason: nome);
+          expect(area.top, greaterThanOrEqualTo(bloco.top), reason: nome);
+          // A faixa de baixo é do papel rasgado.
+          expect(
+            bloco.bottom - area.bottom,
+            greaterThanOrEqualTo(14),
+            reason: '$nome encosta no papel',
+          );
+        }
+      });
     }
-
-    final t = tamanhos(tester);
-    expect(
-      t.toSet(),
-      hasLength(1),
-      reason: 'os seis devem ter o mesmo tamanho',
-    );
-    expect(t.first, lessThan(21), reason: 'aqui precisava diminuir');
-  });
-
-  testWidgets('tela larga: tamanho normal, sem redução', (tester) async {
-    await pumpScreen(tester, const ExploreScreen(), size: larga);
-
-    for (final r in rotulos) {
-      expect(cabe(tester, r), isTrue, reason: '$r estourou a linha');
-    }
-    expect(tamanhos(tester).toSet(), {21});
-  });
+  }
 }

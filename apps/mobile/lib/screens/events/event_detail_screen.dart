@@ -6,14 +6,20 @@ import 'package:mobile/service/event/event_service.dart';
 import 'package:mobile/service/share_links.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/utils/hero_tags.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/users/map_event.dart';
+import 'package:mobile/widgets/common/block_title.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
+import 'package:mobile/widgets/common/status_bar_sliver.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/graffiti/sticker_tag.dart';
+import 'package:mobile/widgets/graffiti/torn_edge.dart';
 import 'package:mobile/widgets/indicators/lineup_indicator.dart';
 import 'package:mobile/widgets/motion/presence_pop.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
@@ -32,11 +38,12 @@ import 'package:url_launcher/url_launcher.dart';
 /// briefing — a interface respira, e a informação vive sobre o fundo, não
 /// dentro de molduras:
 ///
-/// * **Cartaz em tela cheia** com paralaxe no scroll, e o título saindo de
-///   cima dele. A imagem é a mesma do card de origem, então a transição
-///   `Hero` continua a arte de onde o usuário tocou.
-/// * **Ficha técnica em DM Mono**, em linhas separadas por fio de 1px — sem
-///   card, sem fundo, sem borda arredondada.
+/// * **Cartaz em tela cheia** com paralaxe no scroll, a base rasgada como
+///   papel e o nome do rolê enchendo a largura sobre a foto. A imagem é a
+///   mesma do card de origem, então a transição `Hero` continua a arte de
+///   onde o usuário tocou.
+/// * **Ficha técnica** em linhas separadas por fio de 1px — sem card, sem
+///   fundo, sem borda arredondada.
 /// * **CTA fixo no rodapé**, na zona do polegar, sempre visível: a decisão de
 ///   ir não pode depender de rolar até o fim da página.
 ///
@@ -173,127 +180,127 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
       backgroundColor: colors.noturno,
       body: Stack(
         children: [
-          CustomScrollView(
-            slivers: [
-              _EventHero(event: _event, onShare: _compartilhar),
+          StatusBarCover(
+            after: _EventHero.heightOf(context),
+            child: CustomScrollView(
+              slivers: [
+                _EventHero(event: _event, onShare: _compartilhar),
 
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(
-                    AppSpacing.screen,
-                    AppSpacing.xl,
-                    AppSpacing.screen,
-                    0,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      StaggeredEntrance(
-                        index: 0,
-                        child: _FactSheet(event: _event),
-                      ),
-
-                      if (_event.totalConfirmed > 0)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.screen,
+                      AppSpacing.xl,
+                      AppSpacing.screen,
+                      0,
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
                         StaggeredEntrance(
-                          index: 1,
-                          child: _Confirmed(count: _event.totalConfirmed),
+                          index: 0,
+                          child: _FactSheet(event: _event),
                         ),
 
-                      if (_event.artistas.isNotEmpty ||
-                          (_event.lineUp?.isNotEmpty ?? false))
-                        StaggeredEntrance(
-                          index: 2,
-                          child: _Block(
-                            label: 'LINE-UP',
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_event.artistas.isNotEmpty)
+                        if (_event.totalConfirmed > 0)
+                          StaggeredEntrance(
+                            index: 1,
+                            child: _Confirmed(count: _event.totalConfirmed),
+                          ),
+
+                        if (_event.artistas.isNotEmpty ||
+                            (_event.lineUp?.isNotEmpty ?? false))
+                          StaggeredEntrance(
+                            index: 2,
+                            child: _Block(
+                              label: 'Line-up',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (_event.artistas.isNotEmpty)
+                                    Text(
+                                      _event.artistas,
+                                      style: type.titleMedium.copyWith(
+                                        color: colors.textPrimary,
+                                      ),
+                                    ),
+                                  if (_event.lineUp?.isNotEmpty ?? false) ...[
+                                    const SizedBox(height: AppSpacing.md),
+                                    LineupIndicator(lineup: _event.lineUp),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+
+                        if (_event.informacoes.isNotEmpty)
+                          StaggeredEntrance(
+                            index: 3,
+                            child: _Block(
+                              label: 'O que rola',
+                              child: Text(
+                                _event.informacoes,
+                                style: type.bodyMedium.copyWith(
+                                  color: colors.textSecondary,
+                                ),
+                              ),
+                            ),
+                          ),
+
+                        if (_event.localizacao.isNotEmpty)
+                          StaggeredEntrance(
+                            index: 4,
+                            child: _Block(
+                              label: 'Onde é',
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Text(
-                                    _event.artistas,
-                                    style: type.headlineSmall.copyWith(
+                                    _event.placeLabel,
+                                    style: type.titleSmall.copyWith(
                                       color: colors.textPrimary,
                                     ),
                                   ),
-                                if (_event.lineUp?.isNotEmpty ?? false) ...[
                                   const SizedBox(height: AppSpacing.md),
-                                  LineupIndicator(lineup: _event.lineUp),
+                                  MapEvent(endereco: _event.localizacao),
+                                  if (_event.placeId != null) ...[
+                                    const SizedBox(height: AppSpacing.sm),
+                                    VibesterButton(
+                                      label: 'Ver o estabelecimento',
+                                      icon: Icons.storefront_outlined,
+                                      variant: VibesterButtonVariant.outline,
+                                      compact: true,
+                                      onPressed: () => Navigator.pushNamed(
+                                        context,
+                                        AppRoutes.placeDetail,
+                                        arguments: _event.placeId,
+                                      ),
+                                    ),
+                                  ],
                                 ],
-                              ],
+                              ),
                             ),
                           ),
-                        ),
 
-                      if (_event.informacoes.isNotEmpty)
-                        StaggeredEntrance(
-                          index: 3,
-                          child: _Block(
-                            label: 'O QUE ROLA ?',
+                        if (_event.organizador.isNotEmpty)
+                          _Block(
+                            label: 'Quem faz',
                             child: Text(
-                              _event.informacoes,
-                              style: type.bodyLarge.copyWith(
+                              _event.organizador,
+                              style: type.bodyMedium.copyWith(
                                 color: colors.textSecondary,
                               ),
                             ),
                           ),
-                        ),
-
-                      if (_event.localizacao.isNotEmpty)
-                        StaggeredEntrance(
-                          index: 4,
-                          child: _Block(
-                            label: 'ONDE É ?',
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  _event.localizacao,
-                                  style: type.headlineSmall.copyWith(
-                                    color: colors.textPrimary,
-                                  ),
-                                ),
-                                const SizedBox(height: AppSpacing.md),
-                                ClipRRect(
-                                  borderRadius: AppRadius.mdAll,
-                                  child: MapEvent(endereco: _event.localizacao),
-                                ),
-                                if (_event.placeId != null) ...[
-                                  const SizedBox(height: AppSpacing.md),
-                                  VibesterButton(
-                                    label: 'Ver o estabelecimento',
-                                    icon: Icons.storefront_outlined,
-                                    variant: VibesterButtonVariant.outline,
-                                    compact: true,
-                                    onPressed: () => Navigator.pushNamed(
-                                      context,
-                                      AppRoutes.placeDetail,
-                                      arguments: _event.placeId,
-                                    ),
-                                  ),
-                                ],
-                              ],
-                            ),
-                          ),
-                        ),
-
-                      if (_event.organizador.isNotEmpty)
-                        _Block(
-                          label: 'QUEM FAZ ?',
-                          child: Text(
-                            _event.organizador,
-                            style: type.bodyLarge.copyWith(
-                              color: colors.textSecondary,
-                            ),
-                          ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-              ),
 
-              // Espaço para a barra de ação fixa não cobrir o último bloco.
-              const SliverPadding(padding: EdgeInsets.only(bottom: 140)),
-            ],
+                // Espaço para a barra de ação fixa não cobrir o último bloco.
+                const SliverPadding(padding: EdgeInsets.only(bottom: 140)),
+              ],
+            ),
           ),
 
           Align(
@@ -320,92 +327,117 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
 /// Cabeçalho em cartaz com paralaxe: a imagem sobe a metade da velocidade do
 /// scroll, então a página parece deslizar *sobre* o cartaz — o mesmo efeito
 /// de virar uma folha colada por cima de outra.
+///
+/// A base é um rasgo de papel ([TornEdge]) por fora da paralaxe: a foto se
+/// move por trás e o rasgo acompanha a borda de baixo do cabeçalho, sem ser
+/// cortado pela rolagem.
 class _EventHero extends StatelessWidget {
   final EventModel event;
   final VoidCallback onShare;
 
   const _EventHero({required this.event, required this.onShare});
 
+  static double heightOf(BuildContext context) =>
+      MediaQuery.sizeOf(context).height * 0.52;
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.typography;
-    final height = MediaQuery.of(context).size.height * 0.52;
 
     return SliverAppBar(
       pinned: false,
       floating: false,
-      expandedHeight: height,
+      expandedHeight: heightOf(context),
       backgroundColor: colors.noturno,
       surfaceTintColor: Colors.transparent,
       automaticallyImplyLeading: false,
       stretch: true,
-      flexibleSpace: FlexibleSpaceBar(
-        stretchModes: const [StretchMode.zoomBackground],
-        background: Stack(
-          fit: StackFit.expand,
-          children: [
-            Hero(
-              tag: eventImageHeroTag(event),
-              child: VibesterImage(
-                source: event.imageUrl,
-                alignment: Alignment.topCenter,
-                placeholderIcon: Icons.local_activity_outlined,
-                fullResolution: true,
+      flexibleSpace: TornEdge(
+        seed: (event.id ?? event.titulo).hashCode & 0xFFFF,
+        amplitude: 6,
+        feather: 26,
+        topRadius: 0,
+        child: FlexibleSpaceBar(
+          stretchModes: const [StretchMode.zoomBackground],
+          background: Stack(
+            fit: StackFit.expand,
+            children: [
+              Hero(
+                tag: eventImageHeroTag(event),
+                child: VibesterImage(
+                  source: event.imageUrl,
+                  alignment: Alignment.topCenter,
+                  placeholderIcon: Icons.local_activity_outlined,
+                  fullResolution: true,
+                ),
               ),
-            ),
-            const Grain(opacity: 0.07, density: 0.45),
-            DecoratedBox(
-              decoration: BoxDecoration(gradient: colors.photoScrim),
-            ),
+              const Grain(opacity: 0.07, density: 0.45),
+              DecoratedBox(
+                decoration: BoxDecoration(gradient: colors.photoScrim),
+              ),
 
-            Positioned(
-              left: AppSpacing.screen,
-              right: AppSpacing.screen,
-              bottom: AppSpacing.xl,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      if (event.isHappeningNow)
-                        const StickerTag.live()
-                      else if (event.categoria.isNotEmpty)
-                        VibesterTag(event.categoria, tone: TagTone.brand),
-                    ],
-                  ),
-                  const SizedBox(height: AppSpacing.md),
-                  Text(
-                    event.titulo,
-                    style: type.displayLarge.copyWith(color: Colors.white),
-                  ),
-                ],
+              Positioned(
+                left: AppSpacing.screen,
+                right: AppSpacing.screen,
+                bottom: AppSpacing.xl,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        if (event.isHappeningNow)
+                          const StickerTag.live()
+                        else if (event.categoria.isNotEmpty)
+                          StickerTag(label: categoryLabel(event.categoria)),
+                      ],
+                    ),
+                    const SizedBox(height: AppSpacing.md),
+                    // O nome já é letra de cartaz e a altura da foto é fixa:
+                    // sem o aumento de fonte do sistema, ele não perde
+                    // palavras em tela estreita.
+                    MediaQuery.withNoTextScaling(
+                      child: FitText(
+                        event.titulo,
+                        fill: true,
+                        maxLines: 2,
+                        // Corpo de cartaz: o nome curto enche a foto e o
+                        // comprido diminui até caber em duas linhas.
+                        minScale: 0.4,
+                        style: type.displayHuge.copyWith(
+                          fontSize: 84,
+                          color: Colors.white,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
 
-            // Ações flutuantes com o padding do topo respeitado.
-            Positioned(
-              top: MediaQuery.of(context).padding.top + AppSpacing.sm,
-              left: AppSpacing.lg,
-              right: AppSpacing.lg,
-              child: Row(
-                children: [
-                  _GlassAction(
-                    icon: Icons.arrow_back_rounded,
-                    label: 'Voltar',
-                    onTap: () => Navigator.maybePop(context),
-                  ),
-                  const Spacer(),
-                  _GlassAction(
-                    icon: Icons.ios_share_rounded,
-                    label: 'Compartilhar',
-                    onTap: onShare,
-                  ),
-                ],
+              // Ações flutuantes com o padding do topo respeitado.
+              Positioned(
+                top: MediaQuery.of(context).padding.top + AppSpacing.sm,
+                left: AppSpacing.lg,
+                right: AppSpacing.lg,
+                child: Row(
+                  children: [
+                    _GlassAction(
+                      icon: Icons.arrow_back_rounded,
+                      label: 'Voltar',
+                      onTap: () => Navigator.maybePop(context),
+                    ),
+                    const Spacer(),
+                    _GlassAction(
+                      icon: Icons.ios_share_rounded,
+                      label: 'Compartilhar',
+                      onTap: onShare,
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
@@ -454,9 +486,8 @@ class _GlassAction extends StatelessWidget {
 // Conteúdo
 // -----------------------------------------------------------------------
 
-/// Ficha técnica: linhas de rótulo/valor separadas por fio. É a peça mais
-/// "sistema" da tela, então é toda em DM Mono do lado do rótulo e em Outfit
-/// do lado do valor — a mesma divisão de vozes do resto do produto.
+/// Ficha técnica: linhas de rótulo/valor separadas por fio. O rótulo é texto
+/// de apoio e o valor é o que se lê primeiro.
 class _FactSheet extends StatelessWidget {
   final EventModel event;
 
@@ -469,13 +500,13 @@ class _FactSheet extends StatelessWidget {
     return Column(
       children: [
         _FactRow(
-          label: 'QUANDO',
-          value: event.fullDateLabel.toUpperCase(),
+          label: 'Quando',
+          value: event.fullDateLabel,
           trailing: countdown,
         ),
-        _FactRow(label: 'HORA', value: event.timeLabel.toUpperCase()),
+        _FactRow(label: 'Hora', value: event.timeLabel),
         if (event.localizacao.isNotEmpty)
-          _FactRow(label: 'ONDE', value: event.localizacao.toUpperCase()),
+          _FactRow(label: 'Onde', value: event.placeLabel),
       ],
     );
   }
@@ -491,6 +522,7 @@ class _FactRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final type = context.typography;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.md + 2),
@@ -498,29 +530,35 @@ class _FactRow extends StatelessWidget {
         border: Border(bottom: BorderSide(color: colors.hairline)),
       ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           SizedBox(
-            width: 78,
+            // A coluna acompanha o aumento de fonte do sistema.
+            width: MediaQuery.textScalerOf(context).scale(68),
             child: Text(
               label,
-              style: context.typography.monoMicro.copyWith(
-                color: colors.textDisabled,
-              ),
+              style: type.meta.copyWith(color: colors.textSecondary),
             ),
           ),
           Expanded(
-            child: Text(
-              value,
-              style: context.typography.titleMedium.copyWith(
-                color: colors.textPrimary,
-              ),
+            // A etiqueta fica ao lado do valor quando cabe e desce quando não:
+            // a data nunca é espremida por ela.
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
+              children: [
+                Text(
+                  value,
+                  style: type.titleMedium.copyWith(color: colors.textPrimary),
+                ),
+                if (trailing != null)
+                  VibesterTag(trailing!, tone: TagTone.brand),
+              ],
             ),
           ),
-          if (trailing != null) ...[
-            const SizedBox(width: AppSpacing.sm),
-            VibesterTag(trailing!, tone: TagTone.live),
-          ],
         ],
       ),
     );
@@ -538,14 +576,17 @@ class _Confirmed extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final type = context.typography;
 
     return Padding(
       padding: const EdgeInsets.only(top: AppSpacing.xl),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.baseline,
+        textBaseline: TextBaseline.alphabetic,
         children: [
           Text(
-            count.toString().padLeft(2, '0'),
-            style: context.typography.monoDisplay.copyWith(color: colors.ambar),
+            formatCount(count),
+            style: type.number.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(width: AppSpacing.md),
           Expanded(
@@ -553,9 +594,7 @@ class _Confirmed extends StatelessWidget {
               count == 1
                   ? 'pessoa confirmou presença'
                   : 'pessoas confirmaram presença',
-              style: context.typography.bodyMedium.copyWith(
-                color: colors.textMuted,
-              ),
+              style: type.bodyMedium.copyWith(color: colors.textSecondary),
             ),
           ),
         ],
@@ -564,8 +603,7 @@ class _Confirmed extends StatelessWidget {
   }
 }
 
-/// Bloco de conteúdo com rótulo mono. Sem card: só o rótulo, o respiro e o
-/// texto.
+/// Bloco de conteúdo com título. Sem card: só o título, o respiro e o texto.
 class _Block extends StatelessWidget {
   final String label;
   final Widget child;
@@ -579,12 +617,7 @@ class _Block extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            label,
-            style: context.typography.monoEyebrow.copyWith(
-              color: context.colors.ambar,
-            ),
-          ),
+          BlockTitle(label),
           const SizedBox(height: AppSpacing.md),
           child,
         ],
@@ -594,8 +627,8 @@ class _Block extends StatelessWidget {
 }
 
 /// Barra de ação fixa no rodapé. Uma ação principal (confirmar presença) e,
-/// quando existe link, uma secundária ao lado — nunca dois botões do mesmo
-/// peso disputando o polegar.
+/// quando existe link, uma secundária ao lado, neutra — nunca dois botões do
+/// mesmo peso disputando o polegar.
 class _ActionBar extends StatelessWidget {
   final EventModel event;
   final bool busy;
@@ -645,7 +678,7 @@ class _ActionBar extends StatelessWidget {
                   icon: Icons.bolt_rounded,
                   variant: confirmed
                       ? VibesterButtonVariant.outline
-                      : VibesterButtonVariant.accent,
+                      : VibesterButtonVariant.primary,
                   state: busy
                       ? VibesterButtonState.loading
                       : confirmed
@@ -669,12 +702,16 @@ class _ActionBar extends StatelessWidget {
                   height: 56,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: colors.ambar,
+                    color: colors.surface,
                     shape: BoxShape.circle,
+                    border: Border.all(
+                      color: colors.outline,
+                      width: AppStroke.regular,
+                    ),
                   ),
                   child: Icon(
                     Icons.confirmation_number_outlined,
-                    color: colors.onAmbar,
+                    color: colors.textPrimary,
                   ),
                 ),
               ),

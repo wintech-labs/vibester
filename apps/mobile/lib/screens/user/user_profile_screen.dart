@@ -4,11 +4,15 @@ import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/screens/highlights/property_highlights_screen.dart';
 import 'package:mobile/service/user/user_service.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/utils/username.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/users/profile_counters.dart';
+import 'package:mobile/widgets/common/block_title.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/spray_glow.dart';
@@ -168,24 +172,9 @@ class UserProfileScreenState extends State<UserProfileScreen> {
                   AppSpacing.screen,
                   AppSpacing.sm,
                 ),
-                child: Row(
-                  children: [
-                    Text(
-                      'SEUS REGISTROS',
-                      style: context.typography.monoEyebrow.copyWith(
-                        color: colors.ambar,
-                      ),
-                    ),
-                    const Spacer(),
-                    Text(
-                      (_gridCount ?? user.totalPosts)
-                          .toString()
-                          .padLeft(2, '0'),
-                      style: context.typography.monoSmall.copyWith(
-                        color: colors.textDisabled,
-                      ),
-                    ),
-                  ],
+                child: BlockTitle(
+                  'Seus registros',
+                  count: formatCount(_gridCount ?? user.totalPosts),
                 ),
               ),
             ),
@@ -248,7 +237,6 @@ class _ProfileIdentity extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     // Retrato colado: quadrado com canto rasgado e leve
                     // inclinação, no lugar do avatar circular centralizado.
@@ -285,22 +273,29 @@ class _ProfileIdentity extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const SizedBox(height: AppSpacing.sm),
-                          Text(
+                          FitText(
                             user.nome.isEmpty ? 'Sem nome' : user.nome,
+                            fill: true,
+                            // Teto de largura: nome curto ocupa a coluna sem
+                            // virar manchete.
+                            maxWidth: 108,
                             maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: type.headlineLarge.copyWith(
+                            // Sobrenome comprido em tela estreita ou com fonte
+                            // aumentada diminui o corpo em vez de ser cortado.
+                            minScale: 0.4,
+                            style: type.displayLarge.copyWith(
                               color: colors.textPrimary,
                             ),
                           ),
-                          const SizedBox(height: AppSpacing.xs),
-                          Text(
-                            formatHandle(user.nomeUsuario).isEmpty
-                                ? '@—'
-                                : formatHandle(user.nomeUsuario),
-                            style: type.monoSmall.copyWith(color: colors.ambar),
-                          ),
+                          if (formatHandle(user.nomeUsuario).isNotEmpty) ...[
+                            const SizedBox(height: AppSpacing.xs),
+                            Text(
+                              formatHandle(user.nomeUsuario),
+                              style: type.titleSmall.copyWith(
+                                color: colors.textSecondary,
+                              ),
+                            ),
+                          ],
                         ],
                       ),
                     ),
@@ -311,7 +306,7 @@ class _ProfileIdentity extends StatelessWidget {
                   const SizedBox(height: AppSpacing.lg),
                   Text(
                     user.bio,
-                    style: type.bodyLarge.copyWith(color: colors.textSecondary),
+                    style: type.bodyMedium.copyWith(color: colors.textSecondary),
                   ),
                 ],
 
@@ -326,15 +321,18 @@ class _ProfileIdentity extends StatelessWidget {
 
                 if (_interests.isNotEmpty) ...[
                   const SizedBox(height: AppSpacing.lg),
-                  Text(
-                    'SUA VIBE',
-                    style: type.monoEyebrow.copyWith(color: colors.textMuted),
-                  ),
-                  const SizedBox(height: AppSpacing.sm),
                   Wrap(
                     spacing: AppSpacing.sm,
                     runSpacing: AppSpacing.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
+                      Padding(
+                        padding: const EdgeInsets.only(right: AppSpacing.xs),
+                        child: Text(
+                          'Sua vibe',
+                          style: type.meta.copyWith(color: colors.textSecondary),
+                        ),
+                      ),
                       for (final interest in _interests)
                         VibesterTag(interest, tone: TagTone.outline),
                     ],
@@ -358,8 +356,6 @@ class _ProfileActions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -370,35 +366,10 @@ class _ProfileActions extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: VibesterPressable(
-              onTap: () => Navigator.pushNamed(context, AppRoutes.saved),
-              borderRadius: AppRadius.pillAll,
-              child: Container(
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: colors.ambar,
-                  borderRadius: AppRadius.pillAll,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      Icons.bookmark_rounded,
-                      size: 18,
-                      color: colors.onAmbar,
-                    ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Text(
-                      'Seus rolês',
-                      style: context.typography.titleMedium.copyWith(
-                        color: colors.onAmbar,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            child: VibesterButton(
+              label: 'Seus rolês',
+              icon: Icons.bookmark_rounded,
+              onPressed: () => Navigator.pushNamed(context, AppRoutes.saved),
             ),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -441,8 +412,9 @@ class _IconAction extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.pillAll,
         child: Container(
-          width: 52,
-          height: 52,
+          // Mesma altura do botão ao lado.
+          width: 56,
+          height: 56,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,

@@ -11,6 +11,7 @@ import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/cards/feed/delete_post_action.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/media/post_media_carousel.dart';
 import 'package:mobile/widgets/motion/double_tap_like.dart';
@@ -439,10 +440,20 @@ class _PostsHeader extends StatelessWidget {
                     alignment: Alignment.centerLeft,
                     child: VibesterBackButton(),
                   ),
-                  Text(
-                    title,
-                    style: context.typography.titleMedium.copyWith(
-                      color: colors.textPrimary,
+                  // Recuo igual dos dois lados: o título fica no centro da
+                  // tela sem passar por baixo do voltar.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.huge + AppSpacing.sm,
+                    ),
+                    child: Semantics(
+                      header: true,
+                      child: FitText(
+                        title,
+                        style: context.typography.headlineLarge.copyWith(
+                          color: colors.textPrimary,
+                        ),
+                      ),
                     ),
                   ),
                 ],
@@ -530,7 +541,6 @@ class _PostItem extends StatelessWidget {
                   size: 22,
                 ),
                 value: post.totalCurtidas,
-                active: post.curtidoPeloUsuario,
                 semanticLabel: post.curtidoPeloUsuario ? 'Descurtir' : 'Curtir',
                 onTap: onLike,
               ),
@@ -539,15 +549,15 @@ class _PostItem extends StatelessWidget {
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   post.legenda,
-                  style: type.bodyLarge.copyWith(color: colors.textPrimary),
+                  style: type.bodyMedium.copyWith(color: colors.textPrimary),
                 ),
               ],
 
               if (dataFormatada.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.md),
                 Text(
-                  dataFormatada.toUpperCase(),
-                  style: type.monoMicro.copyWith(color: colors.textDisabled),
+                  dataFormatada,
+                  style: type.meta.copyWith(color: colors.textMuted),
                 ),
               ],
             ],
@@ -561,7 +571,8 @@ class _PostItem extends StatelessWidget {
 String _formatarData(String isoDate) {
   if (isoDate.isEmpty) return '';
   try {
-    final data = DateTime.parse(isoDate);
+    // A API manda em UTC: sem converter, o post das 22h saía no dia seguinte.
+    final data = DateTime.parse(isoDate).toLocal();
     return DateFormat("d 'de' MMMM 'de' y", 'pt_BR').format(data);
   } catch (_) {
     return '';
@@ -600,27 +611,23 @@ class _FloatingButton extends StatelessWidget {
   }
 }
 
-/// Ação com contador (curtir, comentar). Contador em DM Mono; alvo de 44px
-/// mesmo com o ícone pequeno.
+/// Ação com contador (curtir, comentar). Alvo de 44px mesmo com o ícone
+/// pequeno.
 class _Action extends StatelessWidget {
   final Widget icon;
   final int value;
-  final bool active;
   final String? semanticLabel;
   final VoidCallback? onTap;
 
   const _Action({
     required this.icon,
     required this.value,
-    this.active = false,
     this.semanticLabel,
     this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? context.colors.brasa : context.colors.textSecondary;
-
     return Semantics(
       button: onTap != null,
       label: semanticLabel,
@@ -635,8 +642,10 @@ class _Action extends StatelessWidget {
               icon,
               const SizedBox(width: AppSpacing.sm),
               Text(
-                value.toString().padLeft(2, '0'),
-                style: context.typography.mono.copyWith(color: color),
+                '$value',
+                style: context.typography.titleSmall.copyWith(
+                  color: context.colors.textPrimary,
+                ),
               ),
             ],
           ),

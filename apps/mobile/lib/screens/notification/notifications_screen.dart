@@ -4,6 +4,7 @@ import 'package:mobile/providers/notification/notification_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
@@ -67,7 +68,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           children: [
             const ScreenHeader(
               title: 'Novidades',
-              eyebrow: 'O QUE ROLOU ENQUANTO VOCÊ SUMIU',
+              subtitle: 'O que rolou enquanto você sumiu',
             ),
             Expanded(
               child: RefreshIndicator(
@@ -132,7 +133,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
       padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
       children: [
         if (novas.isNotEmpty) ...[
-          const _GroupLabel('NOVAS'),
+          const _GroupLabel('Novas'),
           for (final (i, n) in novas.indexed)
             StaggeredEntrance(
               index: i,
@@ -140,7 +141,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
             ),
         ],
         if (vistas.isNotEmpty) ...[
-          const _GroupLabel('JÁ VISTAS'),
+          const _GroupLabel('Já vistas'),
           for (final (i, n) in vistas.indexed)
             StaggeredEntrance(
               index: i,
@@ -166,12 +167,7 @@ class _GroupLabel extends StatelessWidget {
         AppSpacing.screen,
         AppSpacing.sm,
       ),
-      child: Text(
-        label,
-        style: context.typography.monoEyebrow.copyWith(
-          color: context.colors.textMuted,
-        ),
-      ),
+      child: BlockTitle(label, muted: true),
     );
   }
 }

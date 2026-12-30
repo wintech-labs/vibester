@@ -3,10 +3,11 @@ import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/screens/user/follow_list_screen.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
-/// Os três contadores do perfil — posts, seguidores e seguindo — em DM Mono,
-/// alinhados à esquerda numa fileira só.
+/// Os três contadores do perfil — posts, seguidores e seguindo — alinhados à
+/// esquerda numa fileira só.
 ///
 /// É o mesmo bloco no próprio perfil (VOCÊ) e no perfil dos outros; viviam
 /// duplicados nas duas telas, e agora moram aqui.
@@ -55,23 +56,22 @@ class ProfileCounters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final celulas = <(int, String, FollowTab?)>[
-      (postsCount, 'POSTS', null),
-      (seguidores, 'SEGUIDORES', FollowTab.seguidores),
-      (seguindo, 'SEGUINDO', FollowTab.seguindo),
+      (postsCount, postsCount == 1 ? 'post' : 'posts', null),
+      (
+        seguidores,
+        seguidores == 1 ? 'seguidor' : 'seguidores',
+        FollowTab.seguidores,
+      ),
+      (seguindo, 'seguindo', FollowTab.seguindo),
     ];
 
-    return Row(
+    // Quebra de linha em vez de estouro: com número grande e fonte aumentada
+    // os três não cabem lado a lado num aparelho estreito.
+    return Wrap(
+      spacing: AppSpacing.xxl,
       children: [
-        for (final (i, celula) in celulas.indexed) ...[
-          if (i > 0)
-            Container(
-              width: 1,
-              height: 28,
-              margin: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              color: colors.hairline,
-            ),
+        for (final celula in celulas)
           _Counter(
             value: celula.$1,
             label: celula.$2,
@@ -79,7 +79,6 @@ class ProfileCounters extends StatelessWidget {
                 ? null
                 : () => _abrir(context, celula.$3!),
           ),
-        ],
       ],
     );
   }
@@ -105,17 +104,11 @@ class _Counter extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            value.toString(),
-            style: type.monoDisplay.copyWith(
-              color: colors.textPrimary,
-              fontSize: 20,
-            ),
+            formatCount(value),
+            style: type.number.copyWith(color: colors.textPrimary),
           ),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: type.monoMicro.copyWith(color: colors.textDisabled),
-          ),
+          const SizedBox(height: AppSpacing.xs),
+          Text(label, style: type.meta.copyWith(color: colors.textSecondary)),
         ],
       ),
     );

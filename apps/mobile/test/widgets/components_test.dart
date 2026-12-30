@@ -69,8 +69,9 @@ void main() {
           size: TestScreens.small,
         );
 
-        // O nome do rolê vai em caixa alta nas três variantes.
-        expect(find.text('FESTIVAL SUBSOLO'), findsOneWidget);
+        // O texto fica em caixa normal: a maiúscula é da tipografia, e o
+        // leitor de tela não soletra o nome.
+        expect(find.text('Festival Subsolo'), findsOneWidget);
         expect(tester.takeException(), isNull);
       });
     }
@@ -106,7 +107,7 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('marca "ROLANDO AGORA" só quando o horário sustenta', (
+    testWidgets('marca "Rolando agora" só quando o horário sustenta', (
       tester,
     ) async {
       final agora = DateTime.now();
@@ -121,7 +122,7 @@ void main() {
           hero: false,
         ),
       );
-      expect(find.text('ROLANDO AGORA'), findsOneWidget);
+      expect(find.text('Rolando agora'), findsOneWidget);
     });
 
     testWidgets('evento futuro não recebe selo de urgência', (tester) async {
@@ -132,8 +133,8 @@ void main() {
           hero: false,
         ),
       );
-      expect(find.text('ROLANDO AGORA'), findsNothing);
-      expect(find.text('HOJE'), findsNothing);
+      expect(find.text('Rolando agora'), findsNothing);
+      expect(find.text('Hoje'), findsNothing);
     });
 
     testWidgets(
@@ -219,20 +220,22 @@ void main() {
       await pumpComponent(tester, EventPosterCard(event: rolando, hero: false));
 
       // Quem diz "é agora" é o selo, não a legenda.
-      expect(find.text('ROLANDO AGORA'), findsOneWidget);
-      expect(find.text('${rolando.timeLabel}  ·  MARINGÁ'), findsOneWidget);
-      expect(find.textContaining('HOJE'), findsNothing);
+      expect(find.text('Rolando agora'), findsOneWidget);
+      expect(find.text('${rolando.timeLabel} · Maringá'), findsOneWidget);
+      expect(find.textContaining('Hoje'), findsNothing);
     });
 
-    testWidgets('a legenda do cartaz nunca traz data', (tester) async {
+    testWidgets('o dia do cartaz é adesivo e nunca entra na legenda', (
+      tester,
+    ) async {
       final futuro = evento(
         inicio: DateTime.now().add(const Duration(days: 3)),
       );
 
       await pumpComponent(tester, EventPosterCard(event: futuro, hero: false));
 
-      expect(find.text('${futuro.timeLabel}  ·  MARINGÁ'), findsOneWidget);
-      expect(find.textContaining(futuro.dayLabel), findsNothing);
+      expect(find.text('${futuro.timeLabel} · Maringá'), findsOneWidget);
+      expect(find.text(futuro.dayLabel), findsOneWidget);
     });
 
     testWidgets('título longo trunca em vez de estourar', (tester) async {
@@ -268,10 +271,10 @@ void main() {
 
     testWidgets('mostra a distância quando a API mandou', (tester) async {
       await pumpComponent(tester, PlaceTile(place: lugar, hero: false));
-      expect(find.text('850M'), findsOneWidget);
+      expect(find.text('850 m'), findsOneWidget);
     });
 
-    testWidgets('sem distância, não inventa "0M"', (tester) async {
+    testWidgets('sem distância, não inventa "0 m"', (tester) async {
       final semGps = PlaceModel(
         id: 'p2',
         nome: 'Bar do Zé',
@@ -287,23 +290,23 @@ void main() {
 
       await pumpComponent(tester, PlaceTile(place: semGps, hero: false));
 
-      expect(find.text('0M'), findsNothing);
+      expect(find.text('0 m'), findsNothing);
       // Nota 0 também não vira estrela: dado ausente não é dado ruim.
-      expect(find.textContaining('★'), findsNothing);
+      expect(find.byIcon(Icons.star_rounded), findsNothing);
     });
   });
 
   group('MovimentoIndicator', () {
     testWidgets('comunica o nível por texto, não só por cor', (tester) async {
       await pumpComponent(tester, const MovimentoIndicator(nivel: 5));
-      expect(find.text('LOTADO'), findsOneWidget);
+      expect(find.text('Lotado'), findsOneWidget);
 
       await pumpComponent(tester, const MovimentoIndicator(nivel: 2));
-      expect(find.text('TRANQUILO'), findsOneWidget);
+      expect(find.text('Tranquilo'), findsOneWidget);
     });
 
     test('sem leitura de movimento, diz que não há dado', () {
-      expect(MovimentoIndicator.labelFor(0), 'SEM DADO');
+      expect(MovimentoIndicator.labelFor(0), 'Sem medição agora');
     });
   });
 
@@ -406,9 +409,9 @@ void main() {
   });
 
   group('VibesterTag', () {
-    testWidgets('sempre exibe em caixa alta', (tester) async {
-      await pumpComponent(tester, const VibesterTag('perto de você'));
-      expect(find.text('PERTO DE VOCÊ'), findsOneWidget);
+    testWidgets('mostra o texto como veio, em caixa normal', (tester) async {
+      await pumpComponent(tester, const VibesterTag('Perto de você'));
+      expect(find.text('Perto de você'), findsOneWidget);
     });
   });
 
@@ -426,8 +429,8 @@ void main() {
         ),
       );
 
-      // Manchete em caixa alta, mensagem explicando, ação disponível.
-      expect(find.text('HOJE TÁ QUIETO'), findsOneWidget);
+      // Manchete, mensagem explicando, ação disponível.
+      expect(find.text('Hoje tá quieto'), findsOneWidget);
       expect(find.textContaining('Nenhum evento marcado'), findsOneWidget);
 
       await tester.tap(find.text('Tentar de novo'));
@@ -460,7 +463,7 @@ void main() {
         ),
       );
 
-      expect(find.text('DEU RUIM'), findsOneWidget);
+      expect(find.text('Deu ruim'), findsOneWidget);
       expect(find.text('Não foi possível carregar os eventos'), findsOneWidget);
       expect(find.textContaining('DioException'), findsNothing);
       expect(find.textContaining('Exception:'), findsNothing);

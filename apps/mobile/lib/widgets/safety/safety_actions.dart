@@ -3,7 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
-import 'package:mobile/theme/vibester_dialog.dart';
+import 'package:mobile/widgets/common/vibester_confirm.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:provider/provider.dart';
 
@@ -18,9 +18,9 @@ enum SafetyAction {
     Icons.delete_outline_rounded,
     destructive: true,
   ),
-  reportPost('Denunciar publicação', Icons.flag_outlined, destructive: true),
-  reportProfile('Denunciar perfil', Icons.flag_outlined, destructive: true),
-  block('Bloquear perfil', Icons.block_rounded, destructive: true),
+  reportPost('Denunciar publicação', Icons.flag_outlined),
+  reportProfile('Denunciar perfil', Icons.flag_outlined),
+  block('Bloquear perfil', Icons.block_rounded),
   unblock('Desbloquear perfil', Icons.lock_open_rounded);
 
   const SafetyAction(this.label, this.icon, {this.destructive = false});
@@ -69,7 +69,7 @@ Future<SafetyAction?> showSafetyActionsSheet(
                         size: 22,
                         color: action.destructive
                             ? colors.error
-                            : colors.textSecondary,
+                            : colors.textPrimary,
                       ),
                       const SizedBox(width: AppSpacing.lg),
                       Expanded(
@@ -101,44 +101,20 @@ Future<bool> confirmAndBlockUser(
 }) async {
   final blocks = context.read<BlockProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  final colors = context.colors;
-  final type = context.typography;
   final nome = displayName.isEmpty ? 'este perfil' : displayName;
 
-  final confirmar = await showVibesterDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: colors.surfaceRaised,
-      title: Text(
-        'Bloquear $nome?',
-        style: type.titleLarge.copyWith(color: colors.textPrimary),
-      ),
-      content: Text(
+  final confirmar = await showVibesterConfirm(
+    context,
+    title: 'Bloquear $nome?',
+    message:
         'Vocês deixam de se seguir, as publicações somem do seu feed e o '
         'perfil não consegue mais te seguir. Ninguém é avisado. Dá pra '
-        'desfazer em Ajustes > Contas bloqueadas.',
-        style: type.bodyMedium.copyWith(color: colors.textSecondary),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(
-            'Cancelar',
-            style: type.titleSmall.copyWith(color: colors.textMuted),
-          ),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(
-            'Bloquear',
-            style: type.titleSmall.copyWith(color: colors.error),
-          ),
-        ),
-      ],
-    ),
+        'desfazer em Ajustes, Contas bloqueadas.',
+    confirmLabel: 'Bloquear',
+    destructive: true,
   );
 
-  if (confirmar != true) return false;
+  if (!confirmar) return false;
 
   try {
     await blocks.block(accountId);
@@ -155,13 +131,18 @@ Future<bool> confirmAndBlockUser(
 }
 
 /// Desbloqueia sem confirmação (é o caminho de volta, não destrutivo).
-Future<bool> unblockUser(BuildContext context, {required String accountId}) async {
+Future<bool> unblockUser(
+  BuildContext context, {
+  required String accountId,
+}) async {
   final blocks = context.read<BlockProvider>();
   final messenger = ScaffoldMessenger.of(context);
 
   try {
     await blocks.unblock(accountId);
-    messenger.showSnackBar(const SnackBar(content: Text('Perfil desbloqueado')));
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Perfil desbloqueado')),
+    );
     return true;
   } catch (e) {
     debugPrint('Falha ao desbloquear $accountId: $e');

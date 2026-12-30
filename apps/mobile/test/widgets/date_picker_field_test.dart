@@ -99,7 +99,7 @@ void main() {
       expect(escolhida, DateTime(1999, 1, 1));
       expect(find.text('01/01/1999'), findsOneWidget);
       expect(
-        find.text('${BrDate.age(DateTime(1999, 1, 1))} ANOS'),
+        find.text('${BrDate.age(DateTime(1999, 1, 1))} anos'),
         findsOneWidget,
       );
     });

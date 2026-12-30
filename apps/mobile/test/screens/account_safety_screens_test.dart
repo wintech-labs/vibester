@@ -110,7 +110,9 @@ void main() {
       find.textContaining('ana@example.com', findRichText: true),
       findsOneWidget,
     );
-    expect(find.textContaining('REENVIAR CÓDIGO'), findsOneWidget);
+    expect(find.textContaining(
+        RegExp('reenviar código', caseSensitive: false),
+      ), findsOneWidget);
 
     await tester.tap(find.text('Redefinir senha'));
     await tester.pump();

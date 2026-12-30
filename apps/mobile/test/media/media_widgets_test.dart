@@ -110,7 +110,7 @@ void main() {
         ),
       );
       expect(find.text('Abrir configurações'), findsOneWidget);
-      expect(find.text('CÂMERA DESATIVADA'), findsOneWidget);
+      expect(find.text('Câmera desativada'), findsOneWidget);
     });
 
     testWidgets('erro oferece a câmera do sistema como reserva', (
@@ -172,7 +172,7 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(milliseconds: 600));
         expect(tester.takeException(), isNull);
-        expect(find.text('ADICIONAR FOTO'), findsOneWidget);
+        expect(find.text('Adicionar foto'), findsOneWidget);
 
         await tester.tap(find.text('Câmera'));
         await tester.pump();
@@ -252,7 +252,7 @@ void main() {
           onRemove: (i) => removida = i,
         ),
       );
-      expect(find.text('1 / 3'), findsOneWidget);
+      expect(find.text('1 de 3'), findsOneWidget);
       await tester.tap(find.bySemanticsLabel('Tirar este item'));
       expect(removida, 0);
     });

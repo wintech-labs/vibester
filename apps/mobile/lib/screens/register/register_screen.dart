@@ -126,14 +126,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
           const Positioned.fill(child: Grain(opacity: 0.04, density: 0.4)),
 
           SafeArea(
+            // A lista corre até a borda; o respiro do gesto vai no `padding`.
+            bottom: false,
             child: Form(
               key: _formKey,
               child: ListView(
-                padding: const EdgeInsets.only(bottom: AppSpacing.xxl),
+                padding: EdgeInsets.only(
+                  bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
+                ),
                 children: [
                   const ScreenHeader(
                     title: 'Cria sua\nconta',
-                    eyebrow: 'LEVA UM MINUTO',
+                    subtitle: 'Leva um minuto.',
                   ),
 
                   Padding(
@@ -175,9 +179,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           Padding(
                             padding: const EdgeInsets.only(top: AppSpacing.sm),
                             child: Text(
-                              'SEU USUÁRIO VAI SER  $_usernamePreview',
-                              style: context.typography.monoMicro.copyWith(
-                                color: colors.ambar,
+                              'Seu usuário vai ser $_usernamePreview',
+                              style: context.typography.bodySmall.copyWith(
+                                color: colors.textSecondary,
                               ),
                             ),
                           ),
@@ -269,19 +273,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               child: Text.rich(
                                 TextSpan(
                                   style: context.typography.bodyMedium.copyWith(
-                                    color: colors.textMuted,
+                                    color: colors.textSecondary,
                                   ),
                                   children: [
                                     const TextSpan(text: 'Já tem conta? '),
                                     TextSpan(
                                       text: 'Entrar',
                                       style: TextStyle(
-                                        color: colors.ambar,
+                                        color: colors.accentText,
                                         fontWeight: FontWeight.w700,
+                                        decoration: TextDecoration.underline,
+                                        decorationColor: colors.accentText,
                                       ),
                                     ),
                                   ],
                                 ),
+                                textAlign: TextAlign.center,
                               ),
                             ),
                           ),

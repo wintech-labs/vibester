@@ -3,6 +3,7 @@ import 'package:mobile/models/onboarding/onboarding_slide.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/onboarding/onboarding_motion.dart';
 import 'package:mobile/widgets/onboarding/visuals/discovery_visual.dart';
 import 'package:mobile/widgets/onboarding/visuals/events_visual.dart';
@@ -52,6 +53,8 @@ class _OnboardingSlideViewState extends State<OnboardingSlideView>
     duration: onboardingIntroDuration,
     value: widget.revealed ? 1 : 0,
   );
+
+  static const _minVisual = 100.0;
 
   late SlideMotion _motion;
   bool _started = false;
@@ -110,20 +113,42 @@ class _OnboardingSlideViewState extends State<OnboardingSlideView>
         // Em aparelho baixo a manchete desce um degrau da escala: é ela ou o
         // visual, e sem o visual a página vira só texto de novo.
         final compact = constraints.maxHeight < 560;
+        final top = compact ? AppSpacing.sm : AppSpacing.xl;
+        final gap = compact ? AppSpacing.md : AppSpacing.xl;
 
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            SizedBox(height: compact ? AppSpacing.sm : AppSpacing.xl),
-            Expanded(child: visual),
-            SizedBox(height: compact ? AppSpacing.lg : AppSpacing.xl),
-            Padding(
-              padding: AppSpacing.screenH,
-              child: _SlideText(
-                slide: widget.slide,
-                motion: _motion,
-                compact: compact,
-                width: constraints.maxWidth,
+            SizedBox(height: top),
+            Expanded(
+              // Numa faixa baixa demais a ilustração viraria um borrão: sai,
+              // e fica o texto.
+              child: LayoutBuilder(
+                builder: (context, box) => box.maxHeight < _minVisual
+                    ? const SizedBox.shrink()
+                    : visual,
+              ),
+            ),
+            SizedBox(height: gap),
+            // Com fonte muito grande em tela baixa, o texto rola em vez de
+            // estourar a página.
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: (constraints.maxHeight - top - gap).clamp(
+                  0.0,
+                  double.infinity,
+                ),
+              ),
+              child: SingleChildScrollView(
+                padding: AppSpacing.screenH,
+                // Sem recorte: o texto se desloca na entrada e no swipe.
+                clipBehavior: Clip.none,
+                child: _SlideText(
+                  slide: widget.slide,
+                  motion: _motion,
+                  compact: compact,
+                  width: constraints.maxWidth,
+                ),
               ),
             ),
           ],
@@ -153,23 +178,24 @@ class _SlideText extends StatelessWidget {
     final headline = compact ? type.displayLarge : type.displayHuge;
     final last = slide.headline.length - 1;
 
+    // Em tela baixa a manchete, que já é grande, não acompanha o aumento de
+    // fonte do sistema: a altura fica para o texto de apoio.
+    final scaler = compact
+        ? MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1)
+        : MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.2);
+
     // Montados uma vez; o `AnimatedBuilder` só troca opacidade e posição.
-    final eyebrow = Text(
-      slide.eyebrow,
-      style: type.monoEyebrow.copyWith(color: colors.ambar),
-    );
     final lines = [
       for (final (i, line) in slide.headline.indexed)
-        // Cada linha encolhe sozinha se não couber — quebra de linha de
-        // cartaz é decisão de texto, não do tamanho do aparelho.
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(
+        // Cada linha se ajusta sozinha à largura — quebra de linha de cartaz
+        // é decisão de texto, não do tamanho do aparelho.
+        MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: scaler),
+          child: FitText(
             line,
-            maxLines: 1,
+            fill: true,
             style: headline.copyWith(
-              color: i == last ? colors.ambar : colors.textPrimary,
+              color: i == last ? colors.accentText : colors.textPrimary,
             ),
           ),
         ),
@@ -201,8 +227,6 @@ class _SlideText extends StatelessWidget {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              reveal(eyebrow, motion.stagger(0, span: 0.35)),
-              SizedBox(height: compact ? AppSpacing.sm : AppSpacing.md),
               for (final (i, line) in lines.indexed)
                 reveal(line, motion.stagger(0.06, i: i, step: 0.07, span: 0.4)),
               SizedBox(height: compact ? AppSpacing.md : AppSpacing.lg),

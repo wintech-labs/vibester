@@ -2,11 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/numbers.dart';
 import 'package:mobile/utils/username.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
-/// Uma pessoa numa lista: foto redonda, nome, @ e quantos a seguem.
+/// Uma pessoa numa lista: foto redonda, nome, @ e quantas pessoas a seguem.
 ///
 /// É a mesma linha na busca por pessoas (EXPLORAR) e nas listagens de
 /// seguidores/seguindo do perfil — de propósito: quem procurou alguém e quem
@@ -51,15 +52,15 @@ class UserRow extends StatelessWidget {
           children: [
             ClipOval(
               child: SizedBox(
-                width: 48,
-                height: 48,
+                width: 52,
+                height: 52,
                 child: VibesterImage(
                   source: fotoPerfil ?? '',
                   placeholderIcon: Icons.person_outline_rounded,
                 ),
               ),
             ),
-            const SizedBox(width: AppSpacing.lg),
+            const SizedBox(width: AppSpacing.md + 2),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -80,21 +81,25 @@ class UserRow extends StatelessWidget {
                   Text(
                     [
                       if (handle.isNotEmpty) handle,
-                      '$seguidores SEGUINDO ELE',
-                    ].join('  ·  '),
-                    maxLines: 1,
+                      // Espaço que não quebra: sem lugar na linha, a contagem
+                      // desce inteira.
+                      seguidores == 1
+                          ? '1\u00A0seguidor'
+                          : '${formatCount(seguidores)}\u00A0seguidores',
+                    ].join('\u00A0· '),
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: context.typography.monoSmall.copyWith(
-                      color: colors.textMuted,
+                    style: context.typography.meta.copyWith(
+                      color: colors.textSecondary,
                     ),
                   ),
                 ],
               ),
             ),
             Icon(
-              Icons.arrow_outward_rounded,
-              size: 18,
-              color: colors.textDisabled,
+              Icons.chevron_right_rounded,
+              size: 22,
+              color: colors.textMuted,
             ),
           ],
         ),

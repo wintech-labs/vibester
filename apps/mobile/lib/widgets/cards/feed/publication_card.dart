@@ -166,7 +166,7 @@ class PublicationCard extends StatelessWidget {
               padding: const EdgeInsets.only(bottom: AppSpacing.xs),
               child: Text(
                 publication.description,
-                style: type.bodyLarge.copyWith(color: colors.textSecondary),
+                style: type.bodyMedium.copyWith(color: colors.textPrimary),
               ),
             ),
 
@@ -175,8 +175,8 @@ class PublicationCard extends StatelessWidget {
               LikeIndicator(publication: publication),
               const Spacer(),
               Text(
-                formatRelativeTime(publication.publicatedAt).toUpperCase(),
-                style: type.monoMicro.copyWith(color: colors.textDisabled),
+                formatRelativeTime(publication.publicatedAt),
+                style: type.meta.copyWith(color: colors.textMuted),
               ),
             ],
           ),
@@ -189,8 +189,8 @@ class PublicationCard extends StatelessWidget {
 /// LOCAL: linha do lugar marcado, abaixo da linha de autoria.
 ///
 /// Só ícone e texto, sem caixa em volta: o pino em `brasa` é o que marca a
-/// linha como "lugar", e o nome vai em DM Mono caixa alta no tom apagado de
-/// metadado. A primeira versão tinha o contorno fino do `VibesterTag`
+/// linha como "lugar", e o nome vai em `meta`, caixa normal, no tom de
+/// detalhe. A primeira versão tinha o contorno fino do `VibesterTag`
 /// `outline`, e a borda pesava demais logo abaixo do avatar — saiu.
 ///
 /// Não usa o `VibesterTag` por um motivo: o texto dele não quebra nem corta,
@@ -222,15 +222,15 @@ class _PlaceLine extends StatelessWidget {
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(Icons.place_outlined, size: 11, color: colors.brasa),
-          const SizedBox(width: AppSpacing.xs + 1),
+          Icon(Icons.place_outlined, size: 16, color: colors.brasa),
+          const SizedBox(width: AppSpacing.xs + 2),
           Flexible(
             child: Text(
-              place.toUpperCase(),
+              place,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: context.typography.monoTag.copyWith(
-                color: colors.textMuted,
+              style: context.typography.meta.copyWith(
+                color: colors.textSecondary,
               ),
             ),
           ),
@@ -335,7 +335,10 @@ class _AuthorLine extends StatelessWidget {
                         : formatHandle(publication.autor),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: type.titleSmall.copyWith(color: colors.textPrimary),
+                    style: type.titleSmall.copyWith(
+                      color: colors.textPrimary,
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
                 ),
               ],
@@ -346,7 +349,7 @@ class _AuthorLine extends StatelessWidget {
           PopupMenuButton<_PostOption>(
             tooltip: 'Opções da publicação',
             color: colors.surfaceRaised,
-            icon: Icon(Icons.more_horiz_rounded, color: colors.textMuted),
+            borderRadius: AppRadius.pillAll,
             onSelected: (option) => switch (option) {
               _PostOption.delete => confirmAndDeletePost(
                 context,
@@ -387,6 +390,16 @@ class _AuthorLine extends StatelessWidget {
                 ),
               ],
             ],
+            // `child` em vez de `icon`: o alvo de 44px fica inteiro dentro do
+            // card e os pontos encostam na margem da foto.
+            child: SizedBox(
+              width: 44,
+              height: 44,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Icon(Icons.more_horiz_rounded, color: colors.textMuted),
+              ),
+            ),
           ),
       ],
     );
@@ -398,16 +411,21 @@ class _AuthorLine extends StatelessWidget {
     IconData icon,
     String label,
   ) {
-    final color = context.colors.error;
+    // A cor de erro fica só para o que apaga de vez.
+    final color = value == _PostOption.delete
+        ? context.colors.error
+        : context.colors.textPrimary;
     return PopupMenuItem(
       value: value,
       child: Row(
         children: [
           Icon(icon, size: 20, color: color),
           const SizedBox(width: AppSpacing.md),
-          Text(
-            label,
-            style: context.typography.titleSmall.copyWith(color: color),
+          Flexible(
+            child: Text(
+              label,
+              style: context.typography.titleMedium.copyWith(color: color),
+            ),
           ),
         ],
       ),

@@ -7,8 +7,7 @@ import 'package:mobile/widgets/common/vibester_image.dart';
 /// Line-up de um evento: os artistas, em retratos quadrados.
 ///
 /// Quadrado e não círculo — pela mesma razão do resto do app, a foto é um
-/// recorte colado, não um selo. O nome vai em DM Mono, porque ali ele funciona
-/// como legenda de identificação, não como título.
+/// recorte colado, não um selo. O nome é legenda de identificação, não título.
 class LineupIndicator extends StatelessWidget {
   final List<LineupModel>? lineup;
 
@@ -20,7 +19,7 @@ class LineupIndicator extends StatelessWidget {
     if (artistas == null || artistas.isEmpty) return const SizedBox.shrink();
 
     return SizedBox(
-      height: 116,
+      height: 84 + AppSpacing.sm + MediaQuery.textScalerOf(context).scale(19),
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         physics: const BouncingScrollPhysics(),
@@ -29,7 +28,7 @@ class LineupIndicator extends StatelessWidget {
         itemBuilder: (context, index) {
           final artista = artistas[index];
           return SizedBox(
-            width: 76,
+            width: 84,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -40,8 +39,8 @@ class LineupIndicator extends StatelessWidget {
                     bottomRight: Radius.circular(AppRadius.sm),
                   ),
                   child: SizedBox(
-                    width: 76,
-                    height: 82,
+                    width: 84,
+                    height: 84,
                     child: VibesterImage(
                       source: artista.url,
                       placeholderIcon: Icons.music_note_outlined,
@@ -53,8 +52,8 @@ class LineupIndicator extends StatelessWidget {
                   artista.nome,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: context.typography.monoSmall.copyWith(
-                    color: context.colors.textSecondary,
+                  style: context.typography.meta.copyWith(
+                    color: context.colors.textPrimary,
                   ),
                 ),
               ],

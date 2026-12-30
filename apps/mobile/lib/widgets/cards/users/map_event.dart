@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
-import 'package:mobile/widgets/common/vibester_tag.dart';
+import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// Bloco de localização com atalho para o app de mapas.
 ///
-/// A base continua sendo a arte estática (`assets/img/map_fundo.png`) — não há
-/// mapa interativo aqui, e fingir que há seria pior do que assumir. O bloco
-/// agora se apresenta como o que é: uma superfície tratada, com o endereço em
-/// cima e uma ação clara, em vez de um botão branco genérico centralizado
-/// sobre a imagem.
+/// A arte é estática (`assets/img/map_fundo.png`) — não há mapa interativo
+/// aqui, e fingir que há seria pior do que assumir. A ação fica num botão
+/// logo abaixo; tocar na arte faz o mesmo.
 class MapEvent extends StatelessWidget {
   final String endereco;
 
@@ -36,43 +34,45 @@ class MapEvent extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Semantics(
-      button: true,
-      label: 'Abrir no mapa',
-      child: VibesterPressable(
-        onTap: () => _abrirMaps(context),
-        borderRadius: AppRadius.mdAll,
-        child: ClipRRect(
-          borderRadius: AppRadius.mdAll,
-          child: SizedBox(
-            height: 150,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/img/map_fundo.png',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, _, _) => ColoredBox(color: colors.surface),
-                ),
-                const Grain(opacity: 0.08, density: 0.6),
-                DecoratedBox(
-                  decoration: BoxDecoration(gradient: colors.photoScrim),
-                ),
-                Padding(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  child: Align(
-                    alignment: Alignment.bottomLeft,
-                    child: VibesterTag(
-                      'ABRIR NO MAPS',
-                      icon: Icons.near_me_outlined,
+    return Column(
+      children: [
+        // O leitor de tela encontra a ação uma vez só, no botão.
+        ExcludeSemantics(
+          child: VibesterPressable(
+            onTap: () => _abrirMaps(context),
+            borderRadius: AppRadius.mdAll,
+            child: ClipRRect(
+              borderRadius: AppRadius.mdAll,
+              child: SizedBox(
+                height: 150,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/img/map_fundo.png',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, _, _) =>
+                          ColoredBox(color: colors.surface),
                     ),
-                  ),
+                    const Grain(opacity: 0.08, density: 0.6),
+                    // A arte é clara: o véu baixa o brilho dela no escuro.
+                    ColoredBox(color: colors.scrim.withValues(alpha: 0.28)),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
-      ),
+        const SizedBox(height: AppSpacing.md),
+        VibesterButton(
+          label: 'Abrir no mapa',
+          icon: Icons.near_me_outlined,
+          variant: VibesterButtonVariant.outline,
+          compact: true,
+          onPressed: () => _abrirMaps(context),
+        ),
+      ],
     );
   }
 }

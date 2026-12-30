@@ -2,14 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/theme/app_colors.dart';
 import 'package:mobile/theme/app_spacing.dart';
+import 'package:mobile/theme/app_typography.dart';
 
 class AppTheme {
   AppTheme._();
 
-  /// Fonte principal do produto (ver `app_typography.dart`). Aplicada
+  /// Fonte de texto do produto (ver `app_typography.dart`). Aplicada
   /// globalmente para que qualquer `Text` sem estilo explícito já nasça em
-  /// Outfit — DM Mono é sempre opt-in, via os tokens `context.typography.mono*`.
-  static const _fontFamily = 'Outfit';
+  /// Inter — a Anybody dos títulos é sempre opt-in, via os tokens
+  /// `context.typography.*`.
+  static const _fontFamily = AppTypography.sansFamily;
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
     final base = ThemeData(brightness: brightness);
@@ -62,8 +64,9 @@ class AppTheme {
         contentTextStyle: TextStyle(
           fontFamily: _fontFamily,
           color: colors.textPrimary,
-          fontSize: 14,
-          fontWeight: FontWeight.w500,
+          fontSize: 15,
+          height: 1.35,
+          fontWeight: FontWeight.w600,
         ),
         behavior: SnackBarBehavior.floating,
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 96),

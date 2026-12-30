@@ -7,7 +7,7 @@ import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/service/user/user_service.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
-import 'package:mobile/theme/vibester_dialog.dart';
+import 'package:mobile/widgets/common/vibester_confirm.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/text-field/primary_text_field.dart';
@@ -51,41 +51,15 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
   Future<void> _excluir() async {
     if (_excluindo || !_formKey.currentState!.validate()) return;
 
-    final colors = context.colors;
-    final type = context.typography;
-
-    final confirmar = await showVibesterDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: colors.surfaceRaised,
-        title: Text(
-          'Excluir de vez?',
-          style: type.titleLarge.copyWith(color: colors.textPrimary),
-        ),
-        content: Text(
-          'Não dá pra desfazer nem recuperar a conta depois.',
-          style: type.bodyMedium.copyWith(color: colors.textSecondary),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(
-              'Cancelar',
-              style: type.titleSmall.copyWith(color: colors.textMuted),
-            ),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              'Excluir conta',
-              style: type.titleSmall.copyWith(color: colors.error),
-            ),
-          ),
-        ],
-      ),
+    final confirmar = await showVibesterConfirm(
+      context,
+      title: 'Excluir de vez?',
+      message: 'Não dá pra desfazer nem recuperar a conta depois.',
+      confirmLabel: 'Excluir conta',
+      destructive: true,
     );
 
-    if (confirmar != true || !mounted) return;
+    if (!confirmar || !mounted) return;
 
     setState(() => _excluindo = true);
 
@@ -138,7 +112,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
           child: ListView(
             padding: const EdgeInsets.only(bottom: AppSpacing.huge),
             children: [
-              const ScreenHeader(title: 'Excluir\nconta', eyebrow: 'ATENÇÃO'),
+              const ScreenHeader(title: 'Excluir\nconta'),
               Padding(
                 padding: const EdgeInsets.symmetric(
                   horizontal: AppSpacing.screen,
@@ -148,8 +122,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   children: [
                     Text(
                       'Isso apaga sua conta do Vibester para sempre. Some:',
-                      style: type.bodyLarge.copyWith(
-                        color: colors.textSecondary,
+                      style: type.titleMedium.copyWith(
+                        color: colors.textPrimary,
                       ),
                     ),
                     const SizedBox(height: AppSpacing.md),
@@ -164,7 +138,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                               child: Icon(
                                 Icons.close_rounded,
                                 size: 18,
-                                color: colors.error,
+                                color: colors.textSecondary,
                               ),
                             ),
                             const SizedBox(width: AppSpacing.sm),

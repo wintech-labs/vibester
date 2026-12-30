@@ -2,8 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:mobile/providers/feed/publication_list_provider.dart';
 import 'package:mobile/providers/user/user_provider.dart';
-import 'package:mobile/theme/theme_extensions.dart';
-import 'package:mobile/theme/vibester_dialog.dart';
+import 'package:mobile/widgets/common/vibester_confirm.dart';
 import 'package:provider/provider.dart';
 
 /// Confirma e exclui uma publicação do próprio usuário.
@@ -26,41 +25,16 @@ Future<bool> confirmAndDeletePost(
   // próprio cartão que abriu este fluxo.
   final feed = context.read<PublicationListProvider>();
   final messenger = ScaffoldMessenger.of(context);
-  final colors = context.colors;
-  final type = context.typography;
 
-  final confirmar = await showVibesterDialog<bool>(
-    context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: colors.surfaceRaised,
-      title: Text(
-        'Excluir publicação',
-        style: type.titleLarge.copyWith(color: colors.textPrimary),
-      ),
-      content: Text(
-        'Ela some do seu perfil e do feed. Não dá pra desfazer.',
-        style: type.bodyMedium.copyWith(color: colors.textSecondary),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, false),
-          child: Text(
-            'Cancelar',
-            style: type.titleSmall.copyWith(color: colors.textMuted),
-          ),
-        ),
-        TextButton(
-          onPressed: () => Navigator.pop(ctx, true),
-          child: Text(
-            'Excluir',
-            style: type.titleSmall.copyWith(color: colors.error),
-          ),
-        ),
-      ],
-    ),
+  final confirmar = await showVibesterConfirm(
+    context,
+    title: 'Excluir publicação?',
+    message: 'Ela some do seu perfil e do feed. Não dá pra desfazer.',
+    confirmLabel: 'Excluir',
+    destructive: true,
   );
 
-  if (confirmar != true) return false;
+  if (!confirmar) return false;
 
   HapticFeedback.mediumImpact();
 

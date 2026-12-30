@@ -1,20 +1,24 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 /// Cabeçalho de tela secundária.
 ///
 /// Substitui o `AppBar` nas telas internas. Um `AppBar` centraliza um título
 /// pequeno numa barra de altura fixa e desperdiça a faixa mais nobre da tela;
-/// aqui o título é editorial (grande, alinhado à esquerda, com a linha de
-/// sistema em DM Mono acima), e o voltar é um alvo quadrado de 44px no canto,
-/// alinhado com a margem do conteúdo.
+/// aqui o título ocupa a largura inteira — a letra alarga ou estreita para
+/// isso (ver [FitText]) — e o voltar é um alvo de 44px no canto, alinhado com
+/// a margem do conteúdo.
 class ScreenHeader extends StatelessWidget {
+  /// Título em caixa normal; a maiúscula é da tipografia. Use `\n` para
+  /// decidir onde quebrar um título de duas palavras longas.
   final String title;
 
-  /// Linha de contexto acima do título (DM Mono, caixa alta).
-  final String? eyebrow;
+  /// Uma frase abaixo do título, só quando ela acrescenta algo que o título
+  /// não diz. Sem ponto final quando é uma frase só.
+  final String? subtitle;
 
   /// Exibe o botão de voltar. Desligue em tela raiz de destino.
   final bool showBack;
@@ -28,10 +32,10 @@ class ScreenHeader extends StatelessWidget {
   const ScreenHeader({
     super.key,
     required this.title,
-    this.eyebrow,
+    this.subtitle,
     this.showBack = true,
     this.action,
-    this.bottomSpacing = AppSpacing.lg,
+    this.bottomSpacing = AppSpacing.xl,
   });
 
   @override
@@ -47,7 +51,7 @@ class ScreenHeader extends StatelessWidget {
         bottomSpacing,
       ),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (showBack || action != null)
             Row(
@@ -57,18 +61,25 @@ class ScreenHeader extends StatelessWidget {
                 ?action,
               ],
             ),
-          const SizedBox(height: AppSpacing.md),
-          if (eyebrow != null) ...[
-            Text(
-              eyebrow!.toUpperCase(),
-              style: type.monoEyebrow.copyWith(color: colors.ambar),
+          const SizedBox(height: AppSpacing.lg),
+          Semantics(
+            header: true,
+            child: FitText(
+              title,
+              fill: true,
+              maxLines: 2,
+              // Título de tela pede uma linha: estreita mais antes de quebrar.
+              comfortWidth: 66,
+              style: type.displayLarge.copyWith(color: colors.textPrimary),
             ),
-            const SizedBox(height: AppSpacing.sm),
-          ],
-          Text(
-            title,
-            style: type.displayLarge.copyWith(color: colors.textPrimary),
           ),
+          if (subtitle != null) ...[
+            const SizedBox(height: AppSpacing.sm),
+            Text(
+              subtitle!,
+              style: type.bodyMedium.copyWith(color: colors.textSecondary),
+            ),
+          ],
         ],
       ),
     );
@@ -102,7 +113,7 @@ class VibesterBackButton extends StatelessWidget {
           ),
           child: Icon(
             Icons.arrow_back_rounded,
-            size: 20,
+            size: 22,
             color: colors.textPrimary,
           ),
         ),

@@ -4,6 +4,8 @@ import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/providers/place/place_list_provider.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_search_field.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
@@ -55,7 +57,7 @@ class _LocationPickerState extends State<LocationPicker> {
           (p) =>
               query.isEmpty ||
               removeDiacritics(p.nome.toLowerCase()).contains(query) ||
-              removeDiacritics(p.categoria.toLowerCase()).contains(query),
+              categoryMatches(p.categoria, query),
         )
         .toList();
 
@@ -78,10 +80,11 @@ class _LocationPickerState extends State<LocationPicker> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'ONDE FOI?',
-                    style: context.typography.monoEyebrow.copyWith(
-                      color: colors.ambar,
+                  FitText(
+                    'Onde foi?',
+                    maxLines: 2,
+                    style: context.typography.headlineLarge.copyWith(
+                      color: colors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
@@ -99,9 +102,10 @@ class _LocationPickerState extends State<LocationPicker> {
                       padding: const EdgeInsets.all(AppSpacing.xxl),
                       child: Center(
                         child: Text(
-                          'NENHUM LUGAR ENCONTRADO',
-                          style: context.typography.monoSmall.copyWith(
-                            color: colors.textDisabled,
+                          'Nenhum lugar encontrado.',
+                          textAlign: TextAlign.center,
+                          style: context.typography.bodyMedium.copyWith(
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -139,21 +143,20 @@ class _LocationPickerState extends State<LocationPicker> {
                                     crossAxisAlignment:
                                         CrossAxisAlignment.start,
                                     children: [
-                                      Text(
+                                      FitText(
                                         place.nome,
-                                        maxLines: 1,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: context.typography.titleMedium
+                                        style: context.typography.headlineSmall
                                             .copyWith(
                                               color: colors.textPrimary,
                                             ),
                                       ),
+                                      const SizedBox(height: AppSpacing.xxs),
                                       if (place.categoria.isNotEmpty)
                                         Text(
-                                          place.categoria.toUpperCase(),
-                                          style: context.typography.monoMicro
+                                          categoryLabel(place.categoria),
+                                          style: context.typography.meta
                                               .copyWith(
-                                                color: colors.textMuted,
+                                                color: colors.textSecondary,
                                               ),
                                         ),
                                     ],

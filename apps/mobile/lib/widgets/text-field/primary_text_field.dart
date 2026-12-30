@@ -6,10 +6,9 @@ import 'package:mobile/theme/theme_extensions.dart';
 
 /// Campo de formulário do Vibester.
 ///
-/// O rótulo fica **fora** da caixa, em DM Mono e caixa alta, em vez de flutuar
-/// por cima da borda: num formulário curto isso lê mais rápido, não some
-/// quando o campo está preenchido, e mantém a mesma voz de "sistema" das
-/// etiquetas do resto do app.
+/// O rótulo fica **fora** da caixa, em caixa normal, em vez de flutuar por
+/// cima da borda: num formulário curto isso lê mais rápido e não some quando
+/// o campo está preenchido.
 ///
 /// A caixa comunica estado por forma e cor: fio de 1px em repouso, contorno
 /// âmbar no foco, contorno vermelho quando há erro. O erro aparece abaixo,
@@ -112,13 +111,9 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              widget.label.toUpperCase(),
-              style: type.monoMicro.copyWith(
-                color: hasError
-                    ? colors.error
-                    : _focused
-                    ? colors.ambar
-                    : colors.textMuted,
+              widget.label,
+              style: type.labelLarge.copyWith(
+                color: hasError ? colors.error : colors.textPrimary,
               ),
             ),
             const SizedBox(height: AppSpacing.sm),
@@ -147,8 +142,8 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                       padding: const EdgeInsets.only(left: AppSpacing.md),
                       child: Icon(
                         widget.icon,
-                        size: 19,
-                        color: _focused ? colors.ambar : colors.textDisabled,
+                        size: 22,
+                        color: _focused ? colors.ambar : colors.textMuted,
                       ),
                     ),
                   Expanded(
@@ -162,7 +157,10 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                       inputFormatters: widget.inputFormatters,
                       maxLines: widget.obscure ? 1 : widget.maxLines,
                       cursorColor: colors.ambar,
-                      style: type.bodyLarge.copyWith(color: colors.textPrimary),
+                      style: type.bodyLarge.copyWith(
+                        color: colors.textPrimary,
+                        fontWeight: FontWeight.w500,
+                      ),
                       onChanged: (value) {
                         _edited = true;
                         state.didChange(value);
@@ -172,8 +170,9 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                       onSubmitted: widget.onSubmitted,
                       decoration: InputDecoration(
                         hintText: widget.hint,
+                        hintMaxLines: 2,
                         hintStyle: type.bodyLarge.copyWith(
-                          color: colors.textDisabled,
+                          color: colors.textMuted,
                         ),
                         border: InputBorder.none,
                         isDense: true,
@@ -198,8 +197,8 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                             _hidden
                                 ? Icons.visibility_outlined
                                 : Icons.visibility_off_outlined,
-                            size: 19,
-                            color: colors.textMuted,
+                            size: 22,
+                            color: colors.textSecondary,
                           ),
                         ),
                       ),
@@ -219,7 +218,7 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                         children: [
                           Icon(
                             Icons.error_outline_rounded,
-                            size: 13,
+                            size: 18,
                             color: colors.error,
                           ),
                           const SizedBox(width: AppSpacing.xs + 2),
@@ -228,6 +227,7 @@ class _PrimaryTextFieldState extends State<PrimaryTextField> {
                               state.errorText!,
                               style: type.bodySmall.copyWith(
                                 color: colors.error,
+                                fontWeight: FontWeight.w600,
                               ),
                             ),
                           ),

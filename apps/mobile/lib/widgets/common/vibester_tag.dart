@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:mobile/theme/app_colors.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 
@@ -11,18 +12,20 @@ enum TagTone {
   /// Sobre superfície: contorno fino, texto apagado. Metadado silencioso.
   outline,
 
-  /// Marca: preenchida em `ambar`. Categoria/atributo que o usuário escolheu.
+  /// Marca: preenchida em `ambar`. "Começa em 2h".
   brand,
 
-  /// Urgente: preenchida em `brasa`. "AGORA", "HOJE", "ÚLTIMAS".
+  /// Acontecendo agora: preenchida em `brasa`. Só "Rolando" — o laranja escuro
+  /// quer dizer agora, então nada que ainda vai começar usa esta.
   live,
 }
 
 /// **Tag → contexto.**
 ///
-/// A etiqueta de sistema do Vibester: sempre DM Mono, sempre caixa alta,
-/// sempre curta. Carrega data, hora, distância, categoria, preço, movimento —
-/// a informação que o usuário lê *depois* de decidir olhar o card.
+/// A etiqueta de informação do Vibester: Inter em caixa normal, sempre curta.
+/// Carrega data, hora, distância, categoria, preço, movimento — a informação
+/// que o usuário lê *depois* de decidir olhar o card. O texto sai como veio:
+/// quem chama escreve em caixa normal ('Balada', '850 m').
 ///
 /// Diferente de `StickerTag` (torta, com sombra dura, uma por composição),
 /// esta é reta e silenciosa: pode aparecer em série sem poluir.
@@ -53,11 +56,15 @@ class VibesterTag extends StatelessWidget {
       Color? borderColor,
     ) = switch (tone) {
       TagTone.onPhoto => (
-        colors.scrim.withValues(alpha: 0.55),
+        AppColors.ink.withValues(alpha: 0.78),
         Colors.white,
         null,
       ),
-      TagTone.outline => (Colors.transparent, colors.textMuted, colors.outline),
+      TagTone.outline => (
+        Colors.transparent,
+        colors.textSecondary,
+        colors.outline,
+      ),
       TagTone.brand => (colors.ambar, colors.onAmbar, null),
       TagTone.live => (colors.live, colors.onFill(colors.live), null),
     };
@@ -65,9 +72,9 @@ class VibesterTag extends StatelessWidget {
     final dot = dotColor ?? (tone == TagTone.live ? foreground : null);
 
     return Container(
-      padding: EdgeInsets.symmetric(
-        horizontal: AppSpacing.sm,
-        vertical: AppSpacing.xs + 1,
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm + 1,
+        vertical: AppSpacing.xs + 2,
       ),
       decoration: BoxDecoration(
         color: background,
@@ -81,19 +88,23 @@ class VibesterTag extends StatelessWidget {
         children: [
           if (dot != null) ...[
             Container(
-              width: 5,
-              height: 5,
+              width: 7,
+              height: 7,
               decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
             ),
-            const SizedBox(width: AppSpacing.xs + 1),
+            const SizedBox(width: AppSpacing.xs + 2),
           ],
           if (icon != null) ...[
-            Icon(icon, size: 11, color: foreground),
+            Icon(icon, size: 15, color: foreground),
             const SizedBox(width: AppSpacing.xs + 1),
           ],
-          Text(
-            label.toUpperCase(),
-            style: context.typography.monoTag.copyWith(color: foreground),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: context.typography.labelSmall.copyWith(color: foreground),
+            ),
           ),
         ],
       ),

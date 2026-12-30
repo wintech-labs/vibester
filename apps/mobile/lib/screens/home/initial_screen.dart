@@ -4,6 +4,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/external_links.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/legal_link.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/graffiti/scribble_mark.dart';
@@ -22,16 +23,15 @@ import 'package:mobile/widgets/motion/word_reveal_text.dart';
 ///   dois botões de 60px + 100px de respiro), que estoura em tela pequena.
 ///   Agora rola quando não cabe e o respiro é elástico.
 ///
-/// Visualmente é um cartaz: manchete gigante entrando palavra por palavra,
+/// Visualmente é um cartaz: manchete gigante, a segunda linha entrando,
 /// mancha de spray atrás, grão por cima de tudo, e as duas ações no rodapé,
 /// na zona do polegar.
 class InitialScreen extends StatelessWidget {
   /// Logotipo com o "STER" em branco, para o papel escuro.
   static const _logo = 'assets/img/logo/tipografia.png';
 
-  /// Versão fria: o degradê percorre `ambar` -> `brasa` da paleta clara e o
-  /// "STER" é preto. No papel claro o branco do original desapareceria.
-  static const _logoLight = 'assets/img/logo/tipografia.png';
+  /// Logotipo com o "STER" em preto: no papel claro o branco desapareceria.
+  static const _logoLight = 'assets/img/logo/tipografia_preto.png';
 
   const InitialScreen({super.key});
 
@@ -71,9 +71,13 @@ class InitialScreen extends StatelessWidget {
                   // flex do Spacer recebe restrição infinita e estoura.
                   child: IntrinsicHeight(
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: AppSpacing.screen,
-                        vertical: AppSpacing.xl,
+                        // Tela baixa: menos respiro nas bordas para as ações
+                        // caberem sem rolar.
+                        vertical: constraints.maxHeight < 600
+                            ? AppSpacing.lg
+                            : AppSpacing.xl,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -85,10 +89,12 @@ class InitialScreen extends StatelessWidget {
                             alignment: Alignment.centerLeft,
                           ),
 
+                          const SizedBox(height: AppSpacing.lg),
                           const Spacer(),
 
-                          Text(
-                            'A CIDADE',
+                          FitText(
+                            'A cidade',
+                            fill: true,
                             style: type.displayHuge.copyWith(
                               color: colors.textPrimary,
                             ),
@@ -97,18 +103,21 @@ class InitialScreen extends StatelessWidget {
                             clipBehavior: Clip.none,
                             children: [
                               WordRevealText(
-                                text: 'TÁ ROLANDO',
+                                text: 'tá rolando',
                                 style: type.displayHuge.copyWith(
-                                  color: colors.ambar,
+                                  color: colors.accentText,
                                 ),
                               ),
+                              // Preso às duas bordas: o risco acompanha a
+                              // largura da linha.
                               Positioned(
                                 left: -6,
-                                bottom: -4,
+                                right: -6,
+                                bottom: -10,
+                                height: 16,
                                 child: ScribbleMark(
                                   shape: ScribbleShape.underline,
                                   color: colors.brasa,
-                                  size: const Size(230, 16),
                                   strokeWidth: 3,
                                 ),
                               ),
@@ -117,13 +126,14 @@ class InitialScreen extends StatelessWidget {
 
                           const SizedBox(height: AppSpacing.xl),
                           Text(
-                            'Bares, baladas, restaurantes e eventos — o que '
+                            'Bares, baladas, restaurantes e eventos. O que '
                             'tá acontecendo agora, perto de você.',
                             style: type.bodyLarge.copyWith(
                               color: colors.textSecondary,
                             ),
                           ),
 
+                          const SizedBox(height: AppSpacing.lg),
                           const Spacer(),
 
                           VibesterButton(
@@ -145,26 +155,27 @@ class InitialScreen extends StatelessWidget {
                           Text.rich(
                             textAlign: TextAlign.center,
                             TextSpan(
-                              style: type.monoMicro.copyWith(
-                                color: colors.textDisabled,
+                              style: type.bodySmall.copyWith(
+                                color: colors.textMuted,
                               ),
                               children: [
                                 const TextSpan(
-                                  text: 'AO CONTINUAR VOCÊ ACEITA OS ',
+                                  text: 'Ao continuar você aceita os ',
                                 ),
                                 LegalLink.span(
                                   context,
-                                  label: 'TERMOS DE USO',
+                                  label: 'Termos de Uso',
                                   uri: ExternalLinks.terms,
-                                  style: type.monoMicro,
+                                  style: type.bodySmall,
                                 ),
-                                const TextSpan(text: ' E A '),
+                                const TextSpan(text: ' e a '),
                                 LegalLink.span(
                                   context,
-                                  label: 'POLÍTICA DE PRIVACIDADE',
+                                  label: 'Política de Privacidade',
                                   uri: ExternalLinks.privacy,
-                                  style: type.monoMicro,
+                                  style: type.bodySmall,
                                 ),
+                                const TextSpan(text: '.'),
                               ],
                             ),
                           ),

@@ -17,6 +17,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/media/media_source_sheet.dart';
 
 /// Ponto único de entrada para foto e vídeo no app.
@@ -185,6 +186,7 @@ class MediaFlow {
     }
     await showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       builder: (context) => _PermissionSheet(message: e.message),
     );
   }
@@ -214,7 +216,7 @@ class _PermissionSheet extends StatelessWidget {
 
     return SafeArea(
       top: false,
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           AppSpacing.screen,
           0,
@@ -225,17 +227,24 @@ class _PermissionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Icon(Icons.lock_outline_rounded, color: colors.ambar, size: 28),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: Icon(
+                Icons.lock_outline_rounded,
+                color: colors.ambar,
+                size: 28,
+              ),
+            ),
             const SizedBox(height: AppSpacing.md),
-            Text(
-              message,
-              textAlign: TextAlign.center,
-              style: type.titleMedium.copyWith(color: colors.textPrimary),
+            FitText(
+              // A mensagem é uma frase; aqui ela vira título.
+              message.replaceFirst(RegExp(r'\.$'), ''),
+              maxLines: 3,
+              style: type.headlineLarge.copyWith(color: colors.textPrimary),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'Abre as configurações do aparelho pra permitir o acesso.',
-              textAlign: TextAlign.center,
               style: type.bodyMedium.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xl),

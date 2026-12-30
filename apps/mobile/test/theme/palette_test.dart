@@ -85,9 +85,9 @@ void main() {
   });
 
   group('tema', () {
-    test('usa Outfit como fonte global nos dois modos', () {
-      expect(AppTheme.dark.textTheme.bodyMedium?.fontFamily, 'Outfit');
-      expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Outfit');
+    test('usa Inter como fonte global nos dois modos', () {
+      expect(AppTheme.dark.textTheme.bodyMedium?.fontFamily, 'Inter');
+      expect(AppTheme.light.textTheme.bodyMedium?.fontFamily, 'Inter');
     });
 
     test('expõe AppColors como extensão em cada modo', () {

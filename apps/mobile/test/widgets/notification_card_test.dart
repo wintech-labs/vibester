@@ -1,5 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/notification/notification_model.dart';
+import 'package:mobile/theme/app_typography.dart';
 import 'package:mobile/widgets/cards/notification/notification_card.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 
@@ -83,24 +85,59 @@ void main() {
 
     /// O motivo pode ser longo (vários motivos juntos). Na tela pequena, um
     /// estouro de layout reprova o teste — é o que `pumpComponent` verifica.
+    /// O cartão vive numa lista rolável, então a altura dele é a do texto: o
+    /// motivo tem de aparecer inteiro, no corpo normal.
     for (final entrada in TestScreens.all.entries) {
       testWidgets('nao estoura o layout com motivo longo na tela ${entrada.key}', (
         tester,
       ) async {
         await pumpComponent(
           tester,
-          NotificationCard(
-            notification: _notificacao(
-              tipo: 'post_rejected',
-              conteudo: '$motivo $motivo',
+          SingleChildScrollView(
+            child: NotificationCard(
+              notification: _notificacao(
+                tipo: 'post_rejected',
+                conteudo: '$motivo $motivo',
+              ),
             ),
           ),
           size: entrada.value,
         );
 
         expect(tester.takeException(), isNull);
+
+        final aviso = tester.widget<Text>(
+          find.byWidgetPredicate(
+            (w) =>
+                w is Text &&
+                (w.textSpan?.toPlainText().contains('$motivo $motivo') ?? false),
+          ),
+        );
+        expect(aviso.maxLines, isNull);
+        expect(
+          aviso.textSpan?.style?.fontSize,
+          AppTypography.instance.bodyMedium.fontSize,
+        );
+        expect(
+          tester.getRect(find.byType(NotificationCard)).bottom,
+          greaterThan(tester.getRect(_texto('há 5 min')).bottom),
+        );
       });
     }
+
+    testWidgets('a altura acompanha o texto, nao o espaco em volta', (
+      tester,
+    ) async {
+      await pumpComponent(
+        tester,
+        NotificationCard(notification: _notificacao(tipo: 'follow', atorNome: 'Ana')),
+      );
+
+      expect(
+        tester.getSize(find.byType(NotificationCard)).height,
+        lessThan(TestScreens.medium.height / 4),
+      );
+    });
   });
 
   group('NotificationCard — tipos existentes continuam iguais', () {

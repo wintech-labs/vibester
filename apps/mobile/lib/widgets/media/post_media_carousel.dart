@@ -12,7 +12,8 @@ import 'package:video_player/video_player.dart';
 ///
 /// Foto vira imagem, vídeo vira player (com a capa até o play), na ordem de
 /// `media`. Com mais de um item, o indicador em bolinhas (a atual maior, em
-/// âmbar) e o contador "2/4" em DM Mono, que diz a posição quando há muitas.
+/// âmbar) e o contador "2/4" sobre fundo escuro, que diz a posição quando há
+/// muitas.
 ///
 /// O carrossel não impõe proporção: quem usa põe num `AspectRatio` (4:5 no
 /// feed e no detalhe) e a mídia preenche com `cover`.
@@ -117,6 +118,10 @@ class _PostMediaCarouselState extends State<PostMediaCarousel> {
                   if (!widget.counterOnTop) ...[
                     const SizedBox(width: AppSpacing.sm),
                     _PageCounter(count: media.length, page: _page),
+                    // No vídeo, o botão de som ocupa o canto: o contador fica
+                    // ao lado dele.
+                    if (media[_page].isVideo)
+                      const SizedBox(width: AppSpacing.xxl + AppSpacing.sm),
                   ],
                 ],
               ),
@@ -182,10 +187,20 @@ class _PageCounter extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Text(
-      '${page + 1}/$count',
-      style: context.typography.monoMicro.copyWith(
-        color: colors.onFill(colors.scrim),
+    return Container(
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.sm,
+        vertical: AppSpacing.xs,
+      ),
+      decoration: BoxDecoration(
+        color: colors.scrim.withValues(alpha: 0.6),
+        borderRadius: AppRadius.smAll,
+      ),
+      child: Text(
+        '${page + 1}/$count',
+        style: context.typography.labelMedium.copyWith(
+          color: colors.onFill(colors.scrim),
+        ),
       ),
     );
   }
@@ -489,7 +504,7 @@ class _FeedVideoState extends State<FeedVideo> with WidgetsBindingObserver {
               child: _failed
                   ? _Notice(
                       icon: Icons.refresh_rounded,
-                      text: 'NÃO CARREGOU · TOCA DE NOVO',
+                      text: 'Não carregou. Toca de novo',
                     )
                   : _loading
                   ? SizedBox(
@@ -601,10 +616,12 @@ class _Notice extends StatelessWidget {
         children: [
           Icon(icon, size: 16, color: colors.onFill(colors.scrim)),
           const SizedBox(width: AppSpacing.sm),
-          Text(
-            text,
-            style: context.typography.monoMicro.copyWith(
-              color: colors.onFill(colors.scrim),
+          Flexible(
+            child: Text(
+              text,
+              style: context.typography.labelMedium.copyWith(
+                color: colors.onFill(colors.scrim),
+              ),
             ),
           ),
         ],

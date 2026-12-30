@@ -6,9 +6,9 @@ import 'package:mobile/widgets/indicators/review_indicator.dart';
 /// Avaliação de um estabelecimento.
 ///
 /// Sem cartão em volta: a coluna de avaliações vira uma sequência de blocos
-/// de texto separados por fio, que é como uma página de opiniões se lê. A nota
-/// em estrelas e o tempo ficam na mesma linha do nome, em DM Mono, e o
-/// comentário fica sozinho embaixo — o conteúdo que importa é ele.
+/// de texto separados por fio, que é como uma página de opiniões se lê. O tempo
+/// divide a linha com o nome, as estrelas vêm logo abaixo e o comentário fica
+/// sozinho no fim — o conteúdo que importa é ele.
 class ReviewCard extends StatelessWidget {
   final String nomeUsuario;
   final double avaliacao;
@@ -48,8 +48,8 @@ class ReviewCard extends StatelessWidget {
                 ),
               ),
               Text(
-                tempo.toUpperCase(),
-                style: type.monoMicro.copyWith(color: colors.textDisabled),
+                tempo,
+                style: type.meta.copyWith(color: colors.textMuted),
               ),
             ],
           ),

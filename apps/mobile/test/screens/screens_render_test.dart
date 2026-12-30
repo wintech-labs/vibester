@@ -126,7 +126,7 @@ void main() {
 
       // Não existe mais campo de nome: o primeiro campo é o de usuário.
       expect(find.text('NOME'), findsNothing);
-      expect(find.text('NOME DE USUÁRIO'), findsOneWidget);
+      expect(find.text('Nome de usuário'), findsOneWidget);
 
       final campos = find.byType(EditableText);
       await tester.enterText(campos.at(0), '@João Côrtes');
@@ -135,7 +135,10 @@ void main() {
       // O @ digitado some, o texto sai minúsculo e sem acento, e a prévia
       // mostra o @ que o app coloca.
       expect(find.text('joao cortes'), findsOneWidget);
-      expect(find.text('SEU USUÁRIO VAI SER  @joaocortes'), findsOneWidget);
+      expect(
+        find.textContaining('Seu usuário vai ser @joaocortes'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -198,7 +201,7 @@ void main() {
         size: TestScreens.small,
         user: fakeUser(),
       );
-      expect(find.text('SEGUIDORES'), findsOneWidget);
+      expect(find.text('Seguidores'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -217,7 +220,7 @@ void main() {
         user: fakeUser(),
       );
       expect(find.text('Bar do Zé'), findsOneWidget);
-      expect(find.text('1 DE 2'), findsOneWidget);
+      expect(find.text('1 de 2'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 
@@ -230,7 +233,7 @@ void main() {
         size: TestScreens.small,
         user: fakeUser(),
       );
-      expect(find.text('SEM FOTOS'), findsOneWidget);
+      expect(find.text('Sem fotos'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
 

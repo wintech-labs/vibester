@@ -21,13 +21,10 @@ enum OnboardingVisual {
 
 /// Uma página do onboarding.
 class OnboardingSlide {
-  /// Linha curta em DM Mono acima da manchete ("01 — O CORRE").
-  final String eyebrow;
-
-  /// Linhas da manchete em caixa alta, na ordem. A última sai em âmbar.
+  /// Linhas da manchete, na ordem, em caixa normal. A última sai em âmbar.
   ///
   /// Quebra manual, não automática: a manchete é um cartaz, e onde a linha
-  /// quebra faz parte da frase. Cada linha encolhe sozinha se não couber.
+  /// quebra faz parte da frase. Cada linha se ajusta sozinha à largura.
   final List<String> headline;
 
   /// Texto de apoio — uma ou duas frases.
@@ -39,7 +36,6 @@ class OnboardingSlide {
   final OnboardingVisual visual;
 
   const OnboardingSlide({
-    required this.eyebrow,
     required this.headline,
     required this.body,
     required this.cta,

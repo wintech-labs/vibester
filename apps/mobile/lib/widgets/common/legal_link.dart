@@ -30,11 +30,13 @@ class LegalLink {
           onTap: () => ExternalLinks.open(context, uri),
           child: Text(
             label,
+            // O parágrafo já amplia o `WidgetSpan` junto com a frase.
+            textScaler: TextScaler.noScaling,
             style: style.copyWith(
-              color: colors.ambar,
+              color: colors.accentText,
               fontWeight: FontWeight.w700,
               decoration: TextDecoration.underline,
-              decorationColor: colors.ambar,
+              decorationColor: colors.accentText,
             ),
           ),
         ),

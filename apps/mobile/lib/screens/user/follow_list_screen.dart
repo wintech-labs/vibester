@@ -6,16 +6,16 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/widgets/cards/users/user_row.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
-import 'package:mobile/widgets/common/vibester_chip.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
+import 'package:mobile/widgets/common/vibester_tabs.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
 import 'package:provider/provider.dart';
 
 /// Qual lado da relação a tela está mostrando.
 enum FollowTab {
-  seguidores('SEGUIDORES'),
-  seguindo('SEGUINDO');
+  seguidores('Seguidores'),
+  seguindo('Seguindo');
 
   const FollowTab(this.label);
 
@@ -23,7 +23,7 @@ enum FollowTab {
 }
 
 /// Argumentos da rota. Os totais vêm dos contadores que o usuário acabou de
-/// tocar — são o dado real do perfil, então aparecem no chip sem custo de
+/// tocar — são o dado real do perfil, então aparecem na aba sem custo de
 /// rede; `null` quando quem abriu não os tem.
 class FollowListArgs {
   final String accountId;
@@ -120,22 +120,17 @@ class _FollowListScreenState extends State<FollowListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ScreenHeader(
-              title: titulo == null || titulo.isEmpty ? 'Pessoas' : titulo,
-              eyebrow: 'CONEXÕES',
+              title: 'Conexões',
+              subtitle: titulo == null || titulo.isEmpty ? null : titulo,
               bottomSpacing: AppSpacing.sm,
             ),
-            // Régua rolável, não uma Row fixa: com o total ao lado do rótulo,
-            // "SEGUIDORES" e "SEGUINDO" não cabem lado a lado em tela estreita.
-            VibesterChipRail(
-              children: [
+            VibesterTabs(
+              tabs: [
                 for (final tab in FollowTab.values)
-                  VibesterChip(
-                    label: tab.label,
-                    selected: tab == _tab,
-                    count: _total(tab),
-                    onTap: () => _selecionar(tab),
-                  ),
+                  VibesterTab(tab.label, count: _total(tab)),
               ],
+              selected: _tab.index,
+              onSelected: (i) => _selecionar(FollowTab.values[i]),
             ),
             const SizedBox(height: AppSpacing.sm),
             Expanded(
@@ -277,12 +272,12 @@ class _FollowListState extends State<_FollowList> {
     FollowTab.seguidores =>
       'Quando alguém começar a seguir, aparece aqui.',
     FollowTab.seguindo =>
-      'Ninguém seguido ainda. Procure gente em EXPLORAR.',
+      'Ninguém seguido ainda. Procure gente na Busca.',
   };
 
   /// Estado vazio ou de erro dentro de um rolável: puxar para atualizar
   /// continua funcionando, e o bloco não estoura em tela baixa — abaixo do
-  /// cabeçalho e dos chips sobra pouca altura num aparelho pequeno.
+  /// cabeçalho e das abas sobra pouca altura num aparelho pequeno.
   Widget _estado(BuildContext context, Widget filho) {
     final colors = context.colors;
 
@@ -332,7 +327,7 @@ class _FollowListState extends State<_FollowList> {
       return _estado(
         context,
         VibesterState(
-          headline: 'NINGUÉM AQUI',
+          headline: 'Ninguém aqui',
           message: _mensagemVazia,
           icon: Icons.person_search_outlined,
         ),

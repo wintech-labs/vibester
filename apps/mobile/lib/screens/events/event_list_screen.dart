@@ -6,6 +6,7 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
+import 'package:mobile/widgets/common/block_title.dart';
 import 'package:mobile/widgets/common/screen_header.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
@@ -26,7 +27,7 @@ import 'package:provider/provider.dart';
 /// Por isso o cabeçalho é opcional: dentro de uma aba, um título de tela
 /// repetiria o que a aba já disse.
 ///
-/// A lista é agrupada por dia, com a data como marcador em DM Mono: numa
+/// A lista é agrupada por dia, cada grupo aberto por um título de bloco: numa
 /// agenda, o que o usuário procura primeiro é o dia, não o nome do evento.
 class EventListScreen extends StatefulWidget {
   final bool showHeader;
@@ -129,7 +130,7 @@ class _EventListScreenState extends State<EventListScreen> {
                 children: [
                   const ScreenHeader(
                     title: 'A agenda',
-                    eyebrow: 'TUDO QUE VEM POR AÍ',
+                    subtitle: 'Tudo que vem por aí',
                   ),
                   Expanded(child: body),
                 ],
@@ -189,23 +190,15 @@ class _EventListScreenState extends State<EventListScreen> {
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
-        AppSpacing.lg,
+        0,
         AppSpacing.screen,
         AppSpacing.dockGap,
       ),
       children: [
         for (final entry in grouped.entries) ...[
           Padding(
-            padding: const EdgeInsets.only(
-              top: AppSpacing.lg,
-              bottom: AppSpacing.sm,
-            ),
-            child: Text(
-              entry.key,
-              style: context.typography.monoEyebrow.copyWith(
-                color: context.colors.ambar,
-              ),
-            ),
+            padding: const EdgeInsets.only(top: AppSpacing.lg),
+            child: BlockTitle(entry.key),
           ),
           for (final (i, event) in entry.value.indexed)
             StaggeredEntrance(
@@ -214,6 +207,7 @@ class _EventListScreenState extends State<EventListScreen> {
                 event: event,
                 variant: EventCardVariant.wide,
                 hero: false,
+                dayShownAbove: true,
               ),
             ),
         ],

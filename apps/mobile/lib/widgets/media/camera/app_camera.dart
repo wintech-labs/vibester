@@ -12,6 +12,7 @@ import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/clock_format.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/media/camera/camera_session.dart';
 import 'package:mobile/widgets/media/media_controls.dart';
@@ -32,7 +33,7 @@ class AppCamera extends StatefulWidget {
   final ValueChanged<PickedMedia> onCapture;
   final VoidCallback onClose;
 
-  /// Libera o modo vídeo (seletor FOTO · VÍDEO no topo).
+  /// Libera o modo vídeo (seletor Foto · Vídeo no topo).
   final bool allowVideo;
 
   /// A gravação para sozinha aqui.
@@ -386,11 +387,11 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
                       },
                     )
                   : Text(
-                      'FOTO',
+                      'Foto',
                       key: const ValueKey('photo'),
                       textAlign: TextAlign.center,
-                      style: context.typography.monoEyebrow.copyWith(
-                        color: context.colors.textMuted,
+                      style: context.typography.labelLarge.copyWith(
+                        color: context.colors.textPrimary,
                       ),
                     ),
             ),
@@ -478,7 +479,9 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
     final status = _session.status;
 
     final (Key key, Widget child) = switch (status) {
-      CameraStatus.ready || CameraStatus.capturing when controller != null => (
+      CameraStatus.ready ||
+      CameraStatus.capturing ||
+      CameraStatus.recording when controller != null => (
         const ValueKey('preview'),
         _livePreview(context, controller),
       ),
@@ -600,8 +603,8 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
                             borderRadius: AppRadius.pillAll,
                           ),
                           child: Text(
-                            '${_session.zoom.toStringAsFixed(1)}×',
-                            style: context.typography.monoSmall.copyWith(
+                            '${_session.zoom.toStringAsFixed(1).replaceAll('.', ',')}×',
+                            style: context.typography.labelLarge.copyWith(
                               color: colors.textPrimary,
                             ),
                           ),
@@ -703,10 +706,16 @@ class _CameraLoading extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.md),
-                  Text(
-                    'ABRINDO A CÂMERA',
-                    style: context.typography.monoMicro.copyWith(
-                      color: colors.textMuted,
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.lg,
+                    ),
+                    child: Text(
+                      'Abrindo a câmera',
+                      textAlign: TextAlign.center,
+                      style: context.typography.bodyMedium.copyWith(
+                        color: colors.textSecondary,
+                      ),
                     ),
                   ),
                 ],
@@ -761,10 +770,14 @@ class _CameraNotice extends StatelessWidget {
           children: [
             Icon(icon, size: 32, color: accent),
             const SizedBox(height: AppSpacing.lg),
-            Text(
-              headline.toUpperCase(),
-              textAlign: TextAlign.center,
-              style: type.headlineSmall.copyWith(color: colors.textPrimary),
+            SizedBox(
+              width: double.infinity,
+              child: FitText(
+                headline,
+                maxLines: 2,
+                textAlign: TextAlign.center,
+                style: type.displayMedium.copyWith(color: colors.textPrimary),
+              ),
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
@@ -789,7 +802,7 @@ class _CameraNotice extends StatelessWidget {
   }
 }
 
-/// FOTO · VÍDEO — o modo ativo em texto cheio com um ponto âmbar embaixo.
+/// Foto · Vídeo — o modo ativo em texto cheio com um ponto âmbar embaixo.
 class _ModeSwitch extends StatelessWidget {
   final CaptureMode mode;
   final bool enabled;
@@ -808,13 +821,13 @@ class _ModeSwitch extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         _ModeOption(
-          label: 'FOTO',
+          label: 'Foto',
           selected: mode == CaptureMode.photo,
           onTap: enabled ? () => onChanged(CaptureMode.photo) : null,
         ),
         const SizedBox(width: AppSpacing.xs),
         _ModeOption(
-          label: 'VÍDEO',
+          label: 'Vídeo',
           selected: mode == CaptureMode.video,
           onTap: enabled ? () => onChanged(CaptureMode.video) : null,
         ),
@@ -854,7 +867,7 @@ class _ModeOption extends StatelessWidget {
             children: [
               AnimatedDefaultTextStyle(
                 duration: micro,
-                style: context.typography.monoEyebrow.copyWith(
+                style: context.typography.labelLarge.copyWith(
                   color: selected ? colors.textPrimary : colors.textMuted,
                 ),
                 child: Text(label),
@@ -914,10 +927,12 @@ class _RecordingClock extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: AppSpacing.sm),
-              Text(
-                '${formatClock(elapsed)} / ${formatClock(max)}',
-                style: context.typography.monoSmall.copyWith(
-                  color: colors.onBrasa,
+              Flexible(
+                child: FitText(
+                  '${formatClock(elapsed)} / ${formatClock(max)}',
+                  style: context.typography.number.copyWith(
+                    color: colors.onBrasa,
+                  ),
                 ),
               ),
             ],

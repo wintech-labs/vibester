@@ -1,6 +1,19 @@
 import 'package:geolocator/geolocator.dart';
 
 class LocationService {
+  /// Com a permissão negada de vez, ou o GPS desligado, o sistema não pergunta
+  /// de novo: só os ajustes do aparelho resolvem. Devolve se os abriu.
+  Future<bool> openSettingsIfBlocked() async {
+    if (!await Geolocator.isLocationServiceEnabled()) {
+      return Geolocator.openLocationSettings();
+    }
+    if (await Geolocator.checkPermission() ==
+        LocationPermission.deniedForever) {
+      return Geolocator.openAppSettings();
+    }
+    return false;
+  }
+
   Future<Position> getCurrentPosition() async {
     final servicoAtivado = await Geolocator.isLocationServiceEnabled();
     if (!servicoAtivado) {

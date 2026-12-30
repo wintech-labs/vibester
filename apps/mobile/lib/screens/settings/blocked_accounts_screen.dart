@@ -107,7 +107,6 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
               const SliverToBoxAdapter(
                 child: ScreenHeader(
                   title: 'Contas\nbloqueadas',
-                  eyebrow: 'PRIVACIDADE',
                 ),
               ),
               if (_carregando)
@@ -185,6 +184,43 @@ class _BlockedRow extends StatelessWidget {
     final type = context.typography;
     final handle = formatHandle(perfil.nomeUsuario);
 
+    final avatar = ClipOval(
+      child: SizedBox(
+        width: 52,
+        height: 52,
+        child: VibesterImage(
+          source: perfil.fotoPerfil,
+          placeholderIcon: Icons.person_outline_rounded,
+        ),
+      ),
+    );
+
+    final identidade = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          perfil.nome.isEmpty ? 'Perfil sem nome' : perfil.nome,
+          style: type.titleMedium.copyWith(color: colors.textPrimary),
+        ),
+        if (handle.isNotEmpty) ...[
+          const SizedBox(height: 2),
+          Text(
+            handle,
+            style: type.meta.copyWith(color: colors.textSecondary),
+          ),
+        ],
+      ],
+    );
+
+    final botao = VibesterButton(
+      label: 'Desbloquear',
+      variant: VibesterButtonVariant.outline,
+      compact: true,
+      expand: false,
+      state: loading ? VibesterButtonState.loading : VibesterButtonState.idle,
+      onPressed: onUnblock,
+    );
+
     return Container(
       padding: const EdgeInsets.symmetric(
         horizontal: AppSpacing.screen,
@@ -195,45 +231,22 @@ class _BlockedRow extends StatelessWidget {
       ),
       child: Row(
         children: [
-          ClipOval(
-            child: SizedBox(
-              width: 44,
-              height: 44,
-              child: VibesterImage(
-                source: perfil.fotoPerfil,
-                placeholderIcon: Icons.person_outline_rounded,
-              ),
-            ),
-          ),
+          avatar,
           const SizedBox(width: AppSpacing.md),
+          // Quando nome e botão não cabem lado a lado (nome comprido, tela
+          // estreita, fonte aumentada), o botão desce em vez de cortar o nome.
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            child: Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: AppSpacing.sm,
+              runSpacing: AppSpacing.sm,
               children: [
-                Text(
-                  perfil.nome.isEmpty ? 'Perfil sem nome' : perfil.nome,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: type.titleSmall.copyWith(color: colors.textPrimary),
-                ),
-                if (handle.isNotEmpty)
-                  Text(
-                    handle,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.monoSmall.copyWith(color: colors.textMuted),
-                  ),
+                identidade,
+                // O `Row` mantém o botão na largura do rótulo.
+                Row(mainAxisSize: MainAxisSize.min, children: [botao]),
               ],
             ),
-          ),
-          const SizedBox(width: AppSpacing.sm),
-          VibesterButton(
-            label: 'Desbloquear',
-            variant: VibesterButtonVariant.outline,
-            compact: true,
-            expand: false,
-            state: loading ? VibesterButtonState.loading : VibesterButtonState.idle,
-            onPressed: onUnblock,
           ),
         ],
       ),

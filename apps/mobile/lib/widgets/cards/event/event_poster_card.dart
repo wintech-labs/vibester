@@ -4,12 +4,15 @@ import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/utils/hero_tags.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/graffiti/grain.dart';
 import 'package:mobile/widgets/graffiti/sticker_tag.dart';
+import 'package:mobile/widgets/graffiti/torn_edge.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 /// Contexto em que o card aparece. Um componente, quatro composições — em
@@ -50,14 +53,16 @@ enum EventCardVariant {
 ///
 /// **Cor e moldura.** O card tem moldura de acento — `brasa` quando o evento
 /// está rolando, `ambar` no resto — e um véu da mesma cor subindo da base da
-/// foto (`AppColors.photoTint`), por cima do scrim preto. O metadado embaixo
-/// e a etiqueta de categoria em cima usam esse mesmo acento: um card com foto
+/// foto (`AppColors.photoTint`), por cima do scrim preto: um card com foto
 /// escura continua sendo um objeto colorido na tela, não um retângulo cinza.
 /// Não há sombra nem halo por baixo: quem separa o card do fundo é a moldura.
 ///
-/// **Legenda.** Categoria e título em caixa alta, e a linha de metadado traz
-/// só hora e local — sem data. Quando o evento é hoje ou está rolando, quem
-/// diz isso é o selo colado no topo.
+/// **Legenda.** O nome do rolê enche a largura do cartaz ([FitText]), e a
+/// linha acima traz só hora e local. Quem diz o dia é o adesivo colado no
+/// topo: "Rolando agora", "Hoje" ou, em papel, "Qua 30".
+///
+/// **Rasgo.** [torn] termina a foto num rasgo de papel ([TornEdge]) no lugar
+/// da moldura. É opcional e desligado por padrão: hoje só o EXPLORAR liga.
 class EventPosterCard extends StatelessWidget {
   final EventModel event;
   final EventCardVariant variant;
@@ -73,6 +78,13 @@ class EventPosterCard extends StatelessWidget {
   /// mesma tag na mesma rota quebram a transição).
   final bool hero;
 
+  /// Termina a foto num rasgo de papel — ver a nota de **Rasgo** na classe.
+  final bool torn;
+
+  /// A lista já abre cada dia com um título (a agenda): na variante `wide`, a
+  /// coluna da esquerda traz a hora em vez de repetir a data.
+  final bool dayShownAbove;
+
   const EventPosterCard({
     super.key,
     required this.event,
@@ -80,6 +92,8 @@ class EventPosterCard extends StatelessWidget {
     this.width,
     this.onTap,
     this.hero = true,
+    this.torn = false,
+    this.dayShownAbove = false,
   });
 
   /// Raio igual nas quatro quinas — ver a nota de **Forma** na classe.
@@ -114,6 +128,18 @@ class EventPosterCard extends StatelessWidget {
   static const _thumbCornerRadius = BorderRadius.all(
     Radius.circular(AppRadius.sm),
   );
+
+  /// Lado da miniatura da variante `wide`, e o lado em aparelho estreito,
+  /// onde quem precisa do espaço é o nome.
+  static const _thumbSize = 84.0;
+  static const _thumbSizeNarrow = 64.0;
+
+  /// Teto de aumento de fonte **dentro** do cartaz. A altura dele é fixa pela
+  /// proporção da foto; sem teto, a legenda ampliada cobriria o adesivo.
+  static const _posterTextScale = 1.15;
+
+  /// Semente do rasgo: o mesmo evento rasga sempre igual, e dois vizinhos não.
+  int get _tornSeed => (event.id ?? event.titulo).hashCode & 0xFFFF;
 
   void _open(BuildContext context) {
     if (onTap != null) {
@@ -158,119 +184,132 @@ class EventPosterCard extends StatelessWidget {
     final happening = event.isHappeningNow;
 
     // Acento do card. Um evento rolando agora puxa `brasa` — a cor urgente da
-    // paleta — e o resto puxa `ambar`. É essa cor que aparece na moldura, no
-    // véu sobre a foto e no metadado: três lugares, uma decisão só.
+    // paleta — e o resto puxa `ambar`. É essa cor que aparece na moldura e no
+    // véu sobre a foto.
     final accent = happening ? colors.live : colors.ambar;
 
     // A moldura do card que está rolando é sólida; a dos outros é a mesma cor
     // em meia força. A hierarquia continua de pé mesmo com todo card colorido.
     final frame = happening ? accent : accent.withValues(alpha: 0.55);
 
-    // Sem data na legenda: sobra hora e local. Que dia é hoje o usuário sabe,
-    // e "é hoje / é agora" já está dito pelo selo no topo do cartaz.
+    // Sem data na legenda: quem diz o dia é o adesivo no topo do cartaz.
     final meta = event.metaLine(includeDay: false, includeLocation: large);
 
-    final padding = large ? AppSpacing.md : AppSpacing.sm + 2;
+    final padding = large ? AppSpacing.md + 2 : AppSpacing.sm + 2;
+    final double cardWidth = width ?? (large ? 300 : 190);
+
+    // Só no card grande: no miúdo ela roubaria a linha do título. E "Rolando
+    // agora" num cartaz estreito não deixa espaço para os dois.
+    final showCategory =
+        large && event.categoria.isNotEmpty && (!happening || cardWidth >= 270);
+
+    final art = Stack(
+      fit: StackFit.expand,
+      children: [
+        _image(context),
+
+        // Grão → scrim preto (legibilidade) → véu de cor (marca). O grão é o
+        // que impede a foto de parecer um banner de stock e amarra o card à
+        // textura do resto do app.
+        const Grain(opacity: 0.06, density: 0.4),
+        DecoratedBox(decoration: BoxDecoration(gradient: colors.photoScrim)),
+        DecoratedBox(
+          decoration: BoxDecoration(gradient: colors.photoTint(accent)),
+        ),
+      ],
+    );
 
     return SizedBox(
-      width: width ?? (large ? 300 : 190),
-      child: AspectRatio(
-        aspectRatio: posterAspect,
-        // Sem sombra nem halo: o que separa o cartaz do fundo é a moldura de
-        // acento. Moldura em `foreground` porque um `Border` de fundo ficaria
-        // coberto na metade de dentro pela foto, que é filha e pinta por cima
-        // — aqui ela é a última coisa desenhada e o traço aparece inteiro.
-        child: DecoratedBox(
-          position: DecorationPosition.foreground,
-          decoration: BoxDecoration(
-            borderRadius: _cornerRadius,
-            border: Border.all(color: frame, width: AppStroke.regular),
-          ),
-          child: ClipRRect(
-            borderRadius: _cornerRadius,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                _image(context),
-
-                // Grão → scrim preto (legibilidade) → véu de cor (marca).
-                // O grão é o que impede a foto de parecer um banner de
-                // stock e amarra o card à textura do resto do app.
-                const Grain(opacity: 0.06, density: 0.4),
+      width: cardWidth,
+      child: MediaQuery.withClampedTextScaling(
+        maxScaleFactor: _posterTextScale,
+        child: AspectRatio(
+          aspectRatio: posterAspect,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (torn)
+                TornEdge(seed: _tornSeed, child: art)
+              else
+                // Moldura em `foreground` porque um `Border` de fundo ficaria
+                // coberto na metade de dentro pela foto, que é filha e pinta
+                // por cima — aqui ela é a última coisa desenhada e o traço
+                // aparece inteiro.
                 DecoratedBox(
-                  decoration: BoxDecoration(gradient: colors.photoScrim),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(gradient: colors.photoTint(accent)),
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    borderRadius: _cornerRadius,
+                    border: Border.all(color: frame, width: AppStroke.regular),
+                  ),
+                  child: ClipRRect(borderRadius: _cornerRadius, child: art),
                 ),
 
-                // Selo urgente no topo — só quando o horário sustenta. É ele
-                // que carrega "hoje"/"agora" desde que a data saiu da legenda.
-                if (happening)
-                  Positioned(
-                    top: padding,
-                    left: padding,
-                    child: const StickerTag.live(),
-                  )
-                else if (event.isToday)
-                  Positioned(
-                    top: padding,
-                    left: padding,
-                    child: const StickerTag(label: 'HOJE'),
-                  ),
+              // Adesivo urgente e categoria dividem o topo. A linha é uma só
+              // para que um nome de categoria comprido encolha, em vez de
+              // passar por cima do adesivo.
+              Positioned(
+                top: padding,
+                left: padding,
+                right: padding,
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    // Só diz "agora" quando o horário sustenta. Âmbar é
+                    // hoje; outro dia sai em papel, sem disputar atenção.
+                    if (happening)
+                      const StickerTag.live()
+                    else
+                      StickerTag(
+                        label: event.dayLabel,
+                        color: event.isToday ? null : Colors.white,
+                      ),
+                    const SizedBox(width: AppSpacing.sm),
 
-                // Categoria do outro lado do topo, preenchida em `ambar` e em
-                // caixa alta (o `VibesterTag` já faz isso). Só no card grande:
-                // no miúdo ela roubaria a linha do título.
-                if (large && event.categoria.isNotEmpty)
-                  Positioned(
-                    top: padding,
-                    right: padding,
-                    child: VibesterTag(event.categoria, tone: TagTone.brand),
-                  ),
-
-                // Legenda do cartaz: metadado em mono **acima** do título,
-                // não abaixo. É a mesma ordem do `SectionHeader` (eyebrow →
-                // manchete), e é a que funciona quando o card encolhe: a
-                // linha de sistema fica na base fixa da composição e o
-                // título cresce pra cima, em vez de empurrar o metadado
-                // pra fora.
-                Positioned(
-                  left: padding,
-                  right: padding,
-                  bottom: padding,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        meta,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: (large ? type.monoSmall : type.monoMicro)
-                            .copyWith(color: accent),
-                      ),
-                      SizedBox(
-                        height: large ? AppSpacing.xs + 2 : AppSpacing.xs,
-                      ),
-                      Text(
-                        event.titulo.toUpperCase(),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: (large ? type.headlineMedium : type.titleMedium)
-                            .copyWith(
-                              color: Colors.white,
-                              // Caixa alta pede tracking menos apertado: o
-                              // negativo do token foi desenhado pra caixa
-                              // baixa, e em maiúscula ele cola as letras.
-                              letterSpacing: 0,
-                            ),
-                      ),
-                    ],
-                  ),
+                    Expanded(
+                      child: showCategory
+                          ? Align(
+                              alignment: Alignment.topRight,
+                              child: VibesterTag(
+                                categoryLabel(event.categoria),
+                              ),
+                            )
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
                 ),
-              ],
-            ),
+              ),
+
+              // Detalhe **acima** do nome: ele fica numa linha fixa e o nome,
+              // que pode ter duas, cresce sem empurrá-lo para fora.
+              Positioned(
+                left: padding,
+                right: padding,
+                bottom: torn ? padding + AppSpacing.md : padding,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      meta,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: type.meta.copyWith(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    SizedBox(height: large ? AppSpacing.xs + 2 : AppSpacing.xs),
+                    FitText(
+                      event.titulo,
+                      fill: large,
+                      maxLines: 2,
+                      style: (large ? type.poster : type.headlineSmall)
+                          .copyWith(color: Colors.white),
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -284,58 +323,65 @@ class EventPosterCard extends StatelessWidget {
   Widget _buildWide(BuildContext context) {
     final colors = context.colors;
     final type = context.typography;
+    final happening = event.isHappeningNow;
     final countdown = event.countdownLabel;
 
+    final narrow = MediaQuery.sizeOf(context).width < 360;
+    final photo = SizedBox.square(
+      dimension: narrow ? _thumbSizeNarrow : _thumbSize,
+      child: _image(context),
+    );
+
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
-      // `_DateBlock` estica um traço vertical com `CrossAxisAlignment.stretch`
-      // (precisa de uma altura concreta pra se esticar até ela). Fora de um
-      // `ListView`/lista com item de altura fixa, o `Row` recebe altura
-      // infinita do pai (ex.: dentro de um `Column` comum, como a seção
-      // "Essa semana" da Home) e o stretch quebra o layout. `IntrinsicHeight`
-      // resolve isso: mede a altura que o conteúdo realmente precisa (a maior
-      // entre data, texto e miniatura) e usa ela como altura da linha.
-      child: IntrinsicHeight(
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _DateBlock(event: event),
-            const SizedBox(width: AppSpacing.lg),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // Caixa alta como no cartaz: as duas variantes convivem na
-                  // mesma tela (trilho e "Essa semana"), e o nome do rolê tem
-                  // que parecer o mesmo tipo de coisa nas duas.
-                  Text(
-                    event.titulo.toUpperCase(),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.headlineSmall.copyWith(
-                      color: colors.textPrimary,
-                      letterSpacing: 0,
-                    ),
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _DateBlock(event: event, showHour: dayShownAbove),
+          SizedBox(width: dayShownAbove ? AppSpacing.md : AppSpacing.sm),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                FitText(
+                  event.titulo,
+                  maxLines: 2,
+                  style: type.headlineSmall.copyWith(color: colors.textPrimary),
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                Text(
+                  dayShownAbove
+                      ? event.placeLabel
+                      : event.metaLine(includeDay: false),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: type.meta.copyWith(color: colors.textSecondary),
+                ),
+                if (happening) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  const VibesterTag('Rolando', tone: TagTone.live),
+                ] else if (countdown != null) ...[
+                  const SizedBox(height: AppSpacing.sm),
+                  // Em tela estreita com fonte grande ela encolhe: cortada,
+                  // "Começa em…" não diz nada.
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: VibesterTag(countdown, tone: TagTone.brand),
                   ),
-                  const SizedBox(height: AppSpacing.xs + 2),
-                  Text(
-                    [
-                      event.timeLabel,
-                      if (event.localizacao.isNotEmpty)
-                        event.localizacao.toUpperCase(),
-                    ].join('  ·  '),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: type.monoSmall.copyWith(color: colors.textMuted),
-                  ),
-                  if (countdown != null) ...[
-                    const SizedBox(height: AppSpacing.sm),
-                    VibesterTag(countdown, tone: TagTone.live),
-                  ],
                 ],
-              ),
+              ],
             ),
-            const SizedBox(width: AppSpacing.md),
+          ),
+          const SizedBox(width: AppSpacing.md),
+          if (torn)
+            TornEdge(
+              seed: _tornSeed,
+              amplitude: 2.6,
+              feather: 16,
+              topRadius: AppRadius.sm,
+              child: photo,
+            )
+          else
             // Miniatura com a mesma moldura de acento do cartaz — é o que
             // liga a linha de lista ao card do trilho como sendo o mesmo
             // objeto, visto de outro jeito.
@@ -344,73 +390,82 @@ class EventPosterCard extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: _thumbCornerRadius,
                 border: Border.all(
-                  color: (event.isHappeningNow ? colors.live : colors.ambar)
-                      .withValues(alpha: event.isHappeningNow ? 1 : 0.55),
+                  color: (happening ? colors.live : colors.ambar).withValues(
+                    alpha: happening ? 1 : 0.55,
+                  ),
                   width: AppStroke.hairline,
                 ),
               ),
-              child: ClipRRect(
-                borderRadius: _thumbCornerRadius,
-                child: SizedBox(width: 76, height: 76, child: _image(context)),
-              ),
+              child: ClipRRect(borderRadius: _thumbCornerRadius, child: photo),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-/// Bloco de data em DM Mono — dia grande, mês pequeno, traço vertical em
-/// `brasa` do lado. É a peça de "sistema" que ancora a lista vertical: o olho
-/// desce pelos números, não pelos títulos.
+/// Dia do rolê: o número grande e, embaixo, como as pessoas chamam esse dia
+/// ("hoje", "amanhã", "quinta"). O olho desce a lista pelos números. O que é
+/// hoje fica em `brasa`.
+///
+/// Com [showHour], a coluna traz a hora de início; em `brasa`, o que já
+/// começou.
 class _DateBlock extends StatelessWidget {
   final EventModel event;
+  final bool showHour;
 
-  const _DateBlock({required this.event});
+  const _DateBlock({required this.event, required this.showHour});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final type = context.typography;
-    final today = event.isToday;
 
-    return SizedBox(
-      width: 54,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          // O traço vertical era cinza fora do dia de hoje, o que deixava a
-          // lista inteira sem cor. Agora ele é sempre da marca: `brasa` no
-          // que é hoje, `ambar` em meia força no resto.
-          Container(
-            width: AppStroke.marker,
-            constraints: const BoxConstraints(minHeight: 44),
-            color: today ? colors.brasa : colors.ambar.withValues(alpha: 0.55),
-          ),
-          const SizedBox(width: AppSpacing.md),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  event.dataDoEvento.day.toString().padLeft(2, '0'),
-                  style: type.monoDisplay.copyWith(
-                    color: today ? colors.brasa : colors.textPrimary,
+    // Largura da legenda mais longa ("amanhã", "segunda"). O número já é
+    // grande: o aumento de fonte do sistema para antes de a coluna espremer o
+    // nome do rolê.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: Builder(
+        builder: (context) => SizedBox(
+          width: MediaQuery.textScalerOf(context).scale(56),
+          child: showHour
+              ? FitText(
+                  event.timeLabel,
+                  uppercase: false,
+                  style: type.number.copyWith(
+                    fontSize: 21,
+                    color: event.isHappeningNow
+                        ? colors.liveText
+                        : colors.textPrimary,
                   ),
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    FitText(
+                      event.dataDoEvento.day.toString().padLeft(2, '0'),
+                      style: type.number.copyWith(
+                        fontSize: 34,
+                        height: 0.86,
+                        color: event.isToday
+                            ? colors.liveText
+                            : colors.textPrimary,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      event.dayCaption,
+                      maxLines: 1,
+                      softWrap: false,
+                      overflow: TextOverflow.fade,
+                      style: type.labelSmall.copyWith(
+                        color: colors.textSecondary,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(height: 2),
-                Text(
-                  event.dayLabel.length <= 6
-                      ? event.dayLabel
-                      : event.dayLabel.split(' ').first,
-                  style: type.monoMicro.copyWith(color: colors.textMuted),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

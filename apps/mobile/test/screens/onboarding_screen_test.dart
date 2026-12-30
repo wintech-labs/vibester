@@ -18,9 +18,7 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
   }
 
-  String counter(int page) =>
-      '${(page + 1).toString().padLeft(2, '0')} / '
-      '${onboardingSlides.length.toString().padLeft(2, '0')}';
+  String counter(int page) => '${page + 1} de ${onboardingSlides.length}';
 
   for (final theme in [ThemeMode.dark, ThemeMode.light]) {
     for (final tela in TestScreens.all.entries) {
@@ -36,7 +34,9 @@ void main() {
 
         for (var page = 0; page < onboardingSlides.length; page++) {
           expect(find.text(counter(page)), findsOneWidget);
-          expect(find.text(onboardingSlides[page].eyebrow), findsOneWidget);
+          for (final line in onboardingSlides[page].headline) {
+            expect(find.text(line), findsOneWidget);
+          }
           expect(tester.takeException(), isNull);
 
           if (page < onboardingSlides.length - 1) {
@@ -60,22 +60,22 @@ void main() {
     await tester.binding.handlePopRoute();
     await settle(tester);
     expect(find.text(counter(0)), findsOneWidget);
-    expect(find.text(onboardingSlides[0].eyebrow), findsOneWidget);
+    expect(find.text(onboardingSlides[0].headline.first), findsOneWidget);
   });
 
   testWidgets('pular leva à última página, que troca o pular pelo CTA final', (
     tester,
   ) async {
     await pumpScreen(tester, const OnboardingScreen());
-    expect(find.text('PULAR'), findsOneWidget);
+    expect(find.text('Pular'), findsOneWidget);
 
-    await tester.tap(find.text('PULAR'));
+    await tester.tap(find.text('Pular'));
     await settle(tester);
 
     final last = onboardingSlides.last;
     expect(find.text(counter(onboardingSlides.length - 1)), findsOneWidget);
     expect(find.text(last.cta), findsOneWidget);
-    expect(find.text('PULAR'), findsNothing);
+    expect(find.text('Pular'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -93,9 +93,9 @@ void main() {
     await tester.pump();
 
     expect(find.text(counter(1)), findsOneWidget);
-    final eyebrow = find.text(onboardingSlides[1].eyebrow);
+    final title = find.text(onboardingSlides[1].headline.first);
     final opacity = tester.widget<Opacity>(
-      find.ancestor(of: eyebrow, matching: find.byType(Opacity)).first,
+      find.ancestor(of: title, matching: find.byType(Opacity)).first,
     );
     expect(opacity.opacity, 1);
   });
