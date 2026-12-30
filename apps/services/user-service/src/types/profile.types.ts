@@ -14,6 +14,7 @@ export interface UpdateTasteInput {
   accountId: string;
   vibe?: string;
   favoritePlaceIds?: string[];
+  favoritesHidden?: boolean;
 }
 
 export interface UpdateAvatarInput {

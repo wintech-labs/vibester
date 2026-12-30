@@ -151,7 +151,8 @@ Todo valor de configuração novo deve passar por `src/config/env.ts` (nunca ler
 
 `UserProfile.vibe` guarda o id da vibe que o app calculou (`balada`, `rock`...), e `favoritePlaceIds` os lugares favoritos (até 100, do mais antigo para o mais novo), para aparecerem a quem visita o perfil. Os dois vêm em toda resposta de perfil.
 
-- `PUT /users/profile/taste { vibe?, favoritePlaceIds? }` é **autenticada**: a conta sai do JWT, nunca do corpo. A lista vai inteira, então repetir o envio não duplica nada; campo ausente fica como está.
+- `favoritesHidden` esconde os favoritos: a lista e a própria flag só saem para o dono, reconhecido pelo JWT. Para os outros o campo `favoritePlaceIds` some da resposta (não vem vazio). Rota nova que devolva perfil passa por `toProfileResponse`.
+- `PUT /users/profile/taste { vibe?, favoritePlaceIds?, favoritesHidden? }` é **autenticada**: a conta sai do JWT, nunca do corpo. A lista vai inteira, então repetir o envio não duplica nada; campo ausente fica como está.
 - O servidor confere só o formato. Nomes, mascotes e a conta da vibe vivem em `apps/mobile/lib/utils/vibe.dart`, e o app ignora id que não conhece.
 - Só ids de lugar: nome e logo são do establishment-service, e o app os busca lá.
 

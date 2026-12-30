@@ -13,6 +13,7 @@ export const profileSelect = {
     bio: true,
     vibe: true,
     favoritePlaceIds: true,
+    favoritesHidden: true,
     followers: true,
     following: true,
     totalPosts: true,
@@ -28,6 +29,7 @@ export interface ProfileView {
     bio: string | null;
     vibe: string | null;
     favoritePlaceIds: string[];
+    favoritesHidden: boolean;
     followers: number;
     following: number;
     totalPosts: number;

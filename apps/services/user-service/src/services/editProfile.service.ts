@@ -28,7 +28,11 @@ export class EditProfileService {
     async updateTaste(input: UpdateTasteInput) {
         const profile = await prismaClient.userProfile.update({
             where: { userID: input.accountId },
-            data: { vibe: input.vibe, favoritePlaceIds: input.favoritePlaceIds },
+            data: {
+                vibe: input.vibe,
+                favoritePlaceIds: input.favoritePlaceIds,
+                favoritesHidden: input.favoritesHidden,
+            },
             select: profileSelect,
         });
         await redis.del(`user:profile:${profile.userID}`).catch(() => {});

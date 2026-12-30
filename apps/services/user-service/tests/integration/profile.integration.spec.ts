@@ -371,6 +371,34 @@ describe('user-service — HTTP Integration', () => {
       );
     });
 
+    it('favoritos escondidos só saem para o dono, com ou sem cache', async () => {
+      const hidden = makeProfile({ favoritePlaceIds: [PLACE_ID], favoritesHidden: true });
+      const get = async (accountId?: string) =>
+        JSON.parse((await app.inject({
+          method: 'GET',
+          url: `/users/profile/${USER_ID}`,
+          headers: accountId
+            ? { authorization: `Bearer ${app.jwt.sign({ userId: 'auth-id', accountId })}` }
+            : {},
+        })).payload);
+
+      mockUserProfile.update.mockResolvedValue(hidden);
+      const res = await put({ favoritesHidden: true }, USER_ID);
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.payload).favoritesHidden).toBe(true);
+
+      mockUserProfile.findUnique.mockResolvedValue(hidden);
+      // O dono primeiro: o cache que ele aquece não pode vazar para os outros.
+      expect(await get(USER_ID)).toMatchObject({ favoritePlaceIds: [PLACE_ID], favoritesHidden: true });
+      for (const viewer of [FOLLOWER_ID, undefined]) {
+        const seen = await get(viewer);
+        expect(seen.accountId).toBe(USER_ID);
+        expect(seen).not.toHaveProperty('favoritePlaceIds');
+        expect(seen).not.toHaveProperty('favoritesHidden');
+      }
+      await redis.del(`user:profile:${USER_ID}`);
+    });
+
     it('sem token responde 401 e não grava', async () => {
       mockUserProfile.update.mockClear();
       expect((await put({ vibe: 'rock' })).statusCode).toBe(401);

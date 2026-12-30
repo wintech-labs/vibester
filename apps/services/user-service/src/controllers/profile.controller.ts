@@ -32,9 +32,11 @@ const userProfileSchema = z.object({
   username: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   bio: z.string().nullable(),
-  // Opcionais: perfil que já estava no cache antes destas colunas não as tem.
+  // Opcionais: perfil que já estava no cache antes destas colunas não as tem, e
+  // os dois últimos dependem de quem pede (ver toProfileResponse).
   vibe: z.string().nullable().optional(),
   favoritePlaceIds: z.array(z.string()).optional(),
+  favoritesHidden: z.boolean().optional(),
   followers: z.number().int(),
   following: z.number().int(),
   totalPosts: z.number().int(),
@@ -42,9 +44,15 @@ const userProfileSchema = z.object({
   updatedAt: z.coerce.date(),
 });
 
-function toProfileResponse(profile: ProfileView) {
-  const { userID: accountId, ...rest } = profile;
-  return { accountId, ...rest };
+/**
+ * Só o dono (`viewerId` do token) recebe `favoritesHidden` e a lista escondida.
+ * Para os demais a lista escondida some da resposta em vez de vir vazia: assim
+ * o app do dono, com o token vencido, não a confunde com "não tem favoritos".
+ */
+function toProfileResponse(profile: ProfileView, viewerId: string | null = null) {
+  const { userID: accountId, favoritesHidden, favoritePlaceIds, ...rest } = profile;
+  if (viewerId === accountId) return { accountId, ...rest, favoritePlaceIds, favoritesHidden };
+  return favoritesHidden ? { accountId, ...rest } : { accountId, ...rest, favoritePlaceIds };
 }
 
 const createProfileSchema = z.object({
@@ -69,7 +77,8 @@ const updateBioSchema = z.object({
 const updateTasteSchema = z.object({
   vibe: z.string().regex(/^[a-zA-Z]{1,32}$/).optional(),
   favoritePlaceIds: z.array(z.string().uuid()).max(100).optional(),
-}).refine(data => data.vibe !== undefined || data.favoritePlaceIds !== undefined, {
+  favoritesHidden: z.boolean().optional(),
+}).refine(data => Object.values(data).some(value => value !== undefined), {
   message: "Nothing to update",
 });
 
@@ -179,7 +188,7 @@ export async function profileRoutes(app: FastifyInstance) {
     schema: {
       tags: ["Profile"],
       summary: "Buscar perfil por accountId",
-      description: "Retorna o perfil de um usuário pelo accountId (UUID da conta).",
+      description: "Retorna o perfil de um usuário pelo accountId (UUID da conta). Favoritos escondidos só vêm com o token do próprio dono.",
       params: accountIdParamsSchema,
       response: {
         200: userProfileSchema,
@@ -191,7 +200,7 @@ export async function profileRoutes(app: FastifyInstance) {
     try {
       const profile = await getProfileService.getProfileByAccountId(request.params.accountId);
       if (!profile) return reply.status(404).send({ message: "Profile not found" });
-      return reply.status(200).send(toProfileResponse(profile));
+      return reply.status(200).send(toProfileResponse(profile, await authenticatedAccountId(request)));
     } catch (error) {
       request.log.error(error);
       return reply.status(500).send({ message: "Error fetching profile" });
@@ -290,7 +299,7 @@ export async function profileRoutes(app: FastifyInstance) {
   router.put("/profile/taste", {
     schema: {
       tags: ["Profile"],
-      summary: "Atualizar a própria vibe e os lugares favoritos",
+      summary: "Atualizar a própria vibe, os lugares favoritos e quem os vê",
       description: "Grava a vibe calculada no app e a lista inteira de lugares favoritos no perfil de quem está logado. Campo ausente fica como está. A conta vem do token, nunca do corpo.",
       body: updateTasteSchema,
       response: { 200: userProfileSchema, 401: errorSchema, 500: errorSchema },
@@ -300,7 +309,7 @@ export async function profileRoutes(app: FastifyInstance) {
     if (!accountId) return reply.status(401).send({ message: "Authentication required" });
     try {
       const profile = await editProfileService.updateTaste({ ...request.body, accountId });
-      return reply.status(200).send(toProfileResponse(profile));
+      return reply.status(200).send(toProfileResponse(profile, accountId));
     } catch (error) {
       request.log.error(error);
       return reply.status(500).send({ message: "Error updating taste" });
