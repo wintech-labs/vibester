@@ -136,6 +136,9 @@ jobs:
     needs: build-and-push
 
     steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Configure kubeconfig
         run: |
           mkdir -p $HOME/.kube
@@ -149,14 +152,20 @@ jobs:
         run: |
           IMAGE=ghcr.io/${{ env.OWNER_LC }}/vibester-user-service:${{ github.sha }}
 
-          # O initContainer "migrate" roda 'prisma migrate deploy' e precisa
-          # apontar para a MESMA imagem do app — senão ele fica preso na tag
-          # anterior e aplica um conjunto de migrations diferente do código.
-          # O fallback cobre o cluster que ainda não recebeu o k8s/deployment.yaml
-          # com o initContainer: sem ele, 'set image migrate=' falharia o deploy.
-          kubectl set image deployment/user-service migrate="$IMAGE" user-service="$IMAGE" \
-            || {
-              echo "::warning::initContainer 'migrate' ausente no cluster — aplique apps/services/user-service/k8s/deployment.yaml para habilitar migrations automáticas"
-              kubectl set image deployment/user-service user-service="$IMAGE"
-            }
-          kubectl rollout status deployment/user-service --timeout=180s
+          # Aplica o manifesto, e não só a imagem: é ele que tem o initContainer
+          # "migrate", que cria as colunas novas antes de o servidor subir. Os
+          # dois containers usam a MESMA imagem, trocada antes do apply para ser
+          # um rollout só.
+          sed -i "s|image: ghcr.io/.*/vibester-user-service:latest|image: $IMAGE|" apps/services/user-service/k8s/deployment.yaml
+          test "$(grep -c "image: $IMAGE" apps/services/user-service/k8s/deployment.yaml)" = 2
+          kubectl apply -f apps/services/user-service/k8s/
+          kubectl rollout status deployment/user-service --timeout=300s || {
+            kubectl describe pod -l app=user-service | grep -v -i secret
+            kubectl logs -l app=user-service -c migrate --tail=50 || true
+            kubectl logs -l app=user-service -c user-service --tail=50 || true
+            # O pod antigo já saiu (maxSurge 0): volta para ele em vez de deixar
+            # o serviço fora do ar.
+            kubectl rollout undo deployment/user-service
+            kubectl rollout status deployment/user-service --timeout=180s
+            exit 1
+          }
