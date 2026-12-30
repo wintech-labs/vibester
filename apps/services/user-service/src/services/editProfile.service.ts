@@ -1,5 +1,5 @@
 import prismaClient from "../prisma/index.js";
-import { UpdateAvatarInput, UpdateBioInput, UpdateProfileInfoInput } from "../types/profile.types.js";
+import { UpdateAvatarInput, UpdateBioInput, UpdateProfileInfoInput, UpdateTasteInput } from "../types/profile.types.js";
 import { producer } from "../kafka/producer.js";
 import { redis } from "../config/redis.js";
 import { profileSelect } from "../prisma/profile.select.js";
@@ -19,6 +19,16 @@ export class EditProfileService {
         const profile = await prismaClient.userProfile.update({
             where: { userID: input.accountId },
             data: { bio: input.bio },
+            select: profileSelect,
+        });
+        await redis.del(`user:profile:${profile.userID}`).catch(() => {});
+        return profile;
+    }
+
+    async updateTaste(input: UpdateTasteInput) {
+        const profile = await prismaClient.userProfile.update({
+            where: { userID: input.accountId },
+            data: { vibe: input.vibe, favoritePlaceIds: input.favoritePlaceIds },
             select: profileSelect,
         });
         await redis.del(`user:profile:${profile.userID}`).catch(() => {});

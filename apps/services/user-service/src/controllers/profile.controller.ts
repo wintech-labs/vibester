@@ -10,6 +10,7 @@ import { CheckFollowService } from "../services/checkFollow.service.js";
 import { GenerateShareLinkService } from "../services/generateShareLink.service.js";
 import { ResolveShareLinkService } from "../services/resolveShareLink.service.js";
 import { BlockService } from "../services/block.service.js";
+import { authenticatedAccountId } from "./auth.js";
 import { env } from "../config/env.js";
 import type { ProfileView } from "../prisma/profile.select.js";
 
@@ -31,6 +32,9 @@ const userProfileSchema = z.object({
   username: z.string().nullable(),
   avatarUrl: z.string().nullable(),
   bio: z.string().nullable(),
+  // Opcionais: perfil que já estava no cache antes destas colunas não as tem.
+  vibe: z.string().nullable().optional(),
+  favoritePlaceIds: z.array(z.string()).optional(),
   followers: z.number().int(),
   following: z.number().int(),
   totalPosts: z.number().int(),
@@ -58,6 +62,15 @@ const updateProfileInfoSchema = z.object({
 const updateBioSchema = z.object({
   accountId: z.string().uuid(),
   bio: z.string(),
+});
+
+// Da vibe, só o formato: a lista é do app, e uma nova não pode depender de
+// deploy daqui. Quem lê ignora id que não conhece.
+const updateTasteSchema = z.object({
+  vibe: z.string().regex(/^[a-zA-Z]{1,32}$/).optional(),
+  favoritePlaceIds: z.array(z.string().uuid()).max(100).optional(),
+}).refine(data => data.vibe !== undefined || data.favoritePlaceIds !== undefined, {
+  message: "Nothing to update",
 });
 
 const updateAvatarSchema = z.object({
@@ -271,6 +284,26 @@ export async function profileRoutes(app: FastifyInstance) {
     } catch (error) {
       request.log.error(error);
       return reply.status(500).send({ message: "Error updating bio" });
+    }
+  });
+
+  router.put("/profile/taste", {
+    schema: {
+      tags: ["Profile"],
+      summary: "Atualizar a própria vibe e os lugares favoritos",
+      description: "Grava a vibe calculada no app e a lista inteira de lugares favoritos no perfil de quem está logado. Campo ausente fica como está. A conta vem do token, nunca do corpo.",
+      body: updateTasteSchema,
+      response: { 200: userProfileSchema, 401: errorSchema, 500: errorSchema },
+    },
+  }, async (request, reply) => {
+    const accountId = await authenticatedAccountId(request);
+    if (!accountId) return reply.status(401).send({ message: "Authentication required" });
+    try {
+      const profile = await editProfileService.updateTaste({ ...request.body, accountId });
+      return reply.status(200).send(toProfileResponse(profile));
+    } catch (error) {
+      request.log.error(error);
+      return reply.status(500).send({ message: "Error updating taste" });
     }
   });
 

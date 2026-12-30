@@ -11,6 +11,8 @@ export const profileSelect = {
     username: true,
     avatarUrl: true,
     bio: true,
+    vibe: true,
+    favoritePlaceIds: true,
     followers: true,
     following: true,
     totalPosts: true,
@@ -24,6 +26,8 @@ export interface ProfileView {
     username: string | null;
     avatarUrl: string | null;
     bio: string | null;
+    vibe: string | null;
+    favoritePlaceIds: string[];
     followers: number;
     following: number;
     totalPosts: number;

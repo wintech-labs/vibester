@@ -9,6 +9,13 @@ export interface UpdateBioInput {
   bio: string;
 }
 
+/** Campo ausente fica como está. */
+export interface UpdateTasteInput {
+  accountId: string;
+  vibe?: string;
+  favoritePlaceIds?: string[];
+}
+
 export interface UpdateAvatarInput {
   accountId: string;
   avatarUrl: string;

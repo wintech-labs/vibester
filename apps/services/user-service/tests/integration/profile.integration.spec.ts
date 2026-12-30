@@ -335,6 +335,60 @@ describe('user-service — HTTP Integration', () => {
     });
   });
 
+  describe('PUT /users/profile/taste', () => {
+    const PLACE_ID = 'e1b2c3d4-e5f6-4a7b-8c9d-e0f1a2b3c4d5';
+    const put = (payload: unknown, accountId?: string) =>
+      app.inject({
+        method: 'PUT',
+        url: '/users/profile/taste',
+        payload: payload as object,
+        headers: accountId
+          ? { authorization: `Bearer ${app.jwt.sign({ userId: 'auth-id', accountId })}` }
+          : {},
+      });
+
+    it('grava na conta do token, ignora a do corpo e invalida o cache', async () => {
+      await redis.set(`user:profile:${USER_ID}`, JSON.stringify(makeProfile()));
+      mockUserProfile.update.mockResolvedValue(makeProfile({ vibe: 'rock', favoritePlaceIds: [PLACE_ID] }));
+
+      const res = await put({ vibe: 'rock', favoritePlaceIds: [PLACE_ID], accountId: FOLLOWER_ID }, USER_ID);
+
+      expect(res.statusCode).toBe(200);
+      expect(JSON.parse(res.payload)).toMatchObject({ vibe: 'rock', favoritePlaceIds: [PLACE_ID] });
+      expect(mockUserProfile.update).toHaveBeenCalledWith({
+        where: { userID: USER_ID },
+        data: { vibe: 'rock', favoritePlaceIds: [PLACE_ID] },
+        select: profileSelect,
+      });
+      expect(await redis.get(`user:profile:${USER_ID}`)).toBeNull();
+    });
+
+    it('esvazia os favoritos sem mexer na vibe', async () => {
+      mockUserProfile.update.mockResolvedValue(makeProfile({ vibe: 'rock', favoritePlaceIds: [] }));
+      expect((await put({ favoritePlaceIds: [] }, USER_ID)).statusCode).toBe(200);
+      expect(mockUserProfile.update).toHaveBeenLastCalledWith(
+        expect.objectContaining({ data: { vibe: undefined, favoritePlaceIds: [] } }),
+      );
+    });
+
+    it('sem token responde 401 e não grava', async () => {
+      mockUserProfile.update.mockClear();
+      expect((await put({ vibe: 'rock' })).statusCode).toBe(401);
+      expect(mockUserProfile.update).not.toHaveBeenCalled();
+    });
+
+    it('recusa corpo vazio, id fora do formato e lista grande demais', async () => {
+      for (const body of [
+        {},
+        { vibe: '<b>oi</b>' },
+        { favoritePlaceIds: ['nao-e-uuid'] },
+        { favoritePlaceIds: Array(101).fill(PLACE_ID) },
+      ]) {
+        expect((await put(body, USER_ID)).statusCode).toBe(400);
+      }
+    });
+  });
+
   describe('PUT /users/profile/bio — cache invalidation', () => {
     it('atualiza bio, invalida cache e retorna 200', async () => {
       const original = makeProfile();

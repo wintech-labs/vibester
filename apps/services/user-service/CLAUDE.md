@@ -147,6 +147,16 @@ Todo valor de configuração novo deve passar por `src/config/env.ts` (nunca ler
 
 ---
 
+## Vibe e lugares favoritos no perfil
+
+`UserProfile.vibe` guarda o id da vibe que o app calculou (`balada`, `rock`...), e `favoritePlaceIds` os lugares favoritos (até 100, do mais antigo para o mais novo), para aparecerem a quem visita o perfil. Os dois vêm em toda resposta de perfil.
+
+- `PUT /users/profile/taste { vibe?, favoritePlaceIds? }` é **autenticada**: a conta sai do JWT, nunca do corpo. A lista vai inteira, então repetir o envio não duplica nada; campo ausente fica como está.
+- O servidor confere só o formato. Nomes, mascotes e a conta da vibe vivem em `apps/mobile/lib/utils/vibe.dart`, e o app ignora id que não conhece.
+- Só ids de lugar: nome e logo são do establishment-service, e o app os busca lá.
+
+---
+
 ## Bloqueio, denúncia e exclusão de conta (requisitos da App Store)
 
 Rotas em `controllers/safety.controller.ts` (prefixo `/users`), **todas autenticadas**: o id de quem age sai do JWT (`controllers/auth.ts` → `request.jwtVerify()`, mesmo `JWT_SECRET` do auth-service), nunca do corpo. Sem token válido: 401.

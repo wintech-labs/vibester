@@ -18,6 +18,11 @@ model UserProfile {
   username    String?  @unique
   avatarUrl   String?
   bio         String?
+  // Id da vibe calculada no app (`balada`, `rock`...). O servidor só guarda.
+  vibe        String?
+  // Lugares favoritos, do mais antigo para o mais novo. Só os ids: nome e logo
+  // são do establishment-service. No máximo 100 (ver updateTasteSchema).
+  favoritePlaceIds String[] @default([])
   followers   Int      @default(0)
   following   Int      @default(0)
   totalPosts  Int      @default(0)
