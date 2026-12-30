@@ -1,5 +1,11 @@
 class ApiEndpoints {
-  static const String baseUrl = 'https://api.vibester.com.br';
+  /// Produção, a menos que o build aponte para outro lugar:
+  /// `--dart-define=VIBESTER_API=http://localhost:8787` (ver
+  /// `tool/api_local.py`).
+  static const String baseUrl = String.fromEnvironment(
+    'VIBESTER_API',
+    defaultValue: 'https://api.vibester.com.br',
+  );
 
   // Auth
   static String register() => '$baseUrl/auth/register';

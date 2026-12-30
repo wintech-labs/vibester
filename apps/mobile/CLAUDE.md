@@ -48,7 +48,7 @@ hidratado) e filtra pelo `BlockProvider`.
 O design system está documentado em [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) —
 leia antes de criar componente novo.
 
-Toda a comunicação com o backend passa por um `baseUrl` único (`ApiEndpoints.baseUrl`, hoje fixo em `https://api.vibester.com.br`), com cada endpoint prefixado pelo nome do serviço dono da rota (`/auth/...`, `/user/...`, `/event/...`, `/establishment/...`, `/post/...`, `/feed/...`, `/notification/...`, `/payment/...`) — presumivelmente um API Gateway/reverse proxy roteando por path. Ao adicionar uma chamada nova, confirme o prefixo correto olhando o `CLAUDE.md` do serviço correspondente em `apps/services/<nome>-service/CLAUDE.md`, não assuma pelo nome do model no app.
+Toda a comunicação com o backend passa por um `baseUrl` único (`ApiEndpoints.baseUrl`, por padrão `https://api.vibester.com.br`), com cada endpoint prefixado pelo nome do serviço dono da rota (`/auth/...`, `/user/...`, `/event/...`, `/establishment/...`, `/post/...`, `/feed/...`, `/notification/...`, `/payment/...`) — presumivelmente um API Gateway/reverse proxy roteando por path. Ao adicionar uma chamada nova, confirme o prefixo correto olhando o `CLAUDE.md` do serviço correspondente em `apps/services/<nome>-service/CLAUDE.md`, não assuma pelo nome do model no app.
 
 ---
 
@@ -205,7 +205,8 @@ A App Store recusa app social sem estes mecanismos (Guidelines 1.2 e 5.1.1(v)). 
 
 ## Configuração / Ambiente
 
-- **Não há separação de ambiente hoje**: `ApiEndpoints.baseUrl` é uma constante fixa (`https://api.vibester.com.br`) — não existe `--dart-define`, `flutter_dotenv` ou equivalente para apontar o app para um backend de desenvolvimento/staging. Ao testar localmente contra um backend local, isso precisa ser trocado manualmente nesse arquivo (e revertido antes de commitar) até que uma solução de ambiente seja introduzida.
+- **O app fala com produção por padrão.** Para apontar para outro backend, passe `--dart-define=VIBESTER_API=<url>` no `flutter run`/`build`; não edite `ApiEndpoints.baseUrl`. Não há ambiente de staging.
+- **Abrir logado sem senha:** `python3 tool/api_local.py` sobe uma API local na porta 8787 (login com qualquer senha de 8 caracteres; eventos, lugares e perfis reais em leitura; feed e posts de exemplo; nenhuma escrita chega à produção). Depois, `flutter run --dart-define=VIBESTER_API=http://localhost:8787`. No emulador Android, troque `localhost` por `10.0.2.2`.
 - **Dados inventados são proibidos.** Foram removidos do app: as "ofertas exclusivas" com descontos e nomes de bares fixos no código, as seis avaliações fictícias de `place_reviews_screen`, o "12k seguidores" do `PlaceStatsBar` e a foto de banco de imagens usada como banner de todo estabelecimento. Se a API não devolve o dado, a seção não aparece — ver §77 do briefing.
 - **Verifique o prefixo de rota antes de adicionar um endpoint novo em `api_endpoints.dart`**: ainda existe uma inconsistência no arquivo atual — `createProfile()` usa `/api/users/profile` (prefixo `api`, que o Traefik não roteia: responde 404; o método não é chamado, o perfil é criado pelo auth-service). Confirme contra o `CLAUDE.md`/rotas reais do serviço de destino antes de assumir que uma URL existente está correta, e não copie o padrão delas para uma rota nova sem verificar.
 - **Localização é inicializada uma vez no boot** (`initializeDateFormatting('pt_BR', null)` em `main()`) — qualquer formatação de data nova deve usar `intl` já localizado em `pt_BR`, não strings de mês/dia hardcoded.
