@@ -86,21 +86,23 @@ dev_dependencies:
   # Só roda sob demanda (`dart run flutter_launcher_icons`), não entra no bundle.
   flutter_launcher_icons: ^0.14.4
 
-# Ícone do app. Fonte da arte: design/assets/icone_app.png (mascote sobre o navy
-# #041440). `app_icon.png` é a arte cheia, sem alpha, que o iOS usa; o foreground
-# adaptativo do Android é só o mascote recortado, preenchendo o canvas — quem o
-# reduz para a safe zone da máscara é o inset de 16% do ic_launcher.xml gerado,
-# e o navy volta como adaptive_icon_background. Não encolha a arte do foreground
-# de novo por cima disso, senão o mascote fica minúsculo na tela.
+# Ícone do app: o rosto do mascote sobre a brasa (#FF4D1C). Fonte da arte, em
+# vetor: design/logo/svg/vibester-app-{icon,foreground,monochrome}.svg.
+# `app_icon.png` é a arte cheia, sem alpha, que o iOS usa. No Android, o
+# foreground tem a cabeça inteira já na escala do canvas de 108dp (72dp
+# visíveis), por isso o inset é 0: a máscara do launcher corta a chama sem
+# mostrar borda de recorte. O monocromático é um desenho próprio (o Android usa
+# só o alpha dele nos ícones temáticos).
 # Regerar: `dart run flutter_launcher_icons` na pasta apps/mobile. O pacote troca
 # ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS por engano no
 # project.pbxproj do iOS (match de substring numa chave booleana) — reverta isso.
 flutter_launcher_icons:
   image_path: "assets/icon/app_icon.png"
   android: "ic_launcher"
-  adaptive_icon_background: "#041440"
+  adaptive_icon_background: "#FF4D1C"
   adaptive_icon_foreground: "assets/icon/app_icon_foreground.png"
-  adaptive_icon_monochrome: "assets/icon/app_icon_foreground.png"
+  adaptive_icon_foreground_inset: 0
+  adaptive_icon_monochrome: "assets/icon/app_icon_monochrome.png"
   ios: true
   remove_alpha_ios: true
 
