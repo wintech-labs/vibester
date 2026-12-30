@@ -27,6 +27,7 @@ import 'package:mobile/service/theme/theme_service.dart';
 import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_theme.dart';
 import 'package:mobile/theme/vibester_page_route.dart';
+import 'package:mobile/widgets/graffiti/poster_rip.dart';
 import 'package:mobile/screens/events/event_detail_screen.dart';
 import 'package:mobile/screens/events/event_list_screen.dart';
 import 'package:mobile/screens/events/favorites_events_screen.dart';
@@ -432,7 +433,7 @@ class _MyAppState extends State<MyApp> {
               ? AppRoutes.initialScreen
               : switch (widget.etapaPendente) {
                   EtapaCadastro.perfil => AppRoutes.profileEditing,
-                  EtapaCadastro.interesses => AppRoutes.userInterestsSetup,
+                  EtapaCadastro.interesses ||
                   EtapaCadastro.apresentacao => AppRoutes.onboarding,
                   null => AppRoutes.home,
                 },
@@ -473,7 +474,10 @@ class _MyAppState extends State<MyApp> {
 
               // HOME
               case AppRoutes.home:
-                return vibesterFadeRoute(const HomeScreen(), settings);
+                // Vindo do onboarding, o último cartaz rasga e a Home aparece.
+                return settings.arguments == AppRoutes.homeFromOnboarding
+                    ? vibesterRipRoute(const HomeScreen(), settings)
+                    : vibesterFadeRoute(const HomeScreen(), settings);
               case AppRoutes.initialScreen:
                 return vibesterFadeRoute(const InitialScreen(), settings);
 
@@ -539,16 +543,8 @@ class _MyAppState extends State<MyApp> {
                   settings,
                 );
               case AppRoutes.userInterests:
-                // Edição avulsa, vinda das configurações: salva e volta.
                 return vibesterSlideRoute(
                   const UserInterestsScreen(),
-                  settings,
-                );
-              case AppRoutes.userInterestsSetup:
-                // Mesma tela como passo do cadastro: sem seta de voltar, e ao
-                // concluir segue para a apresentação descartando a pilha.
-                return vibesterSlideRoute(
-                  const UserInterestsScreen(noCadastro: true),
                   settings,
                 );
               case AppRoutes.otherProfile:

@@ -154,6 +154,8 @@ Cada peça tem **uma** função. Sem função, não entra.
 | `BrushRule` | separação | só entre **seções**, nunca entre itens de lista |
 | `StickerTag` | destaque ("Hoje", "Rolando agora", categoria no topo do evento) | **no máximo um por composição** |
 | `TornEdge` | a foto como papel arrancado do muro | **só** nas fotos do Explorar e no topo do detalhe do evento |
+| `TornPaper` | um pedaço de cartaz, rasgado nos lados pedidos | **só** no onboarding |
+| `PasteIn` · `TearReveal` · `PosterRip` | colar, rasgar para revelar e rasgar a tela | **só** no onboarding e na saída dele |
 | `ScribbleMark` | personalidade | **no máximo um por tela**, sempre apontando pra algo real |
 
 Todos são determinísticos (mesma semente → mesmo desenho), então nada "pisca"
@@ -166,6 +168,27 @@ fibra do papel. Vale nas **categorias e resultados de rolê do Explorar** e no
 **topo do detalhe do evento**, e em mais nenhum lugar: foto postada por gente
 (feed, perfil, grade) e foto de estabelecimento ficam inteiras, com o canto de
 sempre. Em `EventPosterCard` o rasgo é opt-in (`torn: true`).
+
+O onboarding é a exceção inteira: ali tudo é cartaz.
+
+### Onboarding — cartaz sobre cartaz
+
+Quatro cartazes colados um em cima do outro (`widgets/onboarding/`). Avançar
+rasga o de cima, voltar cola de novo. Só o botão, o "Pular" e o voltar do
+sistema trocam de cartaz: arrastar a tela não faz nada.
+
+- **Nada chapado.** Todo fundo é papel impresso, e toda foto é retícula de duas
+  tintas. As imagens saem prontas de `tool/onboarding_prints.py`; só a foto de
+  evento da API é impressa no aparelho, uma vez (`HalftonePhoto`).
+- **Violeta só na tinta.** `PrintInks.violet` existe dentro das fotos do
+  onboarding. Não é cor de interface e não entra em `AppColors`.
+- **Entrar é colar ou rasgar.** Papel usa `PasteIn` (encosta por um lado, deita
+  e assenta) e frase usa `TearReveal`. Botão e texto corrido só surgem.
+- **O tema é do papel**, não do aparelho: `PosterSheet` põe tinta clara no papel
+  escuro e preta no colorido. Leia `context.colors` de dentro do `builder`.
+- **Muro sem invenção.** Os cartazes da cidade são eventos reais; sem evento,
+  mostram só o tipo de rolê, sem data.
+- **"Reduzir movimento"** troca o cartaz inteiro na hora.
 
 ---
 
@@ -214,7 +237,8 @@ Já existia e continua valendo. Hierarquia por peso da interação:
 ```text
 micro  140ms  → botão, ícone, toggle
 ui     280ms  → card, navegação, sheet, filtro
-expressive 550ms → onboarding, hero, celebração
+expressive 550ms → hero, celebração
+rip    720ms  → um cartaz inteiro rasgado, só no onboarding
 ```
 
 Entrada (350ms) mais expressiva que saída (180ms). Springs reais

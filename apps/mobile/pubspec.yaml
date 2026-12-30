@@ -117,6 +117,8 @@ flutter:
     - assets/img/mascote/
     - assets/img/places/
     - assets/img/logo/
+    # Impressões do onboarding, geradas por tool/onboarding_prints.py.
+    - assets/img/onboarding/
   fonts:
     # Títulos, nomes, botões e números. Fonte variável (largura 50–150, peso
     # 700–900) recortada para o latim e com a métrica centrada na caixa-alta —

@@ -16,6 +16,9 @@ import 'package:mobile/models/user/user_model.dart';
 /// o cadastro órfão. Gravando antes, o pior caso é reabrir um passo atrás.
 enum EtapaCadastro {
   perfil,
+
+  /// Não é mais gravada: os interesses entraram na apresentação. Continua aqui
+  /// para quem atualizou o app parado nesta etapa.
   interesses,
   apresentacao;
 

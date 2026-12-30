@@ -92,6 +92,10 @@ class AppMotion {
   /// Onboarding, Hero, celebrações, momentos especiais.
   static const expressive = Duration(milliseconds: 550);
 
+  /// Um cartaz inteiro sendo rasgado de ponta a ponta. Mais longo que
+  /// [expressive] porque a borda atravessa a tela toda, e o olho a acompanha.
+  static const rip = Duration(milliseconds: 720);
+
   // ---------------------------------------------------------------------
   // Assimetria entrada/saída (seção 36) — entradas mais expressivas,
   // saídas rápidas para não atrasar a navegação.

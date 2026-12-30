@@ -45,7 +45,7 @@ class TornEdge extends StatelessWidget {
 
   /// Tom do papel no tema escuro. Marfim frio, não branco: ao lado da foto
   /// escura o branco puro vira um risco de luz.
-  static const _paper = Color(0xFFE6E0EA);
+  static const paper = Color(0xFFE6E0EA);
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +62,7 @@ class TornEdge extends StatelessWidget {
           seed: seed,
           amplitude: amplitude,
           feather: feather,
-          paper: light ? Colors.white : _paper,
+          paper: light ? Colors.white : TornEdge.paper,
           // No claro o papel é quase da cor da página: um fio define a borda.
           rim: light ? context.colors.outline : null,
         ),
@@ -75,8 +75,8 @@ class TornEdge extends StatelessWidget {
 
 /// O contorno do rasgo: ruído suave em quatro escalas, sempre igual para a
 /// mesma semente. Ondas longas dão o gesto da mão, as curtas são a fibra.
-class _TornContour {
-  _TornContour._();
+class TornContour {
+  TornContour._();
 
   static const _step = 1.8;
 
@@ -86,7 +86,7 @@ class _TornContour {
     return ((h ^ (h >> 16)) & 0xFFFF) / 0xFFFF * 2 - 1;
   }
 
-  static double _noise(int seed, double x) {
+  static double noise(int seed, double x) {
     final i = x.floor();
     final f = x - i;
     final t = f * f * (3 - 2 * f);
@@ -95,10 +95,10 @@ class _TornContour {
 
   /// Altura do contorno em [x], de -1 a 1 (aproximadamente).
   static double at(int seed, double x) =>
-      _noise(seed, x / 104) * 0.56 +
-      _noise(seed + 71, x / 37) * 0.32 +
-      _noise(seed + 173, x / 13) * 0.17 +
-      _noise(seed + 311, x / 5) * 0.07;
+      noise(seed, x / 104) * 0.56 +
+      noise(seed + 71, x / 37) * 0.32 +
+      noise(seed + 173, x / 13) * 0.17 +
+      noise(seed + 311, x / 5) * 0.07;
 
   static List<Offset> points(Size size, int seed, double amplitude) {
     final base = size.height - amplitude * 1.2;
@@ -143,9 +143,9 @@ class _TornClipper extends CustomClipper<Path> {
 
     final r = math.min(topRadius, size.shortestSide / 2);
     final path = Path()..moveTo(0, r);
-    final points = _TornContour.points(size, seed, amplitude);
+    final points = TornContour.points(size, seed, amplitude);
 
-    _TornContour.trace(path, points);
+    TornContour.trace(path, points);
     path.lineTo(size.width, r);
     if (r > 0) {
       path
@@ -193,7 +193,7 @@ class _TornPainter extends CustomPainter {
   /// Sombra no pé do papel: dá a espessura da folha.
   static const _shade = Color(0xFF3A3244);
 
-  double _noise(int salt, double x) => _TornContour._noise(seed + salt, x);
+  double _noise(int salt, double x) => TornContour.noise(seed + salt, x);
 
   /// Espessura da fibra em [x]: quase some num trecho, engrossa no outro.
   double _fiber(double x) {
@@ -214,7 +214,7 @@ class _TornPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
-    final edge = _TornContour.points(size, seed, amplitude);
+    final edge = TornContour.points(size, seed, amplitude);
 
     // Uma malha só, com a transparência em cada vértice: as camadas saem
     // contínuas e custam um desenho, em vez de várias pinturas ou desfoque.
@@ -275,7 +275,7 @@ class _TornPainter extends CustomPainter {
 
     if (rim case final color?) {
       final path = Path()..moveTo(-8, edge.first.dy);
-      _TornContour.trace(path, edge);
+      TornContour.trace(path, edge);
       canvas.drawPath(
         path,
         Paint()

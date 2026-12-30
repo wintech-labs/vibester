@@ -120,14 +120,13 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
       context.read<UserProvider>().setUser(usuarioAtualizado);
 
       // Próxima etapa gravada antes de navegar (ver AuthStorageService).
-      await AuthStorageService.marcarEtapa(EtapaCadastro.interesses);
+      await AuthStorageService.marcarEtapa(EtapaCadastro.apresentacao);
       if (!mounted) return;
 
-      // Rota de cadastro dos interesses, não a de edição: descarta a pilha e
-      // abre a tela sem seta de voltar.
+      // Os interesses são escolhidos dentro do onboarding, que fecha o cadastro.
       Navigator.pushNamedAndRemoveUntil(
         context,
-        AppRoutes.userInterestsSetup,
+        AppRoutes.onboarding,
         (route) => false,
       );
     } catch (e) {

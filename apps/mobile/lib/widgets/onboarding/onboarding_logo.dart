@@ -5,9 +5,7 @@ import 'package:flutter/material.dart';
 /// Mesmo par da tela inicial e do feed: `tipografia.png` tem o "STER" branco,
 /// para o fundo escuro; `tipografia_preto.png`, o "STER" preto, para o claro.
 /// Os arquivos são grandes (4072px, ~1MB) para servirem de capa, então aqui
-/// a imagem é decodificada numa largura só, [maxWidth] — a mesma para as
-/// páginas 1 e 4, que assim dividem uma decodificação no cache em vez de
-/// fazer duas.
+/// a imagem é decodificada em [maxWidth], não no tamanho original.
 class OnboardingLogo extends StatelessWidget {
   /// Largura exibida; limitada a [maxWidth].
   final double width;
