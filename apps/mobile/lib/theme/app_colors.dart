@@ -53,7 +53,7 @@ class AppColors extends ThemeExtension<AppColors> {
   /// [navy] muito diluído sobre o fundo — dá relevo sem virar "card cinza".
   Color get surface => Color.alphaBlend(navy.withValues(alpha: 0.55), noturno);
 
-  /// Segunda camada (sheet, painel sobreposto, dock).
+  /// Segunda camada (sheet, painel sobreposto).
   Color get surfaceRaised =>
       Color.alphaBlend(navy.withValues(alpha: 0.88), noturno);
 

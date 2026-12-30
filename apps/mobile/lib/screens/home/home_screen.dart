@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:mobile/providers/safety/block_provider.dart';
 import 'package:mobile/providers/notification/notification_provider.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
@@ -12,6 +11,7 @@ import 'package:mobile/screens/home/today_screen.dart';
 import 'package:mobile/screens/user/user_profile_screen.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/navigation/navbar_icons.dart';
 import 'package:mobile/widgets/navigation/vibester_navbar.dart';
 import 'package:provider/provider.dart';
 import 'package:mobile/service/interaction/interaction_tracker.dart';
@@ -98,9 +98,9 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   int _settledIndex = _homeIndex;
 
   /// Posição contínua da página enquanto o usuário arrasta (0 = FEED, 1.5 =
-  /// entre BUSCA e HOJE), repassada à navbar para o destaque acompanhar o
+  /// entre BUSCA e HOJE), repassada à navbar para os ícones acompanharem o
   /// dedo. `null` quando não há arraste em curso — aí a navbar anima sozinha,
-  /// com a mola dela, como no toque.
+  /// como no toque.
   final ValueNotifier<double?> _navbarDragPosition = ValueNotifier(null);
 
   /// Um arraste do usuário entre destinos está em curso (do toque até a
@@ -131,53 +131,23 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     UserProfileScreen(key: _profileKey),
   ];
 
-  // ÍCONE DE HOJE: `final` em vez de `const`. O `.data` do ícone do Font
-  // Awesome é um campo lido de um objeto, e o Dart não aceita isso numa
-  // constante. Os outros destinos continuam `const` um a um.
-  static final _navDestinations = [
-    const NavbarDestination(
-      icon: Icons.dynamic_feed_outlined,
-      activeIcon: Icons.dynamic_feed,
-      label: 'FEED',
-    ),
-    // ÍCONE DE BUSCA: lupa no lugar da bússola. A bússola lia como "explorar"
-    // e o destino se chama BUSCA; a lupa é o símbolo que qualquer pessoa
-    // associa a procurar algo.
-    //
-    // Mesmo ícone nos dois estados: o Material não tem uma lupa preenchida
-    // distinta da vazada. O destino ativo continua marcado pela cápsula e
-    // pela cor, como em HOJE.
-    const NavbarDestination(
-      icon: Icons.search_rounded,
-      activeIcon: Icons.search_rounded,
-      label: 'BUSCA',
-    ),
-    // ÍCONE DE HOJE: a chama curva do Font Awesome (fire-flame-curved) no
-    // lugar do raio.
-    //
-    // `.data`: desde a versão 11 do `font_awesome_flutter`, os ícones dele
-    // (`FaIconData`) deixaram de ser `IconData`, que é o tipo que a navbar
-    // desenha. O `.data` entrega o `IconData` por baixo — o mesmo glifo, na
-    // fonte do pacote —, então a navbar não precisou mudar. Funciona bem aqui
-    // porque a chama é mais alta que larga e cabe no quadrado do ícone.
-    //
-    // Mesmo ícone nos dois estados: a versão gratuita só tem a chama
-    // preenchida (a vazada é da versão paga). O destino ativo continua
-    // marcado pela cápsula e pela cor, como nos outros.
-    //
-    // TAMANHO DO ÍCONE: 20 em vez dos 23 dos outros. O ícone do Font Awesome
-    // ocupa o quadrado inteiro e, no tamanho padrão, ficava maior que os
-    // vizinhos.
+  /// Destinos com ícone fixo. O quarto, VOCÊ, leva a foto do perfil e é
+  /// montado no `build`.
+  static const _navDestinations = [
     NavbarDestination(
-      icon: FontAwesomeIcons.fireFlameCurved.data,
-      activeIcon: FontAwesomeIcons.fireFlameCurved.data,
-      label: 'ROLÊS',
-      iconSize: 20,
+      icon: NavbarIcons.home,
+      activeIcon: NavbarIcons.homeFill,
+      label: 'Feed',
     ),
-    const NavbarDestination(
-      icon: Icons.person_outline_rounded,
-      activeIcon: Icons.person_rounded,
-      label: 'VOCÊ',
+    NavbarDestination(
+      icon: NavbarIcons.search,
+      activeIcon: NavbarIcons.search,
+      label: 'Busca',
+    ),
+    NavbarDestination(
+      icon: NavbarIcons.flame,
+      activeIcon: NavbarIcons.flameFill,
+      label: 'Rolês',
     ),
   ];
 
@@ -347,7 +317,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// Só desliza entre vizinhos. De FEED direto para VOCÊ, a animação passaria
   /// correndo por BUSCA e HOJE — dois destinos piscando na tela sem ninguém
   /// ter pedido — e ainda os montaria à toa. Para destino distante, troca
-  /// direto; o destaque da navbar continua deslizando com a mola dele.
+  /// direto.
   void _movePage(int from, int to) {
     if (from == to || !_pageController.hasClients) return;
 
@@ -464,15 +434,34 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     return false;
   }
 
+  /// Devolve o dock quando a lista na tela está no topo.
+  ///
+  /// Escondido, ele só voltava com uma rolagem para cima. Uma lista que acabou
+  /// de nascer já está no topo, e às vezes nem rola: descer no Explorar e
+  /// tocar numa categoria com poucos lugares deixava a pessoa sem navegação.
+  ///
+  /// Profundidade 1 é a lista da própria tela (a 0 é o `PageView`). O que rola
+  /// dentro dela não conta.
+  bool _onListMetrics(ScrollMetricsNotification notification) {
+    final metrics = notification.metrics;
+    if (!_dockVisible &&
+        notification.depth == 1 &&
+        metrics.axis == Axis.vertical &&
+        metrics.extentBefore == 0) {
+      setState(() => _dockVisible = true);
+    }
+    return false;
+  }
+
   /// Rolagem do `PageView` dos destinos.
   ///
   /// * **início** — só conta como arraste se veio de um dedo (`dragDetails`).
   ///   A animação do toque na navbar também rola o `PageView`, mas ali quem
-  ///   anima o destaque é a própria navbar.
-  /// * **durante** — repassa a posição contínua para o destaque da navbar
-  ///   acompanhar o dedo, inclusive no encaixe depois de soltar.
-  /// * **fim** — a página assentou: solta o destaque (a navbar assenta no
-  ///   destino atual) e roda os efeitos de rede, se o destino mudou mesmo.
+  ///   anima os ícones é a própria navbar.
+  /// * **durante** — repassa a posição contínua para os ícones da navbar
+  ///   acompanharem o dedo, inclusive no encaixe depois de soltar.
+  /// * **fim** — a página assentou: a navbar assenta no destino atual e rodam
+  ///   os efeitos de rede, se o destino mudou mesmo.
   void _onPageScroll(ScrollNotification notification) {
     if (notification is ScrollStartNotification &&
         notification.dragDetails != null) {
@@ -500,6 +489,11 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     final unread = context.watch<NotificationProvider>().unreadCount;
 
+    // Só a foto: o resto do perfil muda à vontade sem reconstruir a Home.
+    final photo = context.select<UserProvider, String>(
+      (p) => p.user?.fotoPerfil ?? '',
+    );
+
     // PREFERÊNCIA DE ARRASTE: `select` e não `watch` — a Home só reconstrói
     // quando *esta* preferência muda, não quando mexem em qualquer outra da
     // mesma seção dos Ajustes.
@@ -512,67 +506,86 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       (p) => p.floatingBars,
     );
 
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, _) {
-        if (didPop) return;
-        _handleBackPress();
-      },
-      child: Scaffold(
-        backgroundColor: context.colors.noturno,
-        extendBody: true,
-        body: NotificationListener<ScrollNotification>(
-          onNotification: _onScroll,
-          // Aba escondida fica montada (preserva estado e rolagem), mas com
-          // o ticker mudo: nada anima fora da tela, e o vídeo do feed pausa.
-          //
-          // ARRASTE: `PageView` no lugar do `IndexedStack`. O "fica montada"
-          // agora vem do [_KeepAlivePage]; o ticker mudo continua valendo para
-          // tudo que não é o destino atual — no meio do arraste, a página que
-          // está entrando só ganha animação quando passa da metade.
-          child: PageView(
-            controller: _pageController,
-            onPageChanged: _onPageChanged,
-            // PREFERÊNCIA DE ARRASTE: desligado, o dedo não move mais o
-            // `PageView` — mas o código continua movendo: toque na navbar,
-            // voltar e pós-publicação usam `animateToPage`/`jumpToPage`, que
-            // ignoram esta física. Nada mais precisou mudar por isso.
-            //
-            // Ligado, `null` mantém exatamente a física de antes (a de página
-            // do próprio `PageView`, sobre a sem-bounce do app). Os carrosséis
-            // de dentro das telas não são afetados em nenhum dos dois casos:
-            // cada um tem a própria física.
-            physics: swipeEnabled ? null : const NeverScrollableScrollPhysics(),
-            children: [
-              for (final (i, destination) in _destinations.indexed)
-                _KeepAlivePage(
-                  child: TickerMode(
-                    enabled: i == _currentIndex,
-                    child: destination,
-                  ),
-                ),
-            ],
+    // Os destinos não têm AppBar, que é quem costuma acertar o relógio do
+    // celular. Sem isto valia o estilo da abertura, sempre escura, e no tema
+    // claro ele sumia. No Android cobre também a área embaixo da navbar.
+    return AnnotatedRegion<SystemUiOverlayStyle>(
+      value: Theme.of(context).appBarTheme.systemOverlayStyle!,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (didPop) return;
+          _handleBackPress();
+        },
+        child: Scaffold(
+          backgroundColor: context.colors.noturno,
+          extendBody: true,
+          body: NotificationListener<ScrollMetricsNotification>(
+            onNotification: _onListMetrics,
+            child: NotificationListener<ScrollNotification>(
+              onNotification: _onScroll,
+              // Aba escondida fica montada (preserva estado e rolagem), mas com
+              // o ticker mudo: nada anima fora da tela, e o vídeo do feed pausa.
+              //
+              // ARRASTE: `PageView` no lugar do `IndexedStack`. O "fica montada"
+              // agora vem do [_KeepAlivePage]; o ticker mudo continua valendo para
+              // tudo que não é o destino atual — no meio do arraste, a página que
+              // está entrando só ganha animação quando passa da metade.
+              child: PageView(
+                controller: _pageController,
+                onPageChanged: _onPageChanged,
+                // PREFERÊNCIA DE ARRASTE: desligado, o dedo não move mais o
+                // `PageView` — mas o código continua movendo: toque na navbar,
+                // voltar e pós-publicação usam `animateToPage`/`jumpToPage`, que
+                // ignoram esta física. Nada mais precisou mudar por isso.
+                //
+                // Ligado, `null` mantém exatamente a física de antes (a de página
+                // do próprio `PageView`, sobre a sem-bounce do app). Os carrosséis
+                // de dentro das telas não são afetados em nenhum dos dois casos:
+                // cada um tem a própria física.
+                physics: swipeEnabled
+                    ? null
+                    : const NeverScrollableScrollPhysics(),
+                children: [
+                  for (final (i, destination) in _destinations.indexed)
+                    _KeepAlivePage(
+                      child: TickerMode(
+                        enabled: i == _currentIndex,
+                        child: destination,
+                      ),
+                    ),
+                ],
+              ),
+            ),
           ),
-        ),
-        // Esconder/mostrar no scroll é intenção declarada aqui; a coreografia
-        // (deslocamento, opacidade, duração) vive dentro da navbar.
-        bottomNavigationBar: VibesterNavbar(
-          destinations: _navDestinations,
-          currentIndex: _currentIndex,
-          onDestinationSelected: _selectDestination,
-          onCreate: _openComposer,
-          // As notificações moram no sino do cabeçalho de HOJE. O selo estava
-          // apontando para VOCÊ — sobra de quando elas ficavam dentro do
-          // perfil, e que mandava o usuário procurar no lugar errado.
-          badgeIndex: _todayIndex,
-          badgeCount: unread,
-          // BARRAS FLUTUANTES: desligado, sempre à vista. Se a preferência
-          // for desligada com o dock escondido, ele volta com a animação de
-          // sempre da navbar.
-          visible: _dockVisible || !floatingBars,
-          // ARRASTE: posição da página enquanto o usuário arrasta, para o
-          // destaque acompanhar o dedo.
-          dragPosition: _navbarDragPosition,
+          // Esconder/mostrar no scroll é intenção declarada aqui; o movimento
+          // vive dentro da navbar.
+          bottomNavigationBar: VibesterNavbar(
+            destinations: [
+              ..._navDestinations,
+              NavbarDestination(
+                icon: NavbarIcons.user,
+                activeIcon: NavbarIcons.userFill,
+                label: 'Você',
+                photo: photo,
+              ),
+            ],
+            currentIndex: _currentIndex,
+            onDestinationSelected: _selectDestination,
+            onCreate: _openComposer,
+            // As notificações moram no sino do cabeçalho de HOJE. O selo estava
+            // apontando para VOCÊ — sobra de quando elas ficavam dentro do
+            // perfil, e que mandava o usuário procurar no lugar errado.
+            badgeIndex: _todayIndex,
+            badgeCount: unread,
+            // BARRAS FLUTUANTES: desligado, sempre à vista. Se a preferência
+            // for desligada com o dock escondido, ele volta com a animação de
+            // sempre da navbar.
+            visible: _dockVisible || !floatingBars,
+            // ARRASTE: posição da página enquanto o usuário arrasta, para os
+            // ícones acompanharem o dedo.
+            dragPosition: _navbarDragPosition,
+          ),
         ),
       ),
     );

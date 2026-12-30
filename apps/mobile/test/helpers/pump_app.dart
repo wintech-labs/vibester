@@ -159,7 +159,7 @@ Future<void> pumpComponent(
   );
 
   // Dois pumps de propósito. Animações iniciadas em `addPostFrameCallback`
-  // (a entrada da navbar, por exemplo) só ganham o primeiro tick no frame
+  // (a de um item de lista, por exemplo) só ganham o primeiro tick no frame
   // seguinte, e o primeiro tick de um `Ticker` sempre reporta tempo zero:
   // com um pump só, o componente ficaria congelado no início da animação —
   // invisível, no caso de uma entrada que começa em opacidade 0.

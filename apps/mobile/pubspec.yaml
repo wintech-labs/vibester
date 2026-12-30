@@ -36,7 +36,6 @@ dependencies:
   diacritic: ^0.1.6
   flutter_map: ^7.0.0
   latlong2: ^0.9.0   
-  font_awesome_flutter: ^11.0.0
   provider: ^6.1.5+1
   cached_network_image: ^3.4.1
   # Direta porque o cache de imagem é configurado no app
@@ -136,8 +135,7 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter/Inter-Bold.ttf
           weight: 700
-    # Só o rótulo da navbar.
-    - family: DMMono
+    # Os oito ícones da navbar, gerados por tool/navbar_icons.py.
+    - family: NavbarIcons
       fonts:
-        - asset: assets/fonts/DMMono/DMMono-Medium.ttf
-          weight: 500
+        - asset: assets/fonts/NavbarIcons/NavbarIcons.ttf

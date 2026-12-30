@@ -399,9 +399,9 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
 /// Cabeçalho com o voltar e o título, no lugar do voltar flutuante que cada
 /// post tinha.
 ///
-/// Mesma coreografia do cabeçalho do feed (e do dock): desliza para cima e
-/// apaga ao descer, volta ao subir. O `ClipRect` faz ele sumir por trás da
-/// barra de status em vez de desenhar por cima dela.
+/// Mesmo movimento do cabeçalho do feed: desliza para cima e apaga ao descer,
+/// volta ao subir. O `ClipRect` faz ele sumir por trás da barra de status em
+/// vez de desenhar por cima dela.
 class _PostsHeader extends StatelessWidget {
   final bool visible;
   final double height;

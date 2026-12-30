@@ -1,297 +1,278 @@
+import 'dart:ui' show lerpDouble;
+
 import 'package:flutter/material.dart';
-import 'package:flutter/physics.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
-import 'package:mobile/theme/app_typography.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/vibester_image.dart';
+import 'package:mobile/widgets/navigation/navbar_pressable.dart';
 import 'package:mobile/widgets/navigation/navbar_tokens.dart';
 
 /// Um destino da navbar.
 class NavbarDestination {
+  /// Em repouso, só o traço.
   final IconData icon;
+
+  /// No destino atual, preenchido. Igual a [icon] quando o desenho não tem
+  /// versão cheia: aí só a cor muda.
   final IconData activeIcon;
 
-  /// Rótulo em DM Mono, visível só quando o destino está ativo.
+  /// Nome para o leitor de tela. A barra não mostra texto.
   final String label;
 
-  /// TAMANHO DO ÍCONE: tamanho próprio deste destino. Nulo usa o padrão da
-  /// navbar ([NavbarTokens.iconSize]).
-  ///
-  /// Existe para ícones de outra família, como os do Font Awesome: os ícones
-  /// do Material têm uma margem interna no desenho, e os do Font Awesome
-  /// ocupam o quadrado inteiro — no mesmo tamanho, parecem maiores que os
-  /// vizinhos. Um valor menor aqui equilibra o peso visual.
-  final double? iconSize;
+  /// Foto no lugar do ícone (a de quem está logado). Vazia, vale o ícone.
+  final String photo;
 
   const NavbarDestination({
     required this.icon,
     required this.activeIcon,
     required this.label,
-    this.iconSize,
+    this.photo = '',
   });
 }
 
-/// Item tocável da navbar, com três animações que se somam sem brigar:
+/// Vaga de um destino.
 ///
-/// * **toque** — comprime para 0.92 e volta com mola, respondendo em ~130ms,
-///   antes de a navegação acontecer. Feedback que espera a tela trocar chega
-///   tarde demais para ser lido como resposta ao dedo.
-/// * **seleção** — um pulso curto (1.0 → 1.12 → 1.0) quando o item *passa* a
-///   ser o ativo. Dispara na transição, não enquanto ele estiver ativo: um
-///   ícone que pulsa sozinho para sempre cansa.
-/// * **entrada** — fade e subida escalonados, orquestrados pela navbar.
-///
-/// O rótulo só existe no destino ativo. Quatro pares ícone+texto permanentes
-/// são a definição de navegação genérica; aqui o texto aparece onde o usuário
-/// está, e o estado ativo deixa de depender só de cor — que é também o que
-/// resolve acessibilidade para quem não distingue o âmbar do cinza.
+/// O atual se distingue pela forma, e não só pela cor: o traço vira ícone
+/// cheio, e a foto ganha um anel. A passagem segue o dedo quando a tela é
+/// arrastada para o lado ([dragPosition]) e é animada no toque.
 class NavbarItem extends StatefulWidget {
   final NavbarDestination destination;
+
+  /// Lugar do destino na fileira, para comparar com [dragPosition].
+  final int index;
+
   final bool active;
   final VoidCallback onTap;
-  final double width;
 
-  /// Progresso de entrada deste item (0 a 1), vindo da navbar.
-  final double entrance;
-
-  /// Contador de não lidas. Zero esconde o selo.
+  /// Não lidas. Acima de zero, acende o ponto.
   final int badgeCount;
+
+  /// Ver `VibesterNavbar.dragPosition`.
+  final ValueNotifier<double?>? dragPosition;
 
   const NavbarItem({
     super.key,
     required this.destination,
+    required this.index,
     required this.active,
     required this.onTap,
-    required this.width,
-    this.entrance = 1,
     this.badgeCount = 0,
+    this.dragPosition,
   });
 
   @override
   State<NavbarItem> createState() => _NavbarItemState();
 }
 
-class _NavbarItemState extends State<NavbarItem> with TickerProviderStateMixin {
-  /// Escala do toque. O intervalo passa de 1.0 porque a volta tem overshoot.
-  late final AnimationController _press = AnimationController(
-    vsync: this,
-    value: 1,
-    lowerBound: 0.8,
-    upperBound: 1.2,
-  );
+class _NavbarItemState extends State<NavbarItem>
+    with SingleTickerProviderStateMixin {
+  /// Quanto este destino é o atual, de 0 a 1.
+  late final AnimationController _selection;
 
-  /// Pulso de seleção, disparado uma vez por transição.
-  late final AnimationController _select = AnimationController(
-    vsync: this,
-    duration: NavbarTokens.select,
-  );
-
-  static final _pulse = TweenSequence<double>([
-    TweenSequenceItem(
-      tween: Tween(
-        begin: 1.0,
-        end: NavbarTokens.activeScale,
-      ).chain(CurveTween(curve: Curves.easeOutCubic)),
-      weight: 45,
-    ),
-    TweenSequenceItem(
-      tween: Tween(
-        begin: NavbarTokens.activeScale,
-        end: 1.0,
-      ).chain(CurveTween(curve: Curves.easeOutBack)),
-      weight: 55,
-    ),
-  ]);
+  @override
+  void initState() {
+    super.initState();
+    _selection = AnimationController(
+      vsync: this,
+      value: widget.active ? 1 : 0,
+      duration: NavbarTokens.select,
+    );
+    widget.dragPosition?.addListener(_syncSelection);
+  }
 
   @override
   void didUpdateWidget(covariant NavbarItem old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active && !context.reduceMotion) {
-      _select.forward(from: 0);
+
+    if (widget.dragPosition != old.dragPosition) {
+      old.dragPosition?.removeListener(_syncSelection);
+      widget.dragPosition?.addListener(_syncSelection);
     }
+    if (widget.active != old.active) _syncSelection();
   }
 
   @override
   void dispose() {
-    _press.dispose();
-    _select.dispose();
+    widget.dragPosition?.removeListener(_syncSelection);
+    _selection.dispose();
     super.dispose();
   }
 
-  void _animatePress(bool pressed) {
-    if (context.reduceMotion) {
-      _press.value = 1;
+  void _syncSelection() {
+    final finger = widget.dragPosition?.value;
+
+    // Seguir o dedo vale mesmo com movimento reduzido: é resposta ao gesto,
+    // não animação.
+    if (finger != null) {
+      final near = 1 - (finger - widget.index).abs();
+      _selection.value = near.clamp(0.0, 1.0);
       return;
     }
 
-    _press.animateWith(
-      SpringSimulation(
-        pressed ? AppMotion.springPress : AppMotion.springBouncy,
-        _press.value,
-        pressed ? NavbarTokens.pressScale : 1.0,
-        pressed ? 0 : 2.4, // velocidade inicial gera o overshoot ao soltar
-      ),
-    );
+    final target = widget.active ? 1.0 : 0.0;
+    if (context.reduceMotion) {
+      _selection.value = target;
+    } else {
+      _selection.animateTo(target);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-    final foreground = widget.active ? colors.ambar : colors.textMuted;
+    final destination = widget.destination;
+    final unread = widget.badgeCount;
 
-    return Semantics(
-      button: true,
+    return NavbarPressable(
+      onTap: widget.onTap,
+      scale: NavbarTokens.pressScale,
+      label: destination.label,
+      value: switch (unread) {
+        <= 0 => null,
+        1 => '1 notificação não lida',
+        _ => '$unread notificações não lidas',
+      },
       selected: widget.active,
-      label: widget.destination.label,
-      child: GestureDetector(
-        onTap: widget.onTap,
-        onTapDown: (_) => _animatePress(true),
-        onTapUp: (_) => _animatePress(false),
-        onTapCancel: () => _animatePress(false),
-        behavior: HitTestBehavior.opaque,
-        child: SizedBox(
-          width: widget.width,
-          height: NavbarTokens.height,
-          child: Opacity(
-            // Entrada escalonada: sobe e aparece.
-            opacity: widget.entrance.clamp(0.0, 1.0),
-            child: Transform.translate(
-              offset: Offset(0, (1 - widget.entrance) * 10),
-              child: AnimatedBuilder(
-                animation: Listenable.merge([_press, _select]),
-                builder: (context, child) => Transform.scale(
-                  scale: _press.value * _pulse.evaluate(_select),
-                  child: child,
-                ),
-                child: _Content(
-                  destination: widget.destination,
-                  active: widget.active,
-                  foreground: foreground,
-                  badgeCount: widget.badgeCount,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Letra da navbar.
-///
-/// A barra não acompanhou a troca de tipografia do app: ela continua em DM
-/// Mono, exatamente como era. O estilo mora aqui, e não em `AppTypography`,
-/// para nenhuma tela nova começar a usá-lo.
-const _navLabel = TextStyle(
-  fontFamily: AppTypography.navFamily,
-  fontSize: 9,
-  fontWeight: FontWeight.w500,
-  letterSpacing: 1.0,
-  height: 1.1,
-);
-
-class _Content extends StatelessWidget {
-  final NavbarDestination destination;
-  final bool active;
-  final Color foreground;
-  final int badgeCount;
-
-  const _Content({
-    required this.destination,
-    required this.active,
-    required this.foreground,
-    required this.badgeCount,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Stack(
+      child: SizedBox.square(
+        dimension: NavbarTokens.iconSize,
+        child: Stack(
           clipBehavior: Clip.none,
           children: [
-            // Contorno → preenchido com morph curto, em vez de a forma do
-            // ícone saltar de um frame para o outro.
-            AnimatedSwitcher(
-              duration: context.adaptiveMotion(NavbarTokens.press),
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
-              child: Icon(
-                active ? destination.activeIcon : destination.icon,
-                key: ValueKey(active),
-                // TAMANHO DO ÍCONE: o do destino, quando ele define um.
-                size: destination.iconSize ?? NavbarTokens.iconSize,
-                // Sem brilho no ícone: o destaque do item ativo é a cor de
-                // fundo da cápsula e mais nada.
-                color: foreground,
-              ),
-            ),
-            if (badgeCount > 0)
-              Positioned(top: -2, right: -6, child: _Badge(count: badgeCount)),
+            destination.photo.isEmpty
+                ? _Glyph(destination: destination, selection: _selection)
+                : _Photo(source: destination.photo, selection: _selection),
+            if (unread > 0) const _UnreadDot(),
           ],
         ),
-
-        // O rótulo entra pela altura, não só por opacidade: o espaço é
-        // reservado pela animação, então o ícone não pula quando ele aparece.
-        AnimatedSize(
-          duration: context.adaptiveMotion(NavbarTokens.select),
-          curve: AppMotion.standard,
-          child: active
-              ? Padding(
-                  padding: const EdgeInsets.only(top: 3),
-                  child: MediaQuery.withClampedTextScaling(
-                    // O rótulo tem 9px e vive numa barra de altura fixa;
-                    // acompanhar text scaling sem teto estouraria a barra.
-                    maxScaleFactor: 1.3,
-                    // Excluído da semântica: o `Semantics` do item já anuncia
-                    // este mesmo texto. Sem isso o leitor de tela lê o
-                    // destino ativo duas vezes ("FEED, FEED").
-                    child: ExcludeSemantics(
-                      child: Text(
-                        destination.label,
-                        style: _navLabel.copyWith(color: colors.ambar),
-                      ),
-                    ),
-                  ),
-                )
-              : const SizedBox(width: 0, height: 0),
-        ),
-      ],
+      ),
     );
   }
 }
 
-class _Badge extends StatelessWidget {
-  final int count;
+class _Glyph extends StatelessWidget {
+  final NavbarDestination destination;
+  final Animation<double> selection;
 
-  const _Badge({required this.count});
+  const _Glyph({required this.destination, required this.selection});
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 1),
-      constraints: const BoxConstraints(minWidth: 15, minHeight: 15),
-      decoration: BoxDecoration(
-        color: colors.brasa,
-        borderRadius: AppRadius.pillAll,
-        // O anel na cor da superfície separa o selo do ícone por trás.
-        border: Border.all(color: colors.surfaceRaised, width: 1.5),
-        boxShadow: [
-          BoxShadow(color: colors.brasa.withValues(alpha: 0.45), blurRadius: 8),
-        ],
+    return AnimatedBuilder(
+      animation: selection,
+      builder: (context, _) {
+        final t = selection.value;
+        final color = Color.lerp(colors.textMuted, colors.textPrimary, t)!;
+
+        Widget icon(IconData data, double opacity) => Icon(
+          data,
+          size: NavbarTokens.iconSize,
+          color: color.withValues(alpha: color.a * opacity),
+        );
+
+        if (destination.icon == destination.activeIcon) {
+          return icon(destination.icon, 1);
+        }
+
+        return Stack(
+          children: [
+            if (t < 1) icon(destination.icon, 1 - t),
+            if (t > 0)
+              Transform.scale(
+                scale: lerpDouble(
+                  NavbarTokens.fillScale,
+                  1,
+                  AppMotion.emphasis.transform(t),
+                ),
+                child: icon(destination.activeIcon, t),
+              ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+/// Foto do perfil. Em repouso, um fio rente a ela; no destino atual, um anel
+/// afastado da borda.
+class _Photo extends StatelessWidget {
+  final String source;
+  final Animation<double> selection;
+
+  const _Photo({required this.source, required this.selection});
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return AnimatedBuilder(
+      animation: selection,
+      builder: (context, photo) {
+        final t = selection.value;
+        final stroke = lerpDouble(AppStroke.hairline, 2, t)!;
+        final outset = -(NavbarTokens.gap * t + stroke);
+
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            photo!,
+            Positioned(
+              left: outset,
+              top: outset,
+              right: outset,
+              bottom: outset,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Color.lerp(colors.hairline, colors.textPrimary, t)!,
+                    width: stroke,
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+      child: ClipOval(
+        child: VibesterImage(
+          source: source,
+          width: NavbarTokens.iconSize,
+          height: NavbarTokens.iconSize,
+          placeholderIcon: Icons.person_outline_rounded,
+        ),
       ),
-      child: Text(
-        count > 99 ? '99+' : '$count',
-        textAlign: TextAlign.center,
-        style: _navLabel.copyWith(color: colors.onBrasa, fontSize: 8),
+    );
+  }
+}
+
+/// Ponto de não lidas, no alto do ícone. É só um aviso: o número fica no sino
+/// de Rolês, e o leitor de tela o ouve daqui mesmo.
+class _UnreadDot extends StatelessWidget {
+  const _UnreadDot();
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+
+    return Positioned(
+      top: -4,
+      right: -6,
+      child: Container(
+        width: NavbarTokens.dotSize + NavbarTokens.gap * 2,
+        height: NavbarTokens.dotSize + NavbarTokens.gap * 2,
+        padding: const EdgeInsets.all(NavbarTokens.gap),
+        decoration: BoxDecoration(
+          color: colors.background,
+          shape: BoxShape.circle,
+        ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.brasa,
+            shape: BoxShape.circle,
+          ),
+        ),
       ),
     );
   }

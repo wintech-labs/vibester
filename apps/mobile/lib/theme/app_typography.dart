@@ -38,10 +38,6 @@ class AppTypography {
   /// voltar para ela dentro de um `TextSpan` em Anybody.
   static const String sansFamily = 'Inter';
 
-  /// DM Mono, usada **só** pelo rótulo da navbar, que não mudou com a troca de
-  /// tipografia. Não use em tela nova.
-  static const String navFamily = 'DMMono';
-
   static const AppTypography instance = AppTypography();
 
   // -------------------------------------------------------------------

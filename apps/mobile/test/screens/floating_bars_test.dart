@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/models/highlights/highlight_model.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
+import 'package:mobile/screens/explore/explore_screen.dart';
 import 'package:mobile/screens/feed/feed_screen.dart';
 import 'package:mobile/screens/home/home_screen.dart';
 import 'package:mobile/service/preferences/preferences_service.dart';
 import 'package:mobile/widgets/cards/highlights/post_detail_screen.dart';
+import 'package:mobile/widgets/navigation/navbar_icons.dart';
 import 'package:mobile/widgets/navigation/vibester_navbar.dart';
 
 import '../helpers/pump_app.dart';
@@ -91,6 +93,35 @@ void main() {
       await tester.pump();
 
       expect(navbarVisivel(tester), isTrue);
+    });
+
+    // Uma lista que acabou de nascer está no topo e às vezes nem rola: sem
+    // isto não havia gesto que trouxesse a navbar de volta.
+    testWidgets('volta quando a lista na tela é outra, no topo', (
+      tester,
+    ) async {
+      await pumpScreen(tester, const HomeScreen(), user: fakeUser());
+      await tester.tap(find.byIcon(NavbarIcons.search));
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 22));
+
+      await tester.drag(
+        find.descendant(
+          of: find.byType(ExploreScreen),
+          matching: find.byType(ListView),
+        ),
+        const Offset(0, -160),
+      );
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(navbarVisivel(tester), isFalse);
+
+      // Uma categoria sem nenhum lugar: o resultado não tem o que rolar.
+      await tester.tap(find.text('Lounges'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(navbarVisivel(tester), isTrue);
+
+      await tester.pump(const Duration(seconds: 22));
     });
   });
 

@@ -12,7 +12,12 @@ class UserProvider extends ChangeNotifier {
   UserModel? get user => _user;
 
   void setUser(UserModel user) {
+    final photoChanged = _user != null && _user!.fotoPerfil != user.fotoPerfil;
     _user = user;
+    // A sessão salva é a do dia do login. Sem isto, quem trocasse a foto e
+    // reabrisse o app veria a antiga na navbar até passar pelo perfil. Se a
+    // gravação falhar, fica a anterior.
+    if (photoChanged) AuthStorageService.saveSession(user).ignore();
     notifyListeners();
   }
 

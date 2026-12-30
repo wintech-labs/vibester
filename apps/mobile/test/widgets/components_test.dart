@@ -12,14 +12,15 @@ import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
 import 'package:mobile/widgets/common/vibester_chip.dart';
+import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
 import 'package:mobile/widgets/common/vibester_tag.dart';
 import 'package:mobile/widgets/indicators/movement_indicator.dart';
 import 'package:mobile/widgets/media/profile_photo_viewer.dart';
 import 'package:mobile/widgets/motion/double_tap_like.dart';
 import 'package:mobile/widgets/motion/like_heart.dart';
-import 'package:mobile/widgets/navigation/navbar_background.dart';
 import 'package:mobile/widgets/navigation/navbar_center_action.dart';
+import 'package:mobile/widgets/navigation/navbar_icons.dart';
 import 'package:mobile/widgets/navigation/navbar_item.dart';
 import 'package:mobile/widgets/navigation/navbar_tokens.dart';
 import 'package:mobile/widgets/navigation/vibester_navbar.dart';
@@ -473,77 +474,131 @@ void main() {
   group('VibesterNavbar', () {
     const destinos = [
       NavbarDestination(
-        icon: Icons.bolt_outlined,
-        activeIcon: Icons.bolt,
-        label: 'HOJE',
+        icon: NavbarIcons.home,
+        activeIcon: NavbarIcons.homeFill,
+        label: 'Feed',
       ),
       NavbarDestination(
-        icon: Icons.explore_outlined,
-        activeIcon: Icons.explore,
-        label: 'EXPLORAR',
+        icon: NavbarIcons.search,
+        activeIcon: NavbarIcons.search,
+        label: 'Busca',
       ),
       NavbarDestination(
-        icon: Icons.dynamic_feed_outlined,
-        activeIcon: Icons.dynamic_feed,
-        label: 'FEED',
+        icon: NavbarIcons.flame,
+        activeIcon: NavbarIcons.flameFill,
+        label: 'Rolês',
       ),
       NavbarDestination(
-        icon: Icons.person_outline_rounded,
-        activeIcon: Icons.person_rounded,
-        label: 'VOCÊ',
+        icon: NavbarIcons.user,
+        activeIcon: NavbarIcons.userFill,
+        label: 'Você',
       ),
     ];
 
-    testWidgets('mostra o rótulo apenas do destino ativo', (tester) async {
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-          onCreate: () {},
-        ),
-        size: TestScreens.small,
-      );
-      await tester.pump(const Duration(milliseconds: 700));
+    Future<void> pumpNavbar(
+      WidgetTester tester, {
+      int currentIndex = 0,
+      List<NavbarDestination> destinations = destinos,
+      ValueChanged<int>? onSelected,
+      VoidCallback? onCreate,
+      bool withCreate = true,
+      int? badgeIndex,
+      int badgeCount = 0,
+      bool visible = true,
+      ValueNotifier<double?>? dragPosition,
+      Size size = TestScreens.small,
+    }) => pumpComponent(
+      tester,
+      VibesterNavbar(
+        destinations: destinations,
+        currentIndex: currentIndex,
+        onDestinationSelected: onSelected ?? (_) {},
+        onCreate: withCreate ? (onCreate ?? () {}) : null,
+        badgeIndex: badgeIndex,
+        badgeCount: badgeCount,
+        visible: visible,
+        dragPosition: dragPosition,
+      ),
+      size: size,
+    );
 
-      expect(find.text('HOJE'), findsOneWidget);
-      expect(find.text('EXPLORAR'), findsNothing);
-      expect(find.text('FEED'), findsNothing);
+    testWidgets('só o destino atual aparece preenchido, e sem nomes', (
+      tester,
+    ) async {
+      await pumpNavbar(tester);
+
+      expect(find.byIcon(NavbarIcons.homeFill), findsOneWidget);
+      expect(find.byIcon(NavbarIcons.home), findsNothing);
+      expect(find.byIcon(NavbarIcons.flame), findsOneWidget);
+      expect(find.byIcon(NavbarIcons.flameFill), findsNothing);
+      expect(find.byType(Text), findsNothing);
+
+      // A troca é animada: no fim, só um preenchido de novo.
+      await pumpNavbar(tester, currentIndex: 2);
+
+      expect(find.byIcon(NavbarIcons.home), findsOneWidget);
+      expect(find.byIcon(NavbarIcons.homeFill), findsNothing);
+      expect(find.byIcon(NavbarIcons.flameFill), findsOneWidget);
+      expect(find.byIcon(NavbarIcons.flame), findsNothing);
+    });
+
+    testWidgets('arrastar a tela enche um ícone e esvazia o outro', (
+      tester,
+    ) async {
+      final arraste = ValueNotifier<double?>(null);
+      addTearDown(arraste.dispose);
+      await pumpNavbar(tester, currentIndex: 2, dragPosition: arraste);
+
+      double opacidade(IconData icon) {
+        final achado = find.byIcon(icon);
+        if (achado.evaluate().isEmpty) return 0;
+        return tester.widget<Icon>(achado).color!.a;
+      }
+
+      // A três quartos do caminho entre Rolês (2) e Você (3).
+      arraste.value = 2.75;
+      await tester.pump();
+      expect(opacidade(NavbarIcons.userFill), greaterThan(0.5));
+      expect(opacidade(NavbarIcons.flameFill), inExclusiveRange(0, 0.3));
+
+      // Desistiu e soltou: assenta de volta no destino atual.
+      arraste.value = null;
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(opacidade(NavbarIcons.flameFill), 1);
+      expect(opacidade(NavbarIcons.userFill), 0);
+    });
+
+    testWidgets('com foto, ela entra no lugar do ícone', (tester) async {
+      await pumpNavbar(
+        tester,
+        destinations: [
+          ...destinos.take(3),
+          const NavbarDestination(
+            icon: NavbarIcons.user,
+            activeIcon: NavbarIcons.userFill,
+            label: 'Você',
+            photo: 'assets/img/demo_4.jpg',
+          ),
+        ],
+      );
+
+      expect(find.byType(VibesterImage), findsOneWidget);
+      expect(find.byIcon(NavbarIcons.user), findsNothing);
     });
 
     testWidgets('avisa qual destino foi tocado', (tester) async {
       int? selecionado;
+      await pumpNavbar(tester, onSelected: (i) => selecionado = i);
 
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (i) => selecionado = i,
-          onCreate: () {},
-        ),
-        size: TestScreens.small,
-      );
-
-      await tester.tap(find.byIcon(Icons.person_outline_rounded));
+      await tester.tap(find.byIcon(NavbarIcons.user));
       await tester.pump();
       expect(selecionado, 3);
     });
 
     testWidgets('o botão central chama a ação de publicar', (tester) async {
       var criou = 0;
-
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-          onCreate: () => criou++,
-        ),
-        size: TestScreens.small,
-      );
+      await pumpNavbar(tester, onCreate: () => criou++);
 
       // Busca pelo tipo e não pelo ícone: a ação é "publicar", e o desenho
       // do ícone pode mudar sem que o contrato mude.
@@ -552,134 +607,101 @@ void main() {
       expect(criou, 1);
     });
 
-    testWidgets('mostra o contador de não lidas no destino indicado', (
+    testWidgets('o ponto de não lidas diz quantas são ao leitor de tela', (
       tester,
     ) async {
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-          badgeIndex: 3,
-          badgeCount: 7,
-        ),
-        size: TestScreens.small,
+      final semantica = tester.ensureSemantics();
+      String aviso() =>
+          tester.getSemantics(find.bySemanticsLabel('Rolês')).value;
+
+      await pumpNavbar(tester, badgeIndex: 2, badgeCount: 0);
+      expect(aviso(), isEmpty);
+
+      await pumpNavbar(tester, badgeIndex: 2, badgeCount: 1);
+      expect(aviso(), '1 notificação não lida');
+
+      await pumpNavbar(tester, badgeIndex: 2, badgeCount: 7);
+      expect(aviso(), '7 notificações não lidas');
+
+      // Só o destino indicado avisa.
+      expect(
+        tester.getSemantics(find.bySemanticsLabel('Feed')).value,
+        isEmpty,
       );
 
-      expect(find.text('7'), findsOneWidget);
+      semantica.dispose();
     });
 
     testWidgets('renderiza nos três tamanhos de tela', (tester) async {
       for (final size in TestScreens.all.values) {
-        await pumpComponent(
-          tester,
-          VibesterNavbar(
-            destinations: destinos,
-            currentIndex: 1,
-            onDestinationSelected: (_) {},
-            onCreate: () {},
-          ),
-          size: size,
-        );
-        await tester.pump(const Duration(milliseconds: 700));
+        await pumpNavbar(tester, currentIndex: 1, size: size);
         expect(tester.takeException(), isNull);
       }
     });
 
-    testWidgets('o botão central fica inteiro dentro da barra', (tester) async {
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-          onCreate: () {},
-        ),
-        size: TestScreens.small,
-      );
-      await tester.pump(const Duration(milliseconds: 700));
-
-      // O botão vive dentro da barra, não apoiado sobre ela: precisa caber
-      // na altura do fundo de vidro, e não só na caixa externa do widget.
-      final barra = tester.getRect(find.byType(NavbarBackground));
-      final botao = tester.getRect(find.byType(NavbarCenterAction));
-
-      expect(botao.top, greaterThanOrEqualTo(barra.top - 0.5));
-      expect(botao.bottom, lessThanOrEqualTo(barra.bottom + 0.5));
-      expect(botao.left, greaterThanOrEqualTo(barra.left - 0.5));
-      expect(botao.right, lessThanOrEqualTo(barra.right + 0.5));
-    });
-
-    testWidgets('cada destino tem alvo de toque de pelo menos 44px', (
+    testWidgets('cada vaga tem alvo de toque de pelo menos 44px', (
       tester,
     ) async {
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-          onCreate: () {},
-        ),
-        size: TestScreens.small,
-      );
-      await tester.pump(const Duration(milliseconds: 700));
+      await pumpNavbar(tester);
 
-      final itens = find.byType(NavbarItem);
-      expect(itens, findsNWidgets(destinos.length));
+      final vagas = [
+        for (var i = 0; i < destinos.length; i++)
+          tester.getSize(find.byType(NavbarItem).at(i)),
+        tester.getSize(find.byType(NavbarCenterAction)),
+      ];
 
-      for (var i = 0; i < destinos.length; i++) {
-        final size = tester.getSize(itens.at(i));
-        expect(
-          size.height,
-          greaterThanOrEqualTo(NavbarTokens.minTouchTarget),
-          reason: 'alvo baixo em ${destinos[i].label}',
-        );
-        expect(
-          size.width,
-          greaterThanOrEqualTo(NavbarTokens.minTouchTarget),
-          reason: 'alvo estreito em ${destinos[i].label}',
-        );
-      }
+      // Vagas iguais: publicar fica exatamente no meio.
+      expect(vagas.toSet(), hasLength(1));
+      expect(vagas.first.width, greaterThanOrEqualTo(44));
+      expect(vagas.first.height, greaterThanOrEqualTo(44));
     });
 
-    testWidgets('esconde e devolve a barra sem quebrar', (tester) async {
-      Widget navbar(bool visivel) => VibesterNavbar(
-        destinations: destinos,
-        currentIndex: 0,
-        onDestinationSelected: (_) {},
-        onCreate: () {},
-        visible: visivel,
-      );
-
-      await pumpComponent(tester, navbar(true), size: TestScreens.small);
-      await tester.pump(const Duration(milliseconds: 700));
-
-      await pumpComponent(tester, navbar(false), size: TestScreens.small);
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(tester.takeException(), isNull);
-
-      await pumpComponent(tester, navbar(true), size: TestScreens.small);
-      await tester.pump(const Duration(milliseconds: 400));
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('sem ação central, a barra é só a fileira de destinos', (
+    testWidgets('publicar responde na vaga inteira, não só no desenho', (
       tester,
     ) async {
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 0,
-          onDestinationSelected: (_) {},
-        ),
-        size: TestScreens.small,
+      var criou = 0;
+      await pumpNavbar(tester, onCreate: () => criou++);
+
+      final vaga = tester.getRect(find.byType(NavbarCenterAction));
+      await tester.tapAt(vaga.topLeft + const Offset(2, 2));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(criou, 1);
+    });
+
+    test('desce sobre a linha de gestos, mas não sobre três botões', () {
+      expect(NavbarTokens.bottomSpace(0), 0);
+      expect(NavbarTokens.bottomSpace(24), 16); // gestos no Android
+      expect(NavbarTokens.bottomSpace(34), 26); // iPhone
+      expect(NavbarTokens.bottomSpace(48), 48); // três botões
+    });
+
+    testWidgets('escondida, sai da tela e do leitor de tela', (tester) async {
+      final semantica = tester.ensureSemantics();
+      await pumpNavbar(tester);
+      final altura = tester.getSize(find.byType(VibesterNavbar)).height;
+      final aVista = tester.getTopLeft(find.byType(NavbarItem).first).dy;
+
+      await pumpNavbar(tester, visible: false);
+      expect(
+        tester.getTopLeft(find.byType(NavbarItem).first).dy,
+        aVista + altura,
       );
-      await tester.pump(const Duration(milliseconds: 700));
+      expect(find.semantics.byLabel('Feed'), findsNothing);
+
+      await pumpNavbar(tester);
+      expect(tester.getTopLeft(find.byType(NavbarItem).first).dy, aVista);
+      expect(find.semantics.byLabel('Feed'), findsOne);
+
+      semantica.dispose();
+    });
+
+    testWidgets('sem publicar, a barra é só a fileira de destinos', (
+      tester,
+    ) async {
+      await pumpNavbar(tester, withCreate: false);
 
       expect(find.byType(NavbarCenterAction), findsNothing);
+      expect(find.byType(NavbarItem), findsNWidgets(destinos.length));
       expect(tester.takeException(), isNull);
     });
 
@@ -689,41 +711,27 @@ void main() {
       // Habilita a árvore de semântica: sem isso os finders semânticos não
       // enxergam nada, e o próprio leitor de tela não teria o que ler.
       final semantica = tester.ensureSemantics();
-
-      await pumpComponent(
-        tester,
-        VibesterNavbar(
-          destinations: destinos,
-          currentIndex: 2,
-          onDestinationSelected: (_) {},
-          onCreate: () {},
-        ),
-        size: TestScreens.small,
-      );
-      await tester.pump(const Duration(milliseconds: 700));
+      await pumpNavbar(tester, currentIndex: 2);
 
       for (final destino in destinos) {
         expect(
           find.bySemanticsLabel(destino.label),
           findsOneWidget,
-          reason: '${destino.label} sem rótulo acessível',
+          reason: '${destino.label} sem nome acessível',
         );
       }
       expect(find.bySemanticsLabel('Publicar'), findsOneWidget);
 
-      // O destino ativo precisa se anunciar como selecionado — estado não
-      // pode depender só do âmbar. E o rótulo aparece uma vez só: o texto
-      // visível do item ativo é excluído da semântica para o leitor de tela
-      // não ler "FEED, FEED".
-      final ativo = tester.getSemantics(find.bySemanticsLabel('FEED'));
-      expect(ativo.label, 'FEED');
-      expect(ativo.hasFlag(SemanticsFlag.isButton), isTrue);
-      expect(ativo.hasFlag(SemanticsFlag.isSelected), isTrue);
-      expect(ativo.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
+      // A barra não mostra nomes, então o leitor de tela é o único lugar em
+      // que eles existem: nome, estado e toque precisam estar aqui.
+      final atual = tester.getSemantics(find.bySemanticsLabel('Rolês'));
+      expect(atual.label, 'Rolês');
+      expect(atual.hasFlag(SemanticsFlag.isButton), isTrue);
+      expect(atual.hasFlag(SemanticsFlag.isSelected), isTrue);
+      expect(atual.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
 
-      // E o inativo não se anuncia como selecionado.
-      final inativo = tester.getSemantics(find.bySemanticsLabel('HOJE'));
-      expect(inativo.hasFlag(SemanticsFlag.isSelected), isFalse);
+      final outro = tester.getSemantics(find.bySemanticsLabel('Feed'));
+      expect(outro.hasFlag(SemanticsFlag.isSelected), isFalse);
 
       semantica.dispose();
     });

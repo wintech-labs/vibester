@@ -21,8 +21,9 @@ class AppSpacing {
   /// na borda física da tela por acidente.
   static const double screen = 20;
 
-  /// Espaço reservado no fim de listas roláveis para o dock flutuante não
-  /// cobrir o último item (altura do dock + folga).
+  /// Espaço reservado no fim de listas roláveis para a navbar não cobrir o
+  /// último item. Ela mede de 52 a 100 conforme a área do sistema (78 no
+  /// iPhone), e o resto é folga.
   static const double dockGap = 108;
 
   /// Padding horizontal padrão de tela.
@@ -52,7 +53,7 @@ class AppRadius {
   /// Superfície grande (hero card, bottom sheet).
   static const double lg = 24;
 
-  /// Pill (botão, chip de filtro, dock).
+  /// Pill (botão, chip de filtro).
   static const double pill = 999;
 
   static BorderRadius get stickerAll => BorderRadius.circular(sticker);

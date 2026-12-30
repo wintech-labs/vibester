@@ -15,6 +15,7 @@ class AppTheme {
 
   static ThemeData _build(AppColors colors, Brightness brightness) {
     final base = ThemeData(brightness: brightness);
+    final isDark = brightness == Brightness.dark;
 
     return ThemeData(
       brightness: brightness,
@@ -43,9 +44,16 @@ class AppTheme {
         scrolledUnderElevation: 0,
         centerTitle: false,
         foregroundColor: colors.textPrimary,
-        systemOverlayStyle: brightness == Brightness.dark
-            ? SystemUiOverlayStyle.light
-            : SystemUiOverlayStyle.dark,
+        // O padrão do Flutter deixa preta a área de navegação do Android nos
+        // dois temas: no claro, sobraria uma faixa embaixo da navbar.
+        systemOverlayStyle:
+            (isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark)
+                .copyWith(
+                  systemNavigationBarColor: colors.noturno,
+                  systemNavigationBarIconBrightness: isDark
+                      ? Brightness.light
+                      : Brightness.dark,
+                ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: colors.surfaceRaised,

@@ -47,7 +47,7 @@ Profundidade se resolve por **camada**, não por matiz. Tudo abaixo é
 
 - `background` — alias de `noturno`.
 - `surface` — primeira camada (bloco, campo, célula).
-- `surfaceRaised` — segunda camada (sheet, dock).
+- `surfaceRaised` — segunda camada (sheet, painel).
 - `hairline` — fio estrutural de 1px.
 - `outline` — contorno visível (chip, moldura).
 - `scrim` / `photoScrim` — véu de leitura sobre foto (preto real: escurecer com
@@ -117,16 +117,13 @@ caber, em vez de quebrar no meio ou virar reticências.
 7. **Texto colorido usa `accentText`/`liveText`**, não `ambar`/`brasa`: no tema
    claro o laranja não tem contraste para letra, e os dois viram tinta.
 
-O DM Mono saiu do app. Ficou um peso só, e um uso só: o rótulo da navbar
-(`AppTypography.navFamily`), que não mudou com a troca.
-
 ---
 
 ## 4. Espaço, raio e traço — `lib/theme/app_spacing.dart`
 
 `AppSpacing`: `xxs 2 · xs 4 · sm 8 · md 12 · lg 16 · xl 24 · xxl 32 · huge 48`,
 mais `screen 20` (margem lateral de toda tela) e `dockGap 108` (respiro no fim
-de lista rolável, pro dock não cobrir o último item).
+de lista rolável, pra navbar não cobrir o último item).
 
 `AppRadius` — o raio comunica a natureza do elemento, então **não é tudo
 arredondado igual**:
@@ -136,7 +133,7 @@ arredondado igual**:
 - `sm 8` — miniatura, chip retangular
 - `md 14` — superfície padrão
 - `lg 24` — hero, bottom sheet
-- `pill` — ação, filtro, dock
+- `pill` — ação, filtro
 
 **Canto rasgado**: cards de conteúdo (evento, lugar, post, foto de perfil) usam
 `BorderRadius.only(topLeft, topRight, bottomRight)` — a quina inferior esquerda
@@ -221,10 +218,10 @@ expressive 550ms → onboarding, hero, celebração
 ```
 
 Entrada (350ms) mais expressiva que saída (180ms). Springs reais
-(`springPress`, `springBouncy`, `springSmooth`) para toque, entrada e o
-indicador do dock. Transições de rota em `theme/vibester_page_route.dart`:
-`vibesterSlideRoute` (tela secundária), `vibesterFadeRoute` (contexto amplo),
-`vibesterDetailRoute` (detalhe, acompanhado de `Hero`).
+(`springPress`, `springBouncy`) para toque e entrada. Transições de rota em
+`theme/vibester_page_route.dart`: `vibesterSlideRoute` (tela secundária),
+`vibesterFadeRoute` (contexto amplo), `vibesterDetailRoute` (detalhe,
+acompanhado de `Hero`).
 
 Toda animação respeita "reduzir movimento" do sistema via
 `context.adaptiveMotion(...)` / `context.reduceMotion`.
@@ -281,54 +278,40 @@ limpos hoje.
 
 ## 10. Navbar — `lib/widgets/navigation/`
 
-A navegação principal é um objeto de vidro apoiado sobre o app, não uma barra
-com cinco ícones. Cinco arquivos, cada um com uma responsabilidade:
+Uma barra presa embaixo, só com ícones, na cor da tela. Fundo chapado e um fio
+em cima; sem desfoque, sombra ou grão, então rolar uma lista por baixo dela não
+custa nada a mais.
 
 | Arquivo | Papel |
 |---|---|
-| `navbar_tokens.dart` | toda medida e tempo (altura, blur, escalas, durações) |
-| `navbar_background.dart` | vidro fosco, contorno, sombra, luz ambiente, grão |
-| `navbar_indicator.dart` | halo que viaja entre os destinos |
-| `navbar_item.dart` | destino tocável, com press/seleção/entrada |
-| `navbar_center_action.dart` | a ação de publicar |
-| `vibester_navbar.dart` | orquestra tudo e é o que as telas usam |
+| `navbar_tokens.dart` | toda medida e tempo |
+| `navbar_icons.dart` | os oito ícones (Phosphor, licença MIT) |
+| `navbar_pressable.dart` | o toque e o nome para o leitor de tela |
+| `navbar_item.dart` | um destino: ícone ou foto, estado atual, ponto de não lidas |
+| `navbar_center_action.dart` | publicar |
+| `vibester_navbar.dart` | monta a fileira e é o que as telas usam |
 
-**A forma** é uma `StadiumBorder` simples, usada em três lugares ao mesmo
-tempo: `ShapeDecoration` desenha a sombra a partir dela, `ShapeBorderClipper`
-recorta o vidro nela e o `foregroundDecoration` traça o contorno por cima do
-conteúdo.
+**Medidas.** Cinco vagas iguais numa fileira de 52, com ícones de 28. Embaixo
+vem a área do sistema: os ícones descem 8 sobre a linha de gestos, que ocupa só
+o pé dela, e respeitam por inteiro a barra de três botões do Android
+(`NavbarTokens.bottomSpace`). No iPhone dá 78 no total.
 
-Houve uma versão com concavidade (`NotchedPillBorder`, um `OutlinedBorder`
-sobre o `CircularNotchedRectangle` do Flutter) para o botão central se apoiar
-na barra ao modo FAB. Ela saiu junto com a decisão de trazer o botão para
-dentro: sem nada apoiado nele, o vale seria um buraco no topo sem função.
+**Destino atual.** O traço vira ícone cheio, na cor do texto. A lupa não tem
+versão cheia e só muda de cor. Em Você entra a foto do perfil, que ganha um
+anel quando é o atual; sem foto, vale o ícone de pessoa. O âmbar é só do botão
+de publicar, e a brasa, do ponto de não lidas em Rolês. O número fica no sino.
 
-**Geometria.** Tudo cabe na altura da barra, inclusive a ação central — ela
-ocupa um vão (`centerSlot`) no meio da fileira, como um item. Além de ser a
-composição escolhida, isso elimina a possibilidade de parte do botão ficar
-visível fora do pai e parar de receber toque, defeito silencioso do padrão
-sobreposto. Os slots saem da largura disponível menos o vão central e menos
-`contentInset` de cada lado — sem esse recuo, o destaque do primeiro e do
-último destino bate na curva da pill e é cortado, virando um retângulo de
-aresta viva.
+**Movimento.** O desenho encolhe no toque e o ícone enche em 200ms. Ao arrastar
+a tela para o lado não há animação: o ícone de saída esvazia e o de chegada
+enche na medida do dedo (`dragPosition`). No scroll a barra desliza para fora e
+volta ao subir, ou sozinha quando a lista na tela está no topo. Por isso o
+aviso de lista vazia também precisa rolar. "Reduzir movimento" troca tudo na
+hora.
 
-**Destaque do item ativo.** Uma cápsula em `ambar` translúcido que desliza
-por baixo do ícone — cor de fundo e nada mais. Houve também um halo radial e
-um traço de marcador viajando junto; os dois saíram a pedido, e a barra ficou
-mais calma por isso: ela já tem vidro, grão e um botão luminoso no meio.
+**Acessibilidade.** Sem nomes na tela, o leitor de tela é o único lugar em que
+eles existem: cada vaga tem `Semantics` com nome, estado e, em Rolês, quantas
+notificações há. O alvo de toque é a vaga inteira, inclusive a de publicar.
 
-**Motion.** Um `AnimationController` orquestra a entrada em faixas
-sobrepostas (barra → ícones escalonados → luz → ação central com overshoot);
-o destaque viaja com `SpringSimulation`; cada item tem mola no toque e um
-pulso curto ao *virar* ativo — nunca um pulso contínuo. Tudo respeita
-"reduzir movimento".
-
-**Custo.** Um `BackdropFilter` no app inteiro, aqui, com `RepaintBoundary` em
-volta: a navbar fica sobre listas que rolam e o filtro repinta a cada frame de
-scroll. Empilhar um segundo pagaria a conta duas vezes por frame. A luz
-ambiente é gradiente, não blur, pela mesma razão.
-
-**Acessibilidade.** Cada destino tem `Semantics(button, selected, label)`, o
-rótulo visível do ativo é `ExcludeSemantics` (senão o leitor lê "FEED, FEED"),
-os alvos passam de 44px e o rótulo tem teto de escala de texto para não
-estourar a barra.
+**Ícone novo.** A fonte `NavbarIcons` é do app e só tem o que a barra usa.
+`tool/navbar_icons.py` explica como acrescentar um. Um destino precisa das duas
+versões da Phosphor, `bold` e `fill`.

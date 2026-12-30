@@ -500,9 +500,13 @@ class ExploreScreenState extends State<ExploreScreen> {
       );
     }
     if (_usersError != null) {
-      return VibesterState.error(
-        message: _usersError!,
-        onAction: () => _findUsers(_query),
+      return Center(
+        child: SingleChildScrollView(
+          child: VibesterState.error(
+            message: _usersError!,
+            onAction: () => _findUsers(_query),
+          ),
+        ),
       );
     }
     final blocks = context.watch<BlockProvider>();
@@ -547,8 +551,10 @@ class _EmptyTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Rola como os resultados que substitui: é a lista na tela que devolve a
+    // navbar escondida (ver `HomeScreen._onListMetrics`).
     return Center(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.xxl),
         child: Text(
           message,

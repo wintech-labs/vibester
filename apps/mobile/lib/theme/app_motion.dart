@@ -120,13 +120,6 @@ class AppMotion {
     damping: 14,
   );
 
-  /// Indicador de navbar/tabs viajando entre posições — suave, sem bounce.
-  static const springSmooth = SpringDescription(
-    mass: 1,
-    stiffness: 400,
-    damping: 32,
-  );
-
   // ---------------------------------------------------------------------
   // Reduce motion
   // ---------------------------------------------------------------------

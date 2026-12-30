@@ -3,14 +3,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mobile/providers/preferences/preferences_provider.dart';
 import 'package:mobile/screens/home/home_screen.dart';
 import 'package:mobile/service/preferences/preferences_service.dart';
+import 'package:mobile/widgets/navigation/navbar_icons.dart';
+import 'package:mobile/widgets/navigation/vibester_navbar.dart';
 
 import '../helpers/pump_app.dart';
 
 /// ARRASTE: troca de destino arrastando a tela para os lados.
 ///
-/// O rótulo da navbar só existe no destino ativo, então ele é o jeito mais
-/// direto de saber em que destino a casca está: se aparece "BUSCA" e some
-/// "FEED", a troca aconteceu de verdade — página e navbar juntas.
+/// A navbar recebe da casca o destino atual, então ela é o jeito mais direto
+/// de saber onde a casca está. A página à vista é conferida junto: as duas
+/// precisam trocar no mesmo gesto.
 void main() {
   setUpAll(setUpTestEnvironment);
 
@@ -24,10 +26,21 @@ void main() {
     await tester.pump(const Duration(seconds: 11));
   }
 
+  void esperaEstarEm(WidgetTester tester, String destino) {
+    final navbar = tester.widget<VibesterNavbar>(find.byType(VibesterNavbar));
+    expect(navbar.destinations[navbar.currentIndex].label, destino);
+
+    final pagina = tester
+        .widget<PageView>(find.byType(PageView).first)
+        .controller!
+        .page;
+    expect(pagina, navbar.currentIndex);
+  }
+
   testWidgets('arrastar para a esquerda leva do FEED à BUSCA', (tester) async {
     await pumpScreen(tester, const HomeScreen());
 
-    expect(find.text('FEED'), findsOneWidget);
+    esperaEstarEm(tester, 'Feed');
 
     await tester.fling(
       find.byType(PageView).first,
@@ -36,8 +49,7 @@ void main() {
     );
     await esperarDestinoNovo(tester);
 
-    expect(find.text('BUSCA'), findsOneWidget);
-    expect(find.text('FEED'), findsNothing);
+    esperaEstarEm(tester, 'Busca');
   });
 
   testWidgets('arrastar de volta para a direita retorna ao FEED', (
@@ -59,8 +71,7 @@ void main() {
     );
     await esperarDestinoNovo(tester);
 
-    expect(find.text('FEED'), findsOneWidget);
-    expect(find.text('BUSCA'), findsNothing);
+    esperaEstarEm(tester, 'Feed');
   });
 
   testWidgets('arraste curto que não passa da metade não troca de destino', (
@@ -76,8 +87,7 @@ void main() {
     );
     await esperarDestinoNovo(tester);
 
-    expect(find.text('FEED'), findsOneWidget);
-    expect(find.text('BUSCA'), findsNothing);
+    esperaEstarEm(tester, 'Feed');
   });
 
   // PREFERÊNCIA DE ARRASTE: "Deslizar para trocar de aba" nos Ajustes.
@@ -96,8 +106,7 @@ void main() {
       );
       await esperarDestinoNovo(tester);
 
-      expect(find.text('FEED'), findsOneWidget);
-      expect(find.text('BUSCA'), findsNothing);
+      esperaEstarEm(tester, 'Feed');
     });
 
     testWidgets('o toque na navbar continua trocando de destino', (
@@ -105,12 +114,10 @@ void main() {
     ) async {
       await pumpScreen(tester, const HomeScreen(), preferences: desligado());
 
-      // Destinos inativos não têm rótulo; o ícone da BUSCA é o de explorar.
-      await tester.tap(find.byIcon(Icons.search_rounded));
+      await tester.tap(find.byIcon(NavbarIcons.search));
       await esperarDestinoNovo(tester);
 
-      expect(find.text('BUSCA'), findsOneWidget);
-      expect(find.text('FEED'), findsNothing);
+      esperaEstarEm(tester, 'Busca');
     });
 
     testWidgets('mudar a preferência vale na hora, sem reabrir o app', (
@@ -129,8 +136,7 @@ void main() {
       );
       await esperarDestinoNovo(tester);
 
-      expect(find.text('FEED'), findsOneWidget);
-      expect(find.text('BUSCA'), findsNothing);
+      esperaEstarEm(tester, 'Feed');
     });
   });
 }

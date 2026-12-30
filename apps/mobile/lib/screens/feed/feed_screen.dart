@@ -348,10 +348,10 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
 
 /// Cabeçalho do feed: a logo no centro, sobre o mesmo fundo da tela.
 ///
-/// Mesma coreografia do dock (`VibesterNavbar`), espelhada: desliza para
-/// cima e apaga ao descer, volta ao subir. O `ClipRect` corta o que passa da
-/// borda da área segura, para ele sumir por trás da barra de status em vez
-/// de desenhar por cima dela.
+/// Espelha a `VibesterNavbar`, no mesmo tempo dela: desliza para cima e apaga
+/// ao descer, volta ao subir. O `ClipRect` corta o que passa da borda da área
+/// segura, para ele sumir por trás da barra de status em vez de desenhar por
+/// cima dela.
 class _FeedHeader extends StatelessWidget {
   final bool visible;
   final double height;

@@ -16,7 +16,7 @@ publica em produção.
 | Papel rasgado | Só no **Explorar** (categorias e resultado de rolês) e no **topo do evento**, com transição macia entre a foto e a fibra |
 | Fotos de gente e de lugar | Inteiras, com o canto de hoje: feed, grade, perfil, estabelecimento, galeria |
 | Forma | Cantos de hoje (`AppRadius`). Nada de redesenho quadrado |
-| Navbar | Não muda nada: mesma forma, mesma letra |
+| Navbar | Fora deste plano. Foi refeita à parte, só com ícones: `DESIGN_SYSTEM.md` §10 |
 | Espaçamento | Só onde a letra nova pede, sempre com `AppSpacing` |
 | Cor | Paleta intocada. Âmbar é a ação; brasa é o agora, cheio e lotado |
 | Mascote e logotipo | Os arquivos oficiais, sem alteração |
