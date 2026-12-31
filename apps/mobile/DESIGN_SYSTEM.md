@@ -71,8 +71,8 @@ Duas vozes. A primeira faz reconhecer uma tela do Vibester com o logotipo
 coberto; a segunda é para ler, na rua, andando.
 
 ```text
-ANYBODY → título, nome de rolê e de lugar, botão, aba, adesivo, número
-INTER   → todo o resto: detalhe, corpo, campo, filtro, hora, distância
+ANYBODY → título, nome de rolê e de lugar, botão, aba, filtro, adesivo, número
+INTER   → todo o resto: detalhe, corpo, campo, hora, distância
 ```
 
 **Anybody** é uma fonte variável com eixo de **largura** (`wdth` 50–150). Larga,
@@ -89,7 +89,7 @@ caber, em vez de quebrar no meio ou virar reticências.
 | `headlineLarge` | 24 | título de folha |
 | `headlineMedium` | 21 | título de bloco dentro da tela (`BlockTitle`) |
 | `headlineSmall` | 20 | nome de lugar ou rolê em lista |
-| `button` · `tab` · `sticker` | 18 · 16 · 14 | rótulo de botão, de aba e de adesivo |
+| `button` · `tab` · `sticker` | 18 · 16 · 14 | rótulo de botão, de aba e de adesivo; o 14 também é o do filtro (`VibesterChip`) |
 | `number` | 28 | número que é informação: contador, nota, dia do mês, código |
 
 **Inter** (400/500/600/700) é a fonte do tema, então todo `Text` já nasce nela:
@@ -224,7 +224,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
 | `VibesterTabs` | `common/` | abas de largura igual, com contagem (busca, salvos, conexões, lugar) |
 | `showVibesterConfirm` | `common/` | pergunta antes de sair, bloquear ou excluir; `destructive` tira o âmbar do botão |
 | `VibesterTag` | `common/` | `onPhoto` `outline` `brand` ("Começa em 2h") `live` (só "Rolando") |
-| `VibesterChip` / `VibesterChipRail` | `common/` | filtro selecionável |
+| `VibesterChip` / `VibesterChipRail` | `common/` | filtro selecionável: rótulo em Anybody 14, contador em Inter. Selecionado, passa de contorno a preenchido, a largura não muda e o leitor de tela anuncia a seleção |
 | `VibesterImage` | `common/` | rede, arquivo, asset — com esqueleto e placeholder próprios |
 | `VibesterSkeleton` / `VibesterSkeletonLines` | `common/` | carregamento |
 | `VibesterState` / `.error` | `common/` | vazio e erro |

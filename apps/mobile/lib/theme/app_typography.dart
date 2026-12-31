@@ -5,11 +5,11 @@ import 'package:flutter/material.dart';
 /// O sistema tem duas vozes:
 ///
 /// * **Anybody** — a assinatura. Larga, pesada e **sempre em caixa-alta**:
-///   título de tela e de seção, nome de rolê e de lugar, botão, aba, adesivo e
-///   número. É ela que faz reconhecer uma tela do Vibester com o logotipo
-///   coberto.
+///   título de tela e de seção, nome de rolê e de lugar, botão, aba, filtro,
+///   adesivo e número. É ela que faz reconhecer uma tela do Vibester com o
+///   logotipo coberto.
 /// * **Inter** (`ThemeData.fontFamily`, aplicada globalmente em [AppTheme]) —
-///   todo o resto: corpo, detalhe, campo, filtro, data, distância, contador.
+///   todo o resto: corpo, detalhe, campo, data, distância, contador.
 ///   Em caixa normal, no tamanho de ler andando na rua.
 ///
 /// Três regras que valem em qualquer tela:
@@ -165,7 +165,8 @@ class AppTypography {
     leadingDistribution: TextLeadingDistribution.even,
   );
 
-  /// Texto de adesivo colado sobre foto (`StickerTag`).
+  /// Texto de adesivo colado sobre foto (`StickerTag`) e rótulo de filtro
+  /// (`VibesterChip`).
   TextStyle get sticker => const TextStyle(
     fontFamily: displayFamily,
     fontSize: 14,
@@ -243,7 +244,7 @@ class AppTypography {
     height: 1.4,
   );
 
-  /// Filtro, "Ver tudo", ação pequena de texto.
+  /// "Ver tudo", ação pequena de texto.
   TextStyle get labelLarge => const TextStyle(
     fontFamily: sansFamily,
     fontSize: 15,

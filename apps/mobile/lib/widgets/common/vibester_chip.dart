@@ -2,13 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_motion.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 
 /// Pill de filtro/categoria — o controle de descoberta do Vibester.
 ///
 /// Substitui formulário de filtro: o usuário escolhe direto na régua
 /// horizontal, sem abrir tela nenhuma. Selecionado, o chip vira sólido em
-/// `ambar` e o texto ganha peso; a transição é de cor e escala, não de
-/// aparecer/sumir, pra o dedo não perder o alvo.
+/// `ambar`; só a cor muda. O rótulo tem sempre o mesmo peso, então a largura
+/// fica igual e os chips vizinhos não andam sob o dedo.
 ///
 /// Área de toque garantida em 44px de altura, com o pill quase do mesmo
 /// tamanho: nada de alvo minúsculo por elegância.
@@ -85,11 +86,15 @@ class VibesterChip extends StatelessWidget {
                     Icon(icon, size: 17, color: foreground),
                     const SizedBox(width: AppSpacing.xs + 2),
                   ],
-                  Text(
-                    label,
-                    style: context.typography.labelLarge.copyWith(
-                      color: foreground,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  // `Flexible`: num `Wrap`, com a fonte do sistema grande, o
+                  // rótulo estreita a letra em vez de estourar a linha. Na
+                  // régua a largura é livre e ele fica no tamanho natural.
+                  Flexible(
+                    child: FitText(
+                      label,
+                      style: context.typography.sticker.copyWith(
+                        color: foreground,
+                      ),
                     ),
                   ),
                   if (count != null) ...[

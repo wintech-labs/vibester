@@ -6,11 +6,13 @@ import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/theme/app_colors.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/app_theme.dart';
+import 'package:mobile/theme/app_typography.dart';
 import 'package:mobile/utils/event_time.dart';
 import 'package:mobile/utils/username.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/vibester_chip.dart';
 import 'package:mobile/widgets/common/vibester_image.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
@@ -25,10 +27,16 @@ import 'package:mobile/widgets/navigation/navbar_item.dart';
 import 'package:mobile/widgets/navigation/navbar_tokens.dart';
 import 'package:mobile/widgets/navigation/vibester_navbar.dart';
 
+import '../helpers/fonts.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
-  setUpAll(setUpTestEnvironment);
+  // Com as fontes reais: na fonte de teste todo peso tem a mesma largura e o
+  // `FitText` não tem letra para estreitar.
+  setUpAll(() async {
+    await setUpTestEnvironment();
+    await loadAppFonts();
+  });
 
   EventModel evento({
     DateTime? inicio,
@@ -406,6 +414,77 @@ void main() {
       await tester.tap(find.text('Bares'));
       await tester.pump(const Duration(milliseconds: 200));
       expect(selecionado, isTrue);
+    });
+
+    testWidgets('o rótulo é escrito em Anybody, pelo FitText', (tester) async {
+      await pumpComponent(
+        tester,
+        const VibesterChip(label: 'Bares', emoji: '🍺', count: 12),
+      );
+
+      final rotulo = tester.widget<Text>(find.text('Bares'));
+      expect(rotulo, isA<FitText>());
+      expect(rotulo.style?.fontFamily, AppTypography.displayFamily);
+
+      // O contador é detalhe e continua na fonte de leitura.
+      final contador = tester.widget<Text>(find.text('12'));
+      expect(contador.style?.fontFamily, AppTypography.sansFamily);
+    });
+
+    testWidgets('selecionar não muda a largura', (tester) async {
+      Future<double> largura({required bool selected}) async {
+        await pumpComponent(
+          tester,
+          VibesterChip(
+            label: 'Restaurantes',
+            emoji: '🍽️',
+            count: 12,
+            selected: selected,
+          ),
+        );
+        return tester.getSize(find.byType(VibesterChip)).width;
+      }
+
+      final solto = await largura(selected: false);
+      expect(await largura(selected: true), solto);
+    });
+
+    testWidgets('com a fonte do sistema grande, o rótulo estreita para caber no '
+        'Wrap', (
+      tester,
+    ) async {
+      final linha = TestScreens.small.width - AppSpacing.screen * 2;
+      await pumpComponent(
+        tester,
+        const MediaQuery(
+          data: MediaQueryData(textScaler: TextScaler.linear(2)),
+          child: Wrap(
+            children: [
+              VibesterChip(label: 'Restaurantes', emoji: '🍽️', selected: true),
+            ],
+          ),
+        ),
+        width: linha,
+        size: TestScreens.small,
+      );
+
+      expect(tester.takeException(), isNull);
+
+      final chip = tester.getSize(find.byType(VibesterChip)).width;
+      final rotulo = tester.renderObject<RenderBox>(find.byType(FitText));
+      final natural = rotulo.getMaxIntrinsicWidth(double.infinity);
+
+      // No tamanho natural o chip passaria da linha; então o rótulo cedeu.
+      expect(chip - rotulo.size.width + natural, greaterThan(linha));
+      expect(rotulo.size.width, lessThan(natural));
+      expect(chip, lessThanOrEqualTo(linha));
+
+      // A mínima intrínseca é a palavra na letra mais estreita e no menor
+      // corpo: só abaixo dela o `FitText` corta com reticências.
+      expect(
+        rotulo.size.width,
+        greaterThan(rotulo.getMinIntrinsicWidth(double.infinity)),
+      );
     });
   });
 
