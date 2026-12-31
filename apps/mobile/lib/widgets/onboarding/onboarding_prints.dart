@@ -12,6 +12,10 @@ abstract final class OnboardingPrints {
   static const party = '$_dir/hero_party.webp';
   static const friends = '$_dir/hero_friends.webp';
 
+  /// A foto da tela de entrada, de `tool/entrance_print.py`. O degradê até o
+  /// noturno já vem nela.
+  static const entrance = '$_dir/entrance.webp';
+
   /// Só a retícula, para a foto de evento que chega da API.
   static const screen = '$_dir/screen.png';
 

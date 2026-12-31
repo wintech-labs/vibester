@@ -179,6 +179,11 @@ a tinta segue a moldura: brasa no que está rolando, âmbar no resto.
 
 O onboarding é a exceção inteira: ali tudo é cartaz.
 
+A **tela de entrada** (`InitialScreen`) também é impressa: a pista em retícula
+fina, tinta brasa e âmbar, sumindo em degradê no noturno, onde ficam a frase e
+os botões. A imagem sai pronta de `tool/entrance_print.py`. Como no onboarding,
+o tema é o do papel: ela é escura também no tema claro.
+
 ### Onboarding — cartaz sobre cartaz
 
 Seis cartazes colados um em cima do outro (`widgets/onboarding/`). Avançar
