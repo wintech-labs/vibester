@@ -455,7 +455,7 @@ class _ProfileVibe extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
-        AppSpacing.md + VibeCard.overhang,
+        AppSpacing.md,
         AppSpacing.screen,
         0,
       ),

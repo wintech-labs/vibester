@@ -4,12 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/vibe.dart';
+import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/motion/vibester_pressable.dart';
 
 /// Cartão da vibe no perfil: cor, cena e mascote próprios de cada uma.
 ///
-/// O mascote passa da borda de cima; quem monta a tela deixa pelo menos
-/// [overhang] livre acima do cartão.
+/// Compacto: uma faixa baixa, com o mascote inteiro dentro dela.
 class VibeCard extends StatelessWidget {
   final Vibe vibe;
 
@@ -18,8 +18,11 @@ class VibeCard extends StatelessWidget {
 
   const VibeCard({super.key, required this.vibe, this.onTap});
 
-  static const double overhang = 14;
-  static const double _height = 108;
+  static const double _minHeight = 76;
+
+  /// Texto com 65% da largura, mascote com o resto.
+  static const int _textFlex = 13;
+  static const int _mascotFlex = 7;
 
   @override
   Widget build(BuildContext context) {
@@ -31,7 +34,6 @@ class VibeCard extends StatelessWidget {
         onTap: onTap,
         borderRadius: AppRadius.mdAll,
         child: Stack(
-          clipBehavior: Clip.none,
           children: [
             Positioned.fill(
               child: ClipRRect(
@@ -41,28 +43,30 @@ class VibeCard extends StatelessWidget {
             ),
             // O texto manda na altura: com fonte aumentada o cartão cresce.
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: _height),
+              constraints: const BoxConstraints(minHeight: _minHeight),
               child: Row(
                 children: [
                   Expanded(
-                    flex: 11,
+                    flex: _textFlex,
                     child: Padding(
                       padding: const EdgeInsets.fromLTRB(
                         AppSpacing.lg,
-                        AppSpacing.md,
+                        AppSpacing.sm,
                         0,
-                        AppSpacing.md,
+                        AppSpacing.sm,
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         mainAxisSize: MainAxisSize.min,
                         children: [
+                          // A letra do `BlockTitle`, um degrau abaixo. Sem
+                          // `fill`: todas as vibes ficam no mesmo corpo.
                           // Branco nos dois temas: a cor do cartão é a mesma.
-                          Text(
+                          FitText(
                             vibe.nome,
-                            style: type.titleSmall.copyWith(
-                              fontSize: 18,
-                              fontWeight: FontWeight.w700,
+                            maxLines: 2,
+                            style: type.headlineMedium.copyWith(
+                              fontSize: 16,
                               color: Colors.white,
                             ),
                           ),
@@ -77,24 +81,29 @@ class VibeCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const Spacer(flex: 9),
+                  const Spacer(flex: _mascotFlex),
                 ],
               ),
             ),
+            // Acompanha a altura do cartão, sem sair dele nem invadir o texto.
             Positioned.fill(
-              top: -overhang,
-              right: AppSpacing.md,
-              bottom: 6,
-              child: Align(
+              child: FractionallySizedBox(
                 alignment: Alignment.bottomRight,
-                child: FractionallySizedBox(
-                  widthFactor: 0.45,
-                  child: Image.asset(
-                    vibe.mascote,
-                    height: _height + overhang - 6,
-                    fit: BoxFit.contain,
+                widthFactor: _mascotFlex / (_textFlex + _mascotFlex),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.sm,
+                    AppSpacing.xs + AppSpacing.xxs,
+                    AppSpacing.md,
+                    AppSpacing.xs + AppSpacing.xxs,
+                  ),
+                  child: Align(
                     alignment: Alignment.bottomRight,
-                    excludeFromSemantics: true,
+                    child: Image.asset(
+                      vibe.mascote,
+                      fit: BoxFit.contain,
+                      excludeFromSemantics: true,
+                    ),
                   ),
                 ),
               ),
@@ -107,7 +116,9 @@ class VibeCard extends StatelessWidget {
 }
 
 /// A cena atrás do mascote, tom sobre tom. Desenhada numa folha de 350x124 e
-/// ajustada para cobrir o cartão pela direita, onde fica o mascote.
+/// ajustada à altura do cartão, encostada na direita, onde fica o mascote: nada
+/// é cortado em cima nem embaixo. O cartão costuma ser mais largo que a folha,
+/// então o chão começa na borda esquerda dele, não na da folha.
 class _VibeScene extends CustomPainter {
   final Vibe vibe;
 
@@ -119,18 +130,12 @@ class _VibeScene extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     canvas.drawRect(Offset.zero & size, Paint()..color = vibe.fundo);
 
-    final scale = math.max(
-      size.width / _sheet.width,
-      size.height / _sheet.height,
-    );
+    final scale = size.height / _sheet.height;
     canvas
       ..save()
-      ..translate(
-        size.width - _sheet.width * scale,
-        (size.height - _sheet.height * scale) / 2,
-      )
+      ..translate(size.width - _sheet.width * scale, 0)
       ..scale(scale);
-    _draw(canvas);
+    _draw(canvas, _sheet.width - size.width / scale);
     canvas.restore();
   }
 
@@ -143,7 +148,8 @@ class _VibeScene extends CustomPainter {
     ..strokeCap = StrokeCap.round
     ..strokeWidth = width;
 
-  void _draw(Canvas canvas) {
+  /// [left] é a borda esquerda do cartão, na medida da folha.
+  void _draw(Canvas canvas, double left) {
     void dot(double x, double y, double r, [Paint? paint]) =>
         canvas.drawCircle(Offset(x, y), r, paint ?? _fill());
     void box(
@@ -247,7 +253,7 @@ class _VibeScene extends CustomPainter {
             _fill(),
           );
         }
-        box(0, 112, 350, 12, 0, _fill(.45));
+        box(left, 112, _sheet.width - left, 12, 0, _fill(.45));
       case Vibe.cafe: // vapor
         for (var i = 0; i < 3; i++) {
           canvas.drawPath(
@@ -267,7 +273,7 @@ class _VibeScene extends CustomPainter {
         ]) {
           dot(x, y, 2.2);
         }
-        box(0, 108, 350, 16, 0, _fill(.5));
+        box(left, 108, _sheet.width - left, 16, 0, _fill(.5));
       case Vibe.games: // pixels
         for (final (x, y) in const [
           (200.0, 20.0), (214.0, 20.0), (214.0, 34.0), (330.0, 24.0), //

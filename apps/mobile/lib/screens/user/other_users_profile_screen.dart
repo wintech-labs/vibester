@@ -389,7 +389,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                         child: Padding(
                           padding: const EdgeInsets.fromLTRB(
                             AppSpacing.screen,
-                            AppSpacing.lg + VibeCard.overhang,
+                            AppSpacing.lg,
                             AppSpacing.screen,
                             0,
                           ),

@@ -239,7 +239,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
 | `PublicationCard` | `cards/feed/` | post do feed |
 | `UserRow` | `cards/users/` | uma pessoa numa lista (busca, seguidores, seguindo) — leva ao perfil |
 | `ProfileCounters` | `cards/users/` | posts / seguidores / seguindo; os dois últimos abrem a listagem de gente |
-| `VibeCard` | `cards/users/` | a vibe da pessoa no perfil: cor, cena e mascote próprios. O mascote passa da borda de cima (`overhang`) |
+| `VibeCard` | `cards/users/` | a vibe da pessoa no perfil: cor, cena e mascote próprios, com o nome em Anybody 16. Faixa baixa (76 no mínimo, cresce com a fonte), com o mascote inteiro dentro |
 | `LikeHeart` | `motion/` | coração de curtida que anima quando `liked` muda (estouro ao curtir, recuo ao descurtir) — use em todo botão de curtir |
 | `DoubleTapLike` | `motion/` | toque duplo na mídia do post: só curte, com coração grande no centro |
 | `AppCamera` | `media/camera/` | câmera do app: preview, flash, lente, zoom, foco e todos os estados (sempre no tema escuro) |
