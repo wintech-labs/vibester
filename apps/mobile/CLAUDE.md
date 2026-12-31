@@ -13,8 +13,8 @@ O app mobile é a única interface de usuário do Vibester (não há web app hoj
 
 ### Navegação (uma só, quatro destinos e uma ação)
 
-`HomeScreen` (`screens/home/home_screen.dart`) é a casca: um `IndexedStack` com
-quatro destinos e a `VibesterNavbar` embaixo.
+`HomeScreen` (`screens/home/home_screen.dart`) é a casca: um `PageView` com
+quatro destinos, mantidos vivos fora da tela, e a `VibesterNavbar` embaixo.
 
 ```text
 FEED      → screens/feed/feed_screen.dart       social (tela inicial do app)
@@ -36,6 +36,14 @@ Notificações vivem no sino do cabeçalho de HOJE (`/notifications`); salvos e
 check-ins vivem em `/saved` (`screens/saved/saved_screen.dart`), acessível pelo
 perfil. Não existe mais aba dentro de aba: a `TabBar` FEED/DESTAQUES/EM ALTA e
 a aba de favoritos foram removidas.
+
+**Topo de HOJE** (`widgets/today/`, regras em `utils/today_top.dart`): existem
+dois, "A faixa" e "Ele te chama", e o `TodayDraw` sorteia um por abertura do
+app (processo novo ou volta depois de 30 minutos), junto com a pose e a frase
+do mascote. Trocar de aba, filtrar ou recarregar não sorteia. A casca avisa a
+tela quando ela está à vista (`TodayScreen.visible`), e é isso que toca a
+entrada. No "Ele te chama", o rolê do balão sai da lista de baixo. Para ver um
+topo específico em debug: `flutter run --dart-define=VIBESTER_TOPO=a` (ou `b`).
 
 Os contadores de seguidores/seguindo (`ProfileCounters`, usado pelos dois
 perfis) abrem `/follow-list` (`screens/user/follow_list_screen.dart`) já no
@@ -87,7 +95,7 @@ lib/
   utils/        helpers sem estado (data_freshness.dart, relative_time.dart, search_state.dart, etc.)
 ```
 
-Existe suíte de testes em `test/` (460 testes, `flutter test` verde): `theme/` guarda a paleta, `utils/` cobre a lógica temporal do evento, `service/` cobre o tratamento de erro da API, a expiração do JWT e a régua de visibilidade da telemetria do feed, `media/` cobre a máquina de estados da câmera, o seletor e cada estado sem preview da câmera, `widgets/` cobre os componentes do design system e `screens/` monta **toda** tela em três larguras e nos dois temas. Essa última é o QA visual automatizado — em debug, estouro de layout vira erro de framework e reprova o teste. Ainda não há workflow de CI (`.github/workflows`) rodando isso para o mobile; ao mexer em tela ou componente, rode `flutter analyze && flutter test` (os dois passam limpos hoje) e acrescente o caso novo à bateria.
+Existe suíte de testes em `test/` (595 testes, `flutter test` verde): `theme/` guarda a paleta, `utils/` cobre a lógica temporal do evento, `service/` cobre o tratamento de erro da API, a expiração do JWT e a régua de visibilidade da telemetria do feed, `media/` cobre a máquina de estados da câmera, o seletor e cada estado sem preview da câmera, `widgets/` cobre os componentes do design system e `screens/` monta **toda** tela em três larguras e nos dois temas. Essa última é o QA visual automatizado — em debug, estouro de layout vira erro de framework e reprova o teste. Ainda não há workflow de CI (`.github/workflows`) rodando isso para o mobile; ao mexer em tela ou componente, rode `flutter analyze && flutter test` (os dois passam limpos hoje) e acrescente o caso novo à bateria.
 
 ### Telemetria do feed
 

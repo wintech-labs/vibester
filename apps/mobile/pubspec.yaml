@@ -142,6 +142,24 @@ flutter:
     - assets/img/icon-mascote_atividades/31_fazendo_trilha.png
     - assets/img/icon-mascote_atividades/32_viajando.png
     - assets/img/icon-mascote_atividades/33_andando_de_skate.png
+    # Mascote do topo da aba Rolês (lib/utils/today_top.dart), também um a um.
+    - assets/img/icon-mascote/02_comemorando.png
+    - assets/img/icon-mascote/03_surpreso.png
+    - assets/img/icon-mascote/06_desconfiado.png
+    - assets/img/icon-mascote/07_bracos_cruzados.png
+    - assets/img/icon-mascote/12_serio_mao_na_cintura.png
+    - assets/img/icon-mascote/13_vitoria.png
+    - assets/img/icon-mascote/14_apontando.png
+    - assets/img/icon-mascote/16_confiante.png
+    - assets/img/icon-mascote/24_pensativo_sorriso.png
+    - assets/img/icon-mascote/27_bocejando_oculos_com_braco.png
+    - assets/img/icon-mascote/28_apontando_esquerda.png
+    - assets/img/icon-mascote_atividades/01_escovando_dentes.png
+    - assets/img/icon-mascote_atividades/02_tomando_cafe.png
+    - assets/img/icon-mascote_atividades/08_no_celular.png
+    - assets/img/icon-mascote_atividades/10_comendo_pizza.png
+    - assets/img/icon-mascote_atividades/13_ouvindo_musica.png
+    - assets/img/icon-mascote_atividades/15_selfie.png
   fonts:
     # Títulos, nomes, botões e números. Fonte variável (largura 50–150, peso
     # 700–900) recortada para o latim e com a métrica centrada na caixa-alta —

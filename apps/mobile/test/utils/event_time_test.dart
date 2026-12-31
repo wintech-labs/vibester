@@ -199,13 +199,4 @@ void main() {
       expect(formatDistance(-5), '');
     });
   });
-
-  group('saudação', () {
-    test('acompanha a faixa do dia', () {
-      expect(greetingForNow(DateTime(2026, 1, 1, 3)), 'Boa madrugada');
-      expect(greetingForNow(DateTime(2026, 1, 1, 9)), 'Bom dia');
-      expect(greetingForNow(DateTime(2026, 1, 1, 15)), 'Boa tarde');
-      expect(greetingForNow(DateTime(2026, 1, 1, 22)), 'Boa noite');
-    });
-  });
 }

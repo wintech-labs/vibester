@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile/models/event/event_model.dart';
 import 'package:mobile/models/place/place_model.dart';
 import 'package:mobile/models/user/interest_model.dart';
 import 'package:mobile/providers/events/events_list_provider.dart';
-import 'package:mobile/providers/notification/notification_provider.dart';
 import 'package:mobile/providers/place/nearby_provider.dart';
 import 'package:mobile/providers/place/place_list_provider.dart';
-import 'package:mobile/providers/user/user_provider.dart';
 import 'package:mobile/routes/app_routes.dart';
 import 'package:mobile/service/user/interests_storage.dart';
 import 'package:mobile/theme/app_motion.dart';
@@ -17,20 +16,17 @@ import 'package:mobile/theme/app_spacing.dart';
 import 'package:mobile/theme/theme_extensions.dart';
 import 'package:mobile/utils/category_label.dart';
 import 'package:mobile/utils/event_time.dart';
+import 'package:mobile/utils/today_top.dart';
 import 'package:mobile/widgets/cards/event/event_poster_card.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 import 'package:mobile/widgets/cards/place/place_tile.dart';
-import 'package:mobile/widgets/common/fit_text.dart';
 import 'package:mobile/widgets/common/section_header.dart';
 import 'package:mobile/widgets/common/status_bar_sliver.dart';
 import 'package:mobile/widgets/common/vibester_chip.dart';
 import 'package:mobile/widgets/common/vibester_skeleton.dart';
 import 'package:mobile/widgets/common/vibester_state.dart';
-import 'package:mobile/widgets/common/vibester_tag.dart';
-import 'package:mobile/widgets/graffiti/scribble_mark.dart';
-import 'package:mobile/widgets/graffiti/spray_glow.dart';
 import 'package:mobile/widgets/motion/staggered_entrance.dart';
-import 'package:mobile/widgets/motion/vibester_pressable.dart';
+import 'package:mobile/widgets/today/today_top.dart';
 import 'package:provider/provider.dart';
 
 /// HOJE — a tela de descoberta do Vibester.
@@ -65,14 +61,32 @@ import 'package:provider/provider.dart';
 /// verdade só aparece se a semana também estiver vazia. O aviso de que hoje
 /// não tem nada continua sendo dado — vai no subtítulo da seção, senão o
 /// usuário lê os cards da semana como se fossem de hoje.
+///
+/// **O topo** ([TodayTop]) responde antes de tudo isso, com um dos dois
+/// desenhos sorteados pelo [TodayDraw]. No que traz o balão, o rolê indicado
+/// ali sai da lista de baixo.
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key});
+  /// Se a aba está à vista. A tela continua montada quando a pessoa troca de
+  /// aba, então é a casca quem avisa. Nulo = sempre à vista.
+  final ValueListenable<bool>? visible;
+
+  /// O sorteio do topo. Nulo = o do processo.
+  final TodayDraw? draw;
+
+  const TodayScreen({super.key, this.visible, this.draw});
 
   @override
   State<TodayScreen> createState() => TodayScreenState();
 }
 
-class TodayScreenState extends State<TodayScreen> {
+/// Os rolês da tela, separados por quando acontecem.
+typedef _Agenda = ({
+  List<EventModel> now,
+  List<EventModel> later,
+  List<EventModel> week,
+});
+
+class TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
   /// Categoria selecionada na régua de filtros. Nula = tudo.
   String? _category;
 
@@ -86,14 +100,80 @@ class TodayScreenState extends State<TodayScreen> {
   /// Impede dois resets empilhados por toques seguidos no botão.
   bool _resetting = false;
 
+  late final TodayDraw _draw = widget.draw ?? TodayDraw.shared;
+
+  /// A primeira busca já foi pedida. Antes disso, lista vazia não quer dizer
+  /// dia vazio.
+  bool _asked = false;
+
+  /// Já houve uma resposta sobre a noite. Recarregar um dia vazio não volta o
+  /// topo para o esqueleto.
+  bool _answered = false;
+
+  /// De minuto em minuto confere se um rolê começou ou acabou. Só anda com a
+  /// aba à vista.
+  Timer? _clock;
+  String _shownAgenda = '';
+
+  bool get _visible => widget.visible?.value ?? true;
+
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    WidgetsBinding.instance.addObserver(this);
+    widget.visible?.addListener(_onVisibility);
+    _runClock();
+    _draw
+      ..watchApp()
+      ..addListener(_onNewOpening);
+    if (!_draw.isReady) {
+      _draw.load().then((_) {
+        if (mounted) setState(() {});
+      });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _load();
+      if (mounted) setState(() => _asked = true);
+    });
+  }
+
+  /// O app voltou depois de tempo bastante para contar como aberto de novo: o
+  /// que está em memória pode ser de outra noite. Sem `force`, o provider só
+  /// busca o que venceu, e a localização não volta a pedir permissão.
+  ///
+  /// Até a resposta chegar, o topo não afirma um dia vazio com dado velho.
+  void _onNewOpening() {
+    setState(() => _answered = false);
+    _load(askLocation: false);
+  }
+
+  void _onVisibility() {
+    setState(() {});
+    _runClock();
+  }
+
+  void _runClock() {
+    _clock?.cancel();
+    _clock = null;
+    if (!_visible) return;
+    _clock = Timer.periodic(const Duration(minutes: 1), (_) {
+      final agenda = _agendaOf(context.read<EventsListProvider>());
+      if (_signature(agenda) != _shownAgenda) setState(() {});
+    });
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Mesmo sem sorteio novo, a hora andou enquanto o app estava fora.
+    if (state == AppLifecycleState.resumed) setState(() {});
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.visible?.removeListener(_onVisibility);
+    _draw.removeListener(_onNewOpening);
+    _clock?.cancel();
     _scrollController.dispose();
     super.dispose();
   }
@@ -127,13 +207,15 @@ class TodayScreenState extends State<TodayScreen> {
     }
   }
 
-  Future<void> _load({bool force = false}) async {
+  Future<void> _load({bool force = false, bool askLocation = true}) async {
     if (!mounted) return;
     await Future.wait([
       context.read<EventsListProvider>().fetchEvents(force: force),
       context.read<EventsListProvider>().fetchWeekEvents(force: force),
       context.read<PlaceListProvider>().fetchPlaces(force: force),
-      context.read<NearbyProvider>().load(force: force),
+      askLocation
+          ? context.read<NearbyProvider>().load(force: force)
+          : context.read<NearbyProvider>().loadIfAllowed(),
     ]);
   }
 
@@ -144,11 +226,111 @@ class TodayScreenState extends State<TodayScreen> {
   bool _matches(String categoria) =>
       _category == null || categoryMatches(categoria, _category!);
 
-  List<EventModel> _filterEvents(List<EventModel> source) =>
-      source.where((e) => _matches(e.categoria)).toList();
-
   List<PlaceModel> _filterPlaces(List<PlaceModel> source) =>
       source.where((p) => _matches(p.categoria)).toList();
+
+  _Agenda _agendaOf(EventsListProvider events) {
+    int byStart(EventModel a, EventModel b) =>
+        a.dataDoEvento.compareTo(b.dataDoEvento);
+
+    // A semana sai da união de duas fontes, não só do endpoint /events/week:
+    // ele responde por uma janela de datas que a tela não controla (pode
+    // começar na segunda e vir cheio de coisa já passada, que o isUpcoming
+    // corta), enquanto events.events já está em memória e costuma trazer bem
+    // mais. Juntar as duas e deduplicar por id dá o que realmente existe de
+    // futuro, sem depender do recorte que o backend escolheu.
+    //
+    // O que está rolando já fica de fora: depois da meia-noite, o rolê que
+    // começou ontem não é "de hoje" e apareceria nas duas listas.
+    String keyOf(EventModel e) => e.id ?? '${e.titulo}|${e.dataDoEvento}';
+    final now = events.events.where((e) => e.isHappeningNow).toList();
+    final seen = now.map(keyOf).toSet();
+    return (
+      now: now,
+      later:
+          events.events
+              .where((e) => e.isToday && !e.isHappeningNow && e.isUpcoming)
+              .toList()
+            ..sort(byStart),
+      week:
+          [...events.weekEvents, ...events.events]
+              .where((e) => e.isUpcoming && !e.isToday)
+              .where((e) => seen.add(keyOf(e)))
+              .toList()
+            ..sort(byStart),
+    );
+  }
+
+  _Agenda _filterAgenda(_Agenda all) {
+    List<EventModel> only(List<EventModel> source) =>
+        source.where((e) => _matches(e.categoria)).toList();
+    return (now: only(all.now), later: only(all.later), week: only(all.week));
+  }
+
+  String _signature(_Agenda agenda) => [
+    todayStamp(_draw.now()),
+    for (final part in [agenda.now, agenda.later, agenda.week])
+      part.map((e) => e.id ?? e.titulo).join(','),
+  ].join('|');
+
+  /// A situação da noite sem filtro: é ela que sabe se o app tem resposta.
+  TodaySituation _overallOf(EventsListProvider events, _Agenda all) {
+    final empty = events.events.isEmpty;
+    final hasWeek = all.week.isNotEmpty;
+
+    final situation = todaySituation(
+      loading:
+          !_draw.isReady ||
+          !_answered &&
+              (!_asked || events.isLoading || events.isLoadingWeek && !hasWeek),
+      // Sem a lista de rolês, a semana sozinha não diz que hoje não tem nada. E
+      // uma lista só com rolês passados não diz que não há nada marcado.
+      failed: events.error != null && (empty || !hasWeek),
+      hasNow: _draw.isReady && all.now.isNotEmpty,
+      hasLater: _draw.isReady && all.later.isNotEmpty,
+      hasWeek: hasWeek,
+    );
+    if (situation != TodaySituation.loading) {
+      _answered = situation != TodaySituation.failed;
+    }
+    return situation;
+  }
+
+  TodayTopData _topData(
+    TodaySituation overall,
+    _Agenda agenda,
+    List<PlaceModel> hot,
+  ) {
+    final unknown =
+        overall == TodaySituation.loading || overall == TodaySituation.failed;
+    final mood = overall.mood;
+    // A semana pode trazer um rolê que começou ontem e ainda não acabou.
+    final toCome = agenda.week.where((e) => !e.isHappeningNow).toList();
+    final next =
+        firstToStart(agenda.later, _draw.tieBreaker) ??
+        firstToStart(toCome, _draw.tieBreaker);
+
+    return TodayTopData(
+      date: todayStamp(_draw.now()),
+      situation: unknown
+          ? overall
+          : todaySituation(
+              loading: false,
+              failed: false,
+              hasNow: agenda.now.isNotEmpty,
+              hasLater: agenda.later.isNotEmpty,
+              hasWeek: next != null,
+            ),
+      overall: overall,
+      pose: mood == null ? null : _draw.poseFor(mood),
+      category: _category,
+      nowCount: agenda.now.length,
+      laterCount: agenda.later.length,
+      next: next,
+      featured: next ?? firstToStart(agenda.now, _draw.tieBreaker),
+      hotPlace: hot.firstOrNull,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,27 +339,9 @@ class TodayScreenState extends State<TodayScreen> {
     final places = context.watch<PlaceListProvider>();
     final nearby = context.watch<NearbyProvider>();
 
-    final all = _filterEvents(events.events);
-    final happeningNow = all.where((e) => e.isHappeningNow).toList();
-    final laterToday =
-        all
-            .where((e) => e.isToday && !e.isHappeningNow && e.isUpcoming)
-            .toList()
-          ..sort((a, b) => a.dataDoEvento.compareTo(b.dataDoEvento));
-
-    // A semana sai da união de duas fontes, não só do endpoint /events/week:
-    // ele responde por uma janela de datas que a tela não controla (pode
-    // começar na segunda e vir cheio de coisa já passada, que o isUpcoming
-    // corta), enquanto events.events já está em memória e costuma trazer bem
-    // mais. Juntar as duas e deduplicar por id dá o que realmente existe de
-    // futuro, sem depender do recorte que o backend escolheu.
-    final seenWeek = <String>{};
-    final week =
-        _filterEvents([...events.weekEvents, ...events.events])
-            .where((e) => e.isUpcoming && !e.isToday)
-            .where((e) => seenWeek.add(e.id ?? '${e.titulo}|${e.dataDoEvento}'))
-            .toList()
-          ..sort((a, b) => a.dataDoEvento.compareTo(b.dataDoEvento));
+    final all = _agendaOf(events);
+    _shownAgenda = _signature(all);
+    final agenda = _filterAgenda(all);
 
     final hot =
         _filterPlaces(places.places).where((p) => p.nivelMovimento > 0).toList()
@@ -185,14 +349,38 @@ class TodayScreenState extends State<TodayScreen> {
 
     final nearbyPlaces = _filterPlaces(nearby.places);
 
+    final overall = _overallOf(events, all);
+    final top = _topData(overall, agenda, hot);
     final firstLoad =
-        events.isLoading && events.events.isEmpty && places.places.isEmpty;
+        overall == TodaySituation.loading &&
+        events.events.isEmpty &&
+        places.places.isEmpty;
 
-    // A condicional do bloco 02: nada hoje → a semana assume o lugar; nada
-    // hoje **e** nada na semana → aí sim o estado vazio com a lua. E quando a
-    // semana assume aqui em cima, ela não pode aparecer de novo lá embaixo.
-    final nothingToday = happeningNow.isEmpty && laterToday.isEmpty;
-    final weekTakesOver = nothingToday && week.isNotEmpty;
+    // O rolê do balão não se repete na lista de baixo.
+    final called =
+        _draw.variant == TodayTopVariant.call &&
+            top.situation != TodaySituation.failed &&
+            top.situation != TodaySituation.loading
+        ? top.featured
+        : null;
+    List<EventModel> rest(List<EventModel> source) => called == null
+        ? source
+        : source
+              .where(
+                (e) => called.id == null
+                    ? !identical(e, called)
+                    : e.id != called.id,
+              )
+              .toList();
+    final happeningNow = rest(agenda.now);
+    final laterToday = rest(agenda.later);
+    final week = rest(agenda.week);
+
+    // Nada hoje → a semana assume o lugar; nada hoje **e** nada na semana → aí
+    // sim o estado vazio com a lua. E quando a semana assume aqui em cima, ela
+    // não pode aparecer de novo lá embaixo.
+    final weekTakesOver =
+        agenda.now.isEmpty && agenda.later.isEmpty && week.isNotEmpty;
 
     // Contador das seções que realmente vão à tela: a primeira ganha o traço
     // de pincel.
@@ -214,7 +402,16 @@ class TodayScreenState extends State<TodayScreen> {
             const StatusBarSliver(),
 
             SliverToBoxAdapter(
-              child: _Masthead(happeningNow: happeningNow.length),
+              child: TodayTop(
+                variant: _draw.variant,
+                data: top,
+                opening: _draw.opening,
+                upcoming: overall == TodaySituation.loading && _draw.isReady
+                    ? [for (final mood in MascotMood.values) _draw.peek(mood)]
+                    : const [],
+                visible: _visible,
+                onRetry: () => _load(force: true),
+              ),
             ),
 
             SliverPersistentHeader(
@@ -243,7 +440,7 @@ class TodayScreenState extends State<TodayScreen> {
               if (laterToday.isNotEmpty)
                 _rail(
                   index: next(),
-                  title: 'Seu próximo rolê',
+                  title: called == null ? 'Seu próximo rolê' : 'E mais tarde',
                   items: laterToday,
                 ),
 
@@ -255,7 +452,7 @@ class TodayScreenState extends State<TodayScreen> {
                       ? 'Isso é o que vem aí.'
                       : 'Isso é o que vem aí em $_category.',
                 )
-              else if (nothingToday)
+              else if (top.situation == TodaySituation.emptyWeek)
                 SliverToBoxAdapter(child: _NothingToday(category: _category)),
 
               _NearbySection(places: nearbyPlaces, provider: nearby),
@@ -333,279 +530,6 @@ class _HeroRail extends StatelessWidget {
             // tela dariam duas tags de Hero iguais e quebrariam a transição;
             // só o primeiro trilho participa dela.
             hero: hero,
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-// -----------------------------------------------------------------------
-// Cabeçalho editorial
-// -----------------------------------------------------------------------
-
-/// A manchete da Home. É o primeiro contato do usuário com o produto no dia,
-/// e o único lugar do app onde a tipografia ocupa a tela inteira sem pedir
-/// licença — é ela que responde "o que é o Vibester?" nos primeiros segundos.
-class _Masthead extends StatelessWidget {
-  final int happeningNow;
-
-  const _Masthead({required this.happeningNow});
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final type = context.typography;
-    final user = context.watch<UserProvider>().user;
-    final unread = context.watch<NotificationProvider>().unreadCount;
-
-    final city = (user?.cidade ?? '').trim();
-    final stamp = [todayStamp(), if (city.isNotEmpty) city].join(' · ');
-
-    return SafeArea(
-      // O topo já vem reservado pelo `StatusBarSliver`.
-      top: false,
-      bottom: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(
-          AppSpacing.screen,
-          AppSpacing.md,
-          AppSpacing.screen,
-          AppSpacing.lg,
-        ),
-        child: Stack(
-          clipBehavior: Clip.none,
-          children: [
-            // Mancha de spray atrás da manchete: profundidade sem blur.
-            Positioned(
-              left: -90,
-              top: -70,
-              child: SprayGlow(color: colors.ambar, size: 240, intensity: 0.2),
-            ),
-
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    Expanded(
-                      child: Text(
-                        stamp,
-                        style: type.meta.copyWith(color: colors.textSecondary),
-                      ),
-                    ),
-                    _BellButton(unread: unread),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.lg),
-
-                // "O que tem hoje?" em duas linhas, com o mascote ocupando o
-                // espaço à direita.
-                const _Headline(),
-
-                const SizedBox(height: AppSpacing.lg),
-                if (happeningNow > 0)
-                  VibesterTag(
-                    happeningNow == 1
-                        ? '1 rolê acontecendo agora'
-                        : '$happeningNow rolês acontecendo agora',
-                    tone: TagTone.live,
-                  )
-                else
-                  Text(
-                    greetingForNow(),
-                    style: type.meta.copyWith(color: colors.textSecondary),
-                  ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// A manchete em duas linhas de mesma largura, com o mascote ao lado.
-///
-/// "O que tem" abre pequeno e "hoje?" responde grande, em âmbar. A largura da
-/// coluna é uma fração da tela e o corpo das duas linhas sai dela; o [FitText]
-/// ajusta a letra para cada uma ocupar a coluna inteira, também com a fonte do
-/// sistema aumentada. O risco embaixo acompanha a mesma largura.
-///
-/// O mascote fica com o resto da linha, numa altura proporcional à coluna. Em
-/// aparelho estreito demais pra caber os dois, ele sai de cena em vez de virar
-/// uma tirinha.
-class _Headline extends StatelessWidget {
-  const _Headline();
-
-  /// Precisa estar declarado no `pubspec.yaml` (ver `flutter: assets:`).
-  static const _asset = 'assets/img/mascote/mascote.png';
-
-  /// Versão fria do mascote, para o tema claro.
-  ///
-  /// Não é um arquivo solto: os três tons do fogo são exatamente `brasa`,
-  /// `ambar` e a interpolação entre os dois na paleta clara. Trocar aqui é o
-  /// que impede o mascote de ser a única coisa quente numa tela fria.
-  static const _assetLight = 'assets/img/mascote/mascote.png';
-
-  /// Abaixo disso o mascote fica irreconhecível — melhor não desenhar.
-  static const _minWidth = 64.0;
-
-  /// Fração da linha que a manchete ocupa, e o teto em tela larga.
-  static const _blockFraction = 0.61;
-  static const _maxBlockWidth = 260.0;
-
-  /// Corpo de cada linha e altura do mascote, em relação à largura da coluna.
-  static const _leadRatio = 0.2;
-  static const _punchRatio = 0.4;
-  static const _mascotRatio = 0.72;
-
-  /// Respiro entre a manchete e o mascote. É só aqui que se mexe.
-  static const _gap = AppSpacing.xl;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final type = context.typography;
-    // Segue o brilho efetivo do tema, não o `ThemeMode` do provider: assim
-    // `ThemeMode.system` também acerta o mascote.
-    final mascote = Theme.of(context).brightness == Brightness.light
-        ? _assetLight
-        : _asset;
-
-    final available = MediaQuery.sizeOf(context).width - AppSpacing.screen * 2;
-    final blockWidth = math.min(available * _blockFraction, _maxBlockWidth);
-    final room = available - blockWidth - _gap;
-
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        SizedBox(
-          width: blockWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              FitText(
-                'O que tem',
-                fill: true,
-                style: type.displayLarge.copyWith(
-                  fontSize: blockWidth * _leadRatio,
-                  color: colors.textPrimary,
-                ),
-              ),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  SizedBox(
-                    width: blockWidth,
-                    child: FitText(
-                      'hoje?',
-                      fill: true,
-                      style: type.displayHuge.copyWith(
-                        fontSize: blockWidth * _punchRatio,
-                        color: colors.ambar,
-                      ),
-                    ),
-                  ),
-                  Positioned(
-                    left: -4,
-                    bottom: -2,
-                    child: ScribbleMark(
-                      shape: ScribbleShape.underline,
-                      color: colors.brasa,
-                      size: Size(blockWidth + 8, 14),
-                      strokeWidth: 3,
-                    ),
-                  ),
-                ],
-              ),
-            ],
-          ),
-        ),
-
-        if (room >= _minWidth) ...[
-          const SizedBox(width: _gap),
-          // Expanded em vez de largura fixa: o slot toma todo o resto da
-          // linha, e o centerRight encosta o mascote na borda.
-          Expanded(
-            child: SizedBox(
-              height: blockWidth * _mascotRatio,
-              child: Image.asset(
-                mascote,
-                fit: BoxFit.contain,
-                alignment: Alignment.centerRight,
-                filterQuality: FilterQuality.medium,
-                // Decorativo: quem lê por leitor de tela já ouviu a manchete.
-                excludeFromSemantics: true,
-                // Asset faltando não derruba o cabeçalho inteiro.
-                errorBuilder: (_, _, _) => const SizedBox.shrink(),
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-}
-
-class _BellButton extends StatelessWidget {
-  final int unread;
-
-  const _BellButton({required this.unread});
-
-  /// A tela de notificações marca tudo como lido ao abrir, então o selo aqui
-  /// está desatualizado no instante em que o usuário volta. O push era
-  /// disparado sem `await`, e o contador só se corrigia no próximo gatilho
-  /// (troca de aba ou volta do segundo plano) — quem abria e fechava a lista
-  /// via a bolinha continuar lá.
-  Future<void> _abrirNotificacoes(BuildContext context) async {
-    final userId = context.read<UserProvider>().user?.accountId;
-
-    await Navigator.pushNamed(context, AppRoutes.notifications);
-    if (!context.mounted || userId == null) return;
-
-    context.read<NotificationProvider>().fetchUnreadCount(userId);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Semantics(
-      button: true,
-      label: unread > 0 ? 'Notificações, $unread não lidas' : 'Notificações',
-      child: VibesterPressable(
-        borderRadius: AppRadius.pillAll,
-        onTap: () => _abrirNotificacoes(context),
-        child: SizedBox(
-          width: 44,
-          height: 44,
-          child: Stack(
-            alignment: Alignment.center,
-            clipBehavior: Clip.none,
-            children: [
-              Icon(
-                Icons.notifications_none_rounded,
-                size: 24,
-                color: colors.textSecondary,
-              ),
-              if (unread > 0)
-                Positioned(
-                  top: 8,
-                  right: 8,
-                  child: Container(
-                    width: 9,
-                    height: 9,
-                    decoration: BoxDecoration(
-                      color: colors.brasa,
-                      shape: BoxShape.circle,
-                      border: Border.all(color: colors.noturno, width: 1.5),
-                    ),
-                  ),
-                ),
-            ],
           ),
         ),
       ),

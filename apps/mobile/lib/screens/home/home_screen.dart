@@ -111,6 +111,14 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   /// página assentar, inclusive o "encaixe" depois de soltar).
   bool _userDragging = false;
 
+  /// HOJE está à vista: o mascote do topo entra a cada vez que isto liga.
+  ///
+  /// Só muda com a página parada. No meio do deslize a entrada dele passaria
+  /// sem ninguém ver, e na saída ele sumiria com metade da tela ainda à vista.
+  final ValueNotifier<bool> _todayVisible = ValueNotifier(
+    _homeIndex == _todayIndex,
+  );
+
   final _feedKey = GlobalKey<FeedScreenState>();
   final _exploreKey = GlobalKey<ExploreScreenState>();
   final _todayKey = GlobalKey<TodayScreenState>();
@@ -131,7 +139,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
   late final List<Widget> _destinations = [
     FeedScreen(key: _feedKey, onSeeToday: () => _goTo(_todayIndex)),
     ExploreScreen(key: _exploreKey),
-    TodayScreen(key: _todayKey),
+    TodayScreen(key: _todayKey, visible: _todayVisible),
     UserProfileScreen(key: _profileKey),
   ];
 
@@ -210,6 +218,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _syncTimer?.cancel();
     _pageController.dispose();
     _navbarDragPosition.dispose();
+    _todayVisible.dispose();
     super.dispose();
   }
 
@@ -501,8 +510,15 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       _userDragging = false;
       _navbarDragPosition.value = null;
 
-      final page = metrics is PageMetrics ? metrics.page?.round() : null;
+      final position = metrics is PageMetrics ? metrics.page : null;
+      final page = position?.round();
       if (page != null && page != _settledIndex) _settle(page);
+
+      // Um dedo que segura a página no meio do caminho também encerra a
+      // rolagem. Só vale quando ela parou de fato num destino.
+      if (page != null && (position! - page).abs() < 0.01) {
+        _todayVisible.value = page == _todayIndex;
+      }
     }
   }
 

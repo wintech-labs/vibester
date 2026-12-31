@@ -117,16 +117,6 @@ String _fullDate(DateTime date) =>
 String _capitalize(String text) =>
     text.isEmpty ? text : text[0].toUpperCase() + text.substring(1);
 
-/// Saudação por faixa do dia, usada no cabeçalho da Home. Puramente derivada
-/// do relógio do aparelho — não é personalização inventada.
-String greetingForNow([DateTime? now]) {
-  final hour = (now ?? DateTime.now()).hour;
-  if (hour < 5) return 'Boa madrugada';
-  if (hour < 12) return 'Bom dia';
-  if (hour < 18) return 'Boa tarde';
-  return 'Boa noite';
-}
-
 /// Data de hoje no cabeçalho da Home: 'Quinta, 12 de setembro'.
 String todayStamp([DateTime? now]) => _fullDate(now ?? DateTime.now());
 

@@ -34,6 +34,7 @@ import 'package:mobile/screens/user/profile_editing_screen.dart';
 import 'package:mobile/screens/user/user_interests_screen.dart';
 import 'package:mobile/screens/user/user_profile_screen.dart';
 import 'package:mobile/service/api_client.dart';
+import 'package:mobile/utils/today_top.dart';
 import 'package:mobile/utils/vibe.dart';
 import 'package:mobile/widgets/cards/highlights/post_detail_screen.dart';
 import 'package:mobile/widgets/cards/users/vibe_card.dart';
@@ -121,6 +122,29 @@ void main() {
       }
     });
   }
+
+  group('TodayScreen com cada topo', () {
+    for (final variant in TodayTopVariant.values) {
+      for (final tela in TestScreens.all.entries) {
+        for (final mode in [ThemeMode.dark, ThemeMode.light]) {
+          testWidgets('${variant.name}, ${tela.key}, ${mode.name}', (
+            tester,
+          ) async {
+            final draw = TodayDraw(variant: variant);
+            addTearDown(draw.dispose);
+            await pumpScreen(
+              tester,
+              TodayScreen(draw: draw),
+              size: tela.value,
+              user: fakeUser(),
+              themeMode: mode,
+            );
+            expect(tester.takeException(), isNull);
+          });
+        }
+      }
+    }
+  });
 
   group('telas com argumento', () {
     testWidgets('RegisterScreen pede só o nome de usuário, sem @', (

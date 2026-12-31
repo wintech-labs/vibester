@@ -240,6 +240,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
 | `UserRow` | `cards/users/` | uma pessoa numa lista (busca, seguidores, seguindo) — leva ao perfil |
 | `ProfileCounters` | `cards/users/` | posts / seguidores / seguindo; os dois últimos abrem a listagem de gente |
 | `VibeCard` | `cards/users/` | a vibe da pessoa no perfil: cor, cena e mascote próprios, com o nome em Anybody 16. Faixa baixa (76 no mínimo, cresce com a fonte), com o mascote inteiro dentro |
+| `TodayTop` | `today/` | topo da aba Rolês, em dois desenhos sorteados por abertura: `banner` (o mascote atrás de uma faixa com a resposta) e `call` (ele fala num balão que abre um rolê) |
 | `LikeHeart` | `motion/` | coração de curtida que anima quando `liked` muda (estouro ao curtir, recuo ao descurtir) — use em todo botão de curtir |
 | `DoubleTapLike` | `motion/` | toque duplo na mídia do post: só curte, com coração grande no centro |
 | `AppCamera` | `media/camera/` | câmera do app: preview, flash, lente, zoom, foco e todos os estados (sempre no tema escuro) |
@@ -262,6 +263,7 @@ micro  140ms  → botão, ícone, toggle
 ui     280ms  → card, navegação, sheet, filtro
 expressive 550ms → hero, celebração
 rip    720ms  → um cartaz inteiro rasgado, só no onboarding
+700ms         → o mascote chega e fala, ao entrar em Rolês (`TodayEntrance`)
 2,8s          → a caixa da vibe, uma vez na vida (`VibeBoxPoster.openDuration`)
 ```
 
@@ -276,6 +278,10 @@ Toda animação respeita "reduzir movimento" do sistema via
 
 **Regra:** animação que não cumpre feedback, hierarquia, navegação,
 continuidade, descoberta ou personalidade — sai. Sem loops infinitos de fundo.
+
+**Fala digitada** (`TypedText`, `TypedFitText`, em `today/`): só a frase do
+mascote na aba Rolês. A caixa nasce do tamanho final, o leitor de tela recebe a
+frase inteira uma vez, e título, data e nome de rolê nunca são digitados.
 
 ---
 

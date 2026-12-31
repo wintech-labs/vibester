@@ -53,7 +53,7 @@ class AppTypography {
     FontVariation('wdth', 100),
   ];
 
-  /// Manchete de tela cheia ("O QUE TEM HOJE?", abertura, apresentação). Uma
+  /// Manchete de tela cheia (abertura, apresentação, nome no topo do evento). Uma
   /// por tela, quase sempre dentro de um `FitText` com `fill: true`.
   TextStyle get displayHuge => const TextStyle(
     fontFamily: displayFamily,
