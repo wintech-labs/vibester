@@ -1,0 +1,564 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibester · Topo da aba Rolês</title>
+<!--
+  Três propostas para o topo da aba Rolês (apps/mobile/lib/screens/home/today_screen.dart, _Masthead).
+  Abre direto por file://, sem rede. Fontes e imagens vêm de apps/mobile/assets por caminho relativo.
+  Dá para abrir já num estado: ?tema=claro&estado=nada&tela=320&fonte=grande
+  tema: escuro | claro · estado: agora | depois | nada | carregando · tela: 390 | 320 · fonte: normal | grande
+-->
+<style>
+@font-face{font-family:Anybody;src:url(../../apps/mobile/assets/fonts/Anybody/Anybody-Variable.ttf);font-weight:700 900;font-stretch:50% 150%}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Bold.ttf);font-weight:700}
+@font-face{font-family:NavbarIcons;src:url(../../apps/mobile/assets/fonts/NavbarIcons/NavbarIcons.ttf)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* Tokens de lib/theme/app_colors.dart */
+:root,[data-tema=escuro]{
+  --noturno:#0C0910;--surface:#120D1E;--raised:#161027;
+  --ambar:#F88806;--brasa:#FF4D1C;--ink:#0C0910;
+  --hairline:rgba(148,163,184,.18);--outline:rgba(148,163,184,.38);
+  --t1:#fff;--t2:rgba(255,255,255,.7);--t3:rgba(255,255,255,.54);
+  --acento:var(--ambar);--vivo:var(--brasa);
+}
+[data-tema=claro]{
+  --noturno:#F7F9FC;--surface:#E1EAF5;--raised:#D4E0F1;
+  --hairline:rgba(100,116,139,.18);--outline:rgba(100,116,139,.38);
+  --t1:#0B1B33;--t2:#33455C;--t3:#5A6B82;
+  --acento:var(--t1);--vivo:var(--t1);
+}
+
+/* ---------- Página ---------- */
+body{background:#0C0910;color:#fff;font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-synthesis:none}
+.pagina{max-width:1760px;margin:0 auto;padding:40px 32px 72px}
+.any{font-family:Anybody,Inter,sans-serif;font-weight:900;font-variation-settings:"wght" 900,"wdth" 100;font-feature-settings:"case";text-transform:uppercase;line-height:1}
+h1{font-size:clamp(30px,3.4vw,48px);text-wrap:balance}
+h2{font-size:26px}
+h3{font-size:19px}
+.intro{max-width:70ch;margin-top:14px;color:var(--t2)}
+.intro strong{color:#fff}
+.exemplo{display:inline-block;margin-top:16px;padding:8px 14px;border:1px solid var(--outline);border-radius:8px;font-size:14px;color:#fff}
+.controles{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 24px;margin:24px -32px 28px;padding:12px 32px;background:#0C0910;border-bottom:1px solid var(--hairline)}
+.grupo{display:flex;align-items:center;gap:6px}
+.grupo>span{font-size:14px;color:var(--t2);margin-right:4px}
+.grupo button{min-height:44px;padding:0 14px;border:1px solid var(--outline);border-radius:99px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.grupo button[aria-pressed=true]{background:var(--ambar);border-color:var(--ambar);color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.fila{display:flex;align-items:flex-start;gap:24px;overflow-x:auto;padding-bottom:12px}
+.coluna{flex:none}
+.ideia{min-height:78px;margin:8px 0 16px;font-size:15px;line-height:1.4;color:var(--t2)}
+.vaga{position:relative}
+.reabrir{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;padding:0 12px;border:0;border-radius:99px;background:var(--ambar);color:var(--ink);font-size:16px;cursor:pointer}
+.reabrir:active{transform:scale(.97)}
+.semacao{min-height:52px;margin-top:16px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;color:var(--t3)}
+.medida{margin-top:18px;font-size:15px;color:var(--t2)}
+.medida b{display:block;margin-bottom:4px;font-size:30px;color:#fff}
+.notas{margin-top:14px;font-size:15px;line-height:1.45;color:var(--t2)}
+.notas p+p{margin-top:10px}
+.notas strong{color:#fff}
+
+section{margin-top:56px}
+section>p{max-width:72ch;margin-top:10px;color:var(--t2)}
+.elenco{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:20px;margin-top:22px}
+.turma{padding:20px 16px;border-radius:14px;background:var(--noturno);border:1px solid var(--outline);color:var(--t1)}
+.turma>p{margin:6px 0 14px;font-size:14px;color:var(--t2)}
+.poses{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:18px 10px}
+.poses figure{text-align:center}
+.poses img{width:100%;height:104px;object-fit:contain}
+.poses b{display:block;margin-top:6px;font-size:15px;line-height:1.25}
+.poses small{display:block;margin-top:3px;font-size:13px;line-height:1.3;color:var(--t3);overflow-wrap:anywhere}
+.rolagem{overflow-x:auto;margin-top:18px}
+table{width:100%;min-width:860px;border-collapse:collapse;font-size:15px;line-height:1.45}
+th,td{padding:12px 14px;border-bottom:1px solid var(--hairline);text-align:left;vertical-align:top}
+th{font-weight:600}
+td{color:var(--t2)}
+ol,ul{max-width:78ch;margin:12px 0 0 20px;color:var(--t2)}
+li+li{margin-top:6px}
+code{font-size:14px;color:#fff}
+#conferencia{margin-top:48px;padding-top:16px;border-top:1px solid var(--hairline);font-size:14px;color:var(--t3)}
+#aviso{display:none;margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--brasa);color:var(--ink);font-weight:600}
+
+/* ---------- Celular ---------- */
+.fone{--W:390px;--H:844px;--fs:1;position:absolute;left:0;top:0;width:calc(var(--W) + 16px);height:calc(var(--H) + 16px);padding:7px;border:1px solid rgba(148,163,184,.5);border-radius:52px;background:#000;transform-origin:0 0}
+.tela{position:relative;width:var(--W);height:var(--H);overflow:hidden;border-radius:44px;background:var(--noturno);color:var(--t1);font-family:Inter,sans-serif}
+.status{height:47px;padding:17px 30px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600;line-height:1}
+.status svg{height:12px;fill:currentColor}
+.meta{font-size:calc(14px*var(--fs));font-weight:500;line-height:1.3;color:var(--t2)}
+.fit{display:block;min-width:0;width:100%;white-space:nowrap}
+.fit span{display:block;font-family:Anybody,Inter,sans-serif;font-feature-settings:"case";white-space:nowrap}
+.sino{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--t2)}
+.sino svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sino i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--brasa);border:1.5px solid var(--noturno)}
+.esq{display:block;border-radius:8px;background:var(--hairline)}
+.topo{position:relative}
+.topo img{display:block}
+
+/* Régua, seções e cartazes: como estão no app, sem redesenho */
+.regua{height:60px;padding-left:20px;display:flex;gap:8px;overflow:hidden;background:var(--noturno);position:relative;z-index:3}
+.chip{flex:none;height:44px;display:flex;align-items:center}
+.chip span{display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border:1px solid var(--outline);border-radius:99px;font-family:Anybody;font-variation-settings:"wght" 800,"wdth" 96;font-size:calc(14px*var(--fs));line-height:1;text-transform:uppercase;white-space:nowrap}
+.chip em{font:16px/1.15 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.chip.on span{background:var(--ambar);border-color:var(--ambar);color:var(--ink)}
+.secao{padding:32px 20px 12px}
+.secao .linha{display:flex;align-items:center;min-height:28px}
+.secao .linha.acao{min-height:44px}
+.secao .ver{flex:none;margin-left:16px;display:flex;align-items:center;gap:6px;font-size:calc(15px*var(--fs));font-weight:600}
+.secao .ver svg{width:18px;fill:none;stroke:var(--acento);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.secao .pincel{display:block;width:112px;height:12px;margin-top:4px;fill:var(--brasa)}
+.secao p{margin-top:6px;font-size:calc(16px*var(--fs));line-height:1.45;color:var(--t2)}
+.trilho{display:flex;gap:12px;padding-left:20px}
+.cartaz{--c:var(--ambar);position:relative;flex:none;aspect-ratio:16/10;overflow:hidden;border-radius:14px;color:#fff;background:var(--surface)}
+.cartaz.vivo{--c:var(--brasa)}
+.cartaz>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cartaz::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,color-mix(in srgb,var(--c) 30%,transparent)),linear-gradient(transparent,rgba(0,0,0,.45) 45%,rgba(0,0,0,.92))}
+.cartaz::after{content:"";position:absolute;inset:0;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px}
+.cartaz.vivo::after{border-color:var(--c)}
+.cartaz .adesivo{position:absolute;z-index:1;left:14px;top:14px;padding:7px 10px;border-radius:4px;transform:rotate(-2deg);background:var(--c);color:var(--ink);font-family:Anybody;font-variation-settings:"wght" 800,"wdth" 96;font-size:14px;line-height:1;text-transform:uppercase}
+.cartaz .adesivo.papel{background:#fff}
+.cartaz .cat{position:absolute;z-index:1;right:14px;top:14px;padding:6px 9px;border-radius:4px;background:rgba(12,9,16,.78);font-size:13px;font-weight:600;line-height:1.2}
+.cartaz .leg{position:absolute;z-index:1;left:14px;right:14px;bottom:14px}
+.cartaz .leg p{margin-bottom:6px;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lugar{flex:none;width:190px}
+.lugar div{position:relative;height:190px;border-radius:14px 14px 14px 0;overflow:hidden}
+.lugar img{width:100%;height:100%;object-fit:cover;display:block}
+.lugar span{position:absolute;left:8px;top:8px;padding:6px 9px;border-radius:4px;background:rgba(12,9,16,.78);color:#fff;font-size:13px;font-weight:600;line-height:1.2}
+.barra{position:absolute;z-index:5;left:0;right:0;bottom:0;height:78px;padding-top:4px;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;background:var(--noturno);border-top:1px solid var(--hairline);border-radius:0 0 44px 44px;color:var(--t3)}
+.barra i{height:44px;display:grid;place-items:center;font:normal 28px/1 NavbarIcons}
+.barra .on{color:var(--t1)}
+.barra .mais{width:48px;height:38px;margin-top:3px;border-radius:12px;background:var(--ambar);color:var(--ink);font-size:22px}
+
+/* ---------- Topo atual ---------- */
+.t0{padding:12px 20px 16px}
+.t0::before{content:"";position:absolute;left:-70px;top:-58px;width:240px;height:240px;background:radial-gradient(circle,rgba(248,136,6,.2),transparent 68%)}
+.t0>*{position:relative}
+.t0 .l1{display:flex;align-items:center}
+.t0 .l1 .meta{flex:1}
+.t0 .l2{display:flex;align-items:center;gap:24px;margin:16px 0}
+.t0 .man{position:relative;flex:none;width:61%;max-width:260px}
+.t0 .risco{position:absolute;left:-4px;bottom:-2px;width:calc(100% + 8px);height:14px;fill:none;stroke:var(--brasa);stroke-width:3;stroke-linecap:round}
+.t0 .l2 img{flex:1;min-width:0;object-fit:contain;object-position:right}
+.t0 .tag{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:4px;background:var(--brasa);color:var(--ink);font-size:calc(13px*var(--fs));font-weight:600;line-height:1.2;vertical-align:top}
+.t0 .tag::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+
+/* ---------- A · A faixa ---------- */
+.tA{padding-bottom:8px}
+.tA .palco{position:relative;min-height:116px;padding:12px 0 10px 20px}
+.tA .sino{position:absolute;right:20px;top:4px;z-index:3}
+.tA .dizer{position:relative;z-index:2;width:calc(var(--W) - 212px)}
+.tA .frase{margin-top:8px;font-size:calc(18px*var(--fs));font-weight:700;line-height:1.25;text-wrap:balance}
+.tA .masc{position:absolute;z-index:1;right:34px;bottom:-44px;width:156px;height:156px;object-fit:contain;object-position:50% 100%}
+.tA .faixa{position:relative;z-index:2;padding:12px 20px;background:var(--ambar);color:var(--ink)}
+.tA .faixa.agora{background:var(--brasa)}
+.tA .faixa.nada{background:var(--raised);color:var(--t1);box-shadow:inset 0 1px var(--outline),inset 0 -1px var(--outline)}
+.tA .faixa p{margin-top:4px;font-size:calc(15px*var(--fs));font-weight:600;line-height:1.3}
+.tA .faixa.nada p{color:var(--t2)}
+.estreita .tA .dizer{width:136px}
+.estreita .tA .masc{right:30px;width:130px;height:130px;bottom:-37px}
+
+/* ---------- B · Ele te chama ---------- */
+.tB{padding:8px 20px 10px}
+.tB .l1{display:flex;align-items:center}
+.tB .l1 .meta{flex:1}
+.tB .cena{display:flex;align-items:stretch;gap:12px;min-height:162px;margin-top:6px}
+.tB .masc{flex:none;align-self:flex-end;width:128px;height:158px;object-fit:contain;object-position:50% 100%}
+.tB .balao{position:relative;flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center;padding:14px;border-radius:14px;background:var(--t1);color:var(--noturno);transform-origin:0 45%}
+.tB .balao .meta{color:color-mix(in srgb,var(--noturno) 78%,var(--t1))}
+.tB .balao::before{content:"";position:absolute;left:-7px;top:62px;width:16px;height:16px;border-radius:2px;background:inherit;transform:rotate(45deg)}
+.tB .rumo{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid color-mix(in srgb,var(--noturno) 22%,var(--t1))}
+.tB .rumo div{flex:1;min-width:0}
+.tB .rumo b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:calc(17px*var(--fs));font-weight:700;line-height:1.3}
+.tB .rumo .meta{display:block}
+.tB .rumo svg{flex:none;width:22px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.estreita .tB .cena{gap:10px}
+.estreita .tB .masc{width:92px}
+
+/* ---------- C · A linha da noite ---------- */
+.tC{padding:8px 20px 10px}
+.tC .l1{display:flex;align-items:center;gap:8px}
+.tC .l1>div:first-child{flex:1;min-width:0}
+.tC .l1 .meta{display:block;margin-top:4px}
+.tC .noite{display:flex;align-items:stretch;margin-top:8px}
+.tC .parada{position:relative;flex:1 1 0;min-width:0;min-height:82px;display:flex;flex-direction:column;justify-content:flex-end;padding:0 8px 18px 0}
+.tC .parada.eu{flex:0 0 80px;padding:0;justify-content:flex-start}
+.tC .parada::before{content:"";position:absolute;left:0;right:0;bottom:4px;height:3px;background:var(--outline)}
+.tC .parada::after{content:"";position:absolute;left:0;bottom:0;width:11px;height:11px;border-radius:50%;background:var(--ambar)}
+.tC .parada.eu::after{display:none}
+.tC .parada.viva::before{background:var(--brasa)}
+.tC .parada.viva::after{background:var(--brasa)}
+.tC .parada.viva .fit{color:var(--vivo)}
+.tC .parada.vazia::after{background:var(--noturno);border:2.5px solid var(--t3)}
+.tC .parada small{margin-top:4px;font-size:calc(13px*min(var(--fs),1.15));font-weight:600;line-height:1.2;color:var(--t2);white-space:nowrap}
+.tC .masc{position:absolute;left:0;bottom:6px;width:74px;height:76px;object-fit:contain;object-position:50% 100%}
+.tC .parada.eu::before{border-radius:3px 0 0 3px}
+.tC .parada:last-child::before{border-radius:0 3px 3px 0}
+
+/* Entrada: uma vez, ao abrir */
+@media (prefers-reduced-motion:no-preference){
+  .entra.tA .masc{animation:sobe .55s cubic-bezier(.2,1.35,.4,1) both}
+  .entra.tA .frase,.entra.tC .l1 .fit{animation:surge .35s .12s ease-out both}
+  .entra.tB .masc{animation:chega .5s cubic-bezier(.2,1.25,.4,1) both}
+  .entra.tB .balao{animation:abre .35s .16s cubic-bezier(.2,1.2,.4,1) both}
+  .entra.tC .masc{animation:anda .55s cubic-bezier(.2,.9,.3,1) both}
+}
+@keyframes sobe{from{transform:translateY(110px)}}
+@keyframes surge{from{opacity:0;transform:translateY(8px)}}
+@keyframes chega{from{transform:translateX(-140px)}}
+@keyframes abre{from{opacity:0;transform:scale(.86)}}
+@keyframes anda{from{transform:translateX(-100px)}}
+
+@media (max-width:760px){
+  .pagina{padding:28px 16px 56px}
+  .controles{position:static;margin:20px -16px 24px;padding:12px 16px}
+  .fila{flex-direction:column;gap:56px;overflow:visible}
+  .ideia{min-height:0}
+}
+</style>
+</head>
+<body>
+<div class="pagina">
+  <header>
+    <h1 class="any">Três topos para a aba Rolês</h1>
+    <p class="intro">O topo de hoje pergunta "O que tem hoje?" e deixa a resposta para depois. Nas três propostas ele já responde, e o mascote muda de pose e de frase quando a pessoa abre o app. <strong>Minha recomendação é a A.</strong></p>
+    <p class="exemplo">Eventos, lugares, horários, fotos e quantidades nas telas são só exemplo.</p>
+    <p id="aviso" role="alert">As fontes do app não carregaram neste navegador. Abra este arquivo no Chrome para ver a letra certa.</p>
+  </header>
+
+  <div class="controles" id="controles"></div>
+  <main>
+    <div class="fila" id="fila"></div>
+
+    <section>
+      <h2 class="any">O elenco</h2>
+      <p>As três propostas usam as mesmas poses e frases. Primeiro a situação da noite escolhe o grupo, depois vem um sorteio dentro dele, sem repetir a última pose.</p>
+      <div class="elenco" id="elenco"></div>
+      <ol>
+        <li>Sorteia quando o app abre do zero ou volta depois de 30 minutos ou mais fora da tela.</li>
+        <li>Trocar de aba, rolar, filtrar ou puxar para atualizar não troca a pose.</li>
+        <li>A última pose fica guardada no aparelho. "Só vou me arrumar" só entra no sorteio depois das 17h.</li>
+        <li>Se a situação mudar com o app aberto (um rolê começou, por exemplo), a informação muda na hora. A pose só muda junto se a frase dela tiver deixado de ser verdade.</li>
+      </ol>
+      <ul>
+        <li>Nenhuma dessas poses é usada nas vibes do perfil (<code>lib/utils/vibe.dart</code>), então ninguém confunde uma coisa com a outra.</li>
+        <li>Nenhuma está no <code>pubspec.yaml</code> ainda: as 15 acima precisam entrar, mais <code>12_serio_mao_na_cintura.png</code> para a falta de conexão e, só na A, <code>28_apontando_esquerda.png</code> no lugar da 14.</li>
+        <li>As poses de <code>icon-mascote_atividades</code> têm um halo borrado no recorte, que aparece mais no tema claro. Vale limpar a borda antes de usar.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="any">Os outros casos</h2>
+      <div class="rolagem"><table>
+        <thead><tr><th>Caso</th><th>A · A faixa</th><th>B · Ele te chama</th><th>C · A linha da noite</th></tr></thead>
+        <tbody>
+          <tr><th>Carregando</th><td>Data e cidade já aparecem. A faixa fica apagada, com o esqueleto do título. O mascote sobe quando os dados chegam.</td><td>Balão com esqueleto. O mascote entra junto com a resposta.</td><td>Linha com esqueleto nas paradas. O mascote entra andando depois.</td></tr>
+          <tr><th>Nada hoje nem na semana</th><td>"Nada marcado" e "Dá uma olhada nos lugares em alta."</td><td>O balão aponta o lugar com mais movimento agora. Sem esse dado, fica só a frase.</td><td>Fica só a primeira linha com a frase, sem a régua de paradas.</td></tr>
+          <tr><th>Sem conexão</th><td colspan="3">Pose séria, "Sem sinal por aqui", e a ação "Tentar de novo". Nunca "nada hoje", porque o app não sabe. Se já havia rolês carregados, eles continuam na tela.</td></tr>
+          <tr><th>Com filtro escolhido</th><td colspan="3">Os números seguem o filtro. Sem resultado, o texto diz qual: "Nada em Baladas hoje". A pose não troca.</td></tr>
+          <tr><th>Tela de 320</th><td>O mascote diminui e a letra da faixa estreita. Nada sai de cena.</td><td>O mascote encolhe e o balão fica mais alto.</td><td>Mostra três paradas. As que não couberem viram a última, "depois".</td></tr>
+          <tr><th>Fonte do sistema grande</th><td>Data e frase ganham linhas e o palco cresce. O título da faixa continua em uma linha.</td><td>O balão cresce para baixo. É a que mais aumenta.</td><td>Horas e contagens param de crescer em 1,15 vez. O título continua em uma linha.</td></tr>
+          <tr><th>Sem cidade no perfil</th><td colspan="3">Aparece só a data. O espaço não fica reservado.</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2 class="any">De onde vem cada coisa</h2>
+      <div class="rolagem"><table>
+        <thead><tr><th>Na tela</th><th>Dado que já existe</th><th>Usado em</th></tr></thead>
+        <tbody>
+          <tr><th>Data e cidade</th><td>Relógio do aparelho e <code>user.cidade</code></td><td>A, B e C</td></tr>
+          <tr><th>Ponto do sino</th><td><code>NotificationProvider.unreadCount</code></td><td>A, B e C</td></tr>
+          <tr><th>"3 rolês agora"</th><td>Tamanho da lista <code>happeningNow</code></td><td>A e C</td></tr>
+          <tr><th>"Mais 4 hoje. O próximo é às 22h."</th><td>Tamanho e primeiro item de <code>laterToday</code></td><td>A</td></tr>
+          <tr><th>Rolê do balão</th><td>Primeiro de <code>laterToday</code>. Sem ele, um de <code>happeningNow</code> ou o primeiro de <code>week</code></td><td>B</td></tr>
+          <tr><th>Paradas da linha</th><td><code>laterToday</code> agrupada por hora, ou <code>week</code> agrupada por dia</td><td>C</td></tr>
+          <tr><th>"Amanhã tem"</th><td>Primeiro item de <code>week</code></td><td>A</td></tr>
+          <tr><th>Lugar com mais movimento</th><td>Primeiro de <code>hot</code> (<code>nivelMovimento</code>)</td><td>B, sem rolê na semana</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+
+    <section>
+      <h2 class="any">Qual eu escolheria</h2>
+      <p><strong style="color:#fff">A.</strong> É onde o mascote mais aparece, a resposta se lê de longe e o topo ainda diminui. A faixa acesa ou apagada já conta como está a noite, e não mexe em nada do que vem embaixo.</p>
+      <p>Fique com a C se o mais importante for subir os eventos: é a mais baixa e a mais útil para comparar horários, mas o mascote fica pequeno. A B é a mais simpática, só que indica um rolê só e ocupa mais altura.</p>
+    </section>
+  </main>
+  <p id="conferencia">Conferindo fontes e imagens…</p>
+</div>
+
+<script>
+const IMG='../../apps/mobile/assets/img/';
+const EXP=IMG+'icon-mascote/', ATV=IMG+'icon-mascote_atividades/';
+
+/* ---------- Elenco ---------- */
+const ELENCO={
+  agora:[
+    {f:EXP+'02_comemorando.png',t:'Já começou, bora!'},
+    {f:EXP+'13_vitoria.png',t:'É agora!'},
+    {f:EXP+'14_apontando.png',esq:EXP+'28_apontando_esquerda.png',t:'Tá rolando, ó'},
+    {f:EXP+'03_surpreso.png',t:'Eita, já começou'},
+    {f:ATV+'15_selfie.png',t:'Partiu?'}],
+  depois:[
+    {f:EXP+'16_confiante.png',t:'Hoje tem, viu?'},
+    {f:ATV+'01_escovando_dentes.png',t:'Só vou me arrumar'},
+    {f:ATV+'08_no_celular.png',t:'Chama a galera'},
+    {f:ATV+'13_ouvindo_musica.png',t:'Já tô no clima'},
+    {f:EXP+'24_pensativo_sorriso.png',t:'Qual vai ser?'}],
+  nada:[
+    {f:ATV+'16_relaxando_no_sofa.png',t:'Hoje é sofá'},
+    {f:EXP+'27_bocejando_oculos_com_braco.png',t:'Hoje tá quieto'},
+    {f:ATV+'10_comendo_pizza.png',t:'Hoje é pizza'},
+    {f:EXP+'06_desconfiado.png',t:'Ué, nada hoje?'},
+    {f:ATV+'02_tomando_cafe.png',t:'Hoje eu descanso'}]
+};
+
+/* ---------- Dados de exemplo ---------- */
+const ev=(t,h,p,c,f,d)=>({t,h,p,c,f:IMG+f+'.jpg',d});
+const DIA='Sexta, 8 de janeiro', CIDADE='Maringá';
+const NOITE={
+  agora:{hora:'21:10',
+    vivos:[ev('Samba do Quintal','20h','Bar da Esquina','Bar','bares'),ev('Noite do Vinil','20h30','Casa Amarela','Bar','lounges'),ev('Baile da Laje','21h','Galpão 9','Balada','baladas')],
+    depois:[ev('Roda de Choro','22h','Casa Amarela','Show','lounges'),ev('Festa Neon','22h30','Galpão 9','Balada','baladas'),ev('Set da Madrugada','23h','Clube Central','Balada','eventos'),ev('Karaokê Aberto','23h','Bar da Esquina','Bar','bares')],semana:[]},
+  depois:{hora:'18:20',vivos:[],
+    depois:[ev('Samba do Quintal','20h','Bar da Esquina','Bar','bares'),ev('Noite do Vinil','21h','Casa Amarela','Bar','lounges'),ev('Baile da Laje','22h','Galpão 9','Balada','baladas'),ev('Karaokê Aberto','22h','Bar da Esquina','Bar','bares')],semana:[]},
+  nada:{hora:'20:40',vivos:[],depois:[],
+    semana:[ev('Noite do Vinil','21h','Casa Amarela','Bar','lounges','Amanhã'),ev('Baile da Laje','22h','Galpão 9','Balada','baladas','Dom 10'),ev('Festa Neon','23h','Galpão 9','Balada','eventos','Dom 10'),ev('Festival da Praça','19h','Praça Central','Show','eventos','Qui 14')]},
+  carregando:{hora:'21:10',vivos:[],depois:[],semana:[]}
+};
+
+/* ---------- Estado ---------- */
+const q=new URLSearchParams(location.search);
+const OPCOES={
+  tema:['Tema',{escuro:'Escuro',claro:'Claro'}],
+  estado:['Situação',{agora:'Rolê agora',depois:'Só mais tarde',nada:'Nada hoje',carregando:'Carregando'}],
+  tela:['Largura',{390:'390',320:'320'}],
+  fonte:['Fonte',{normal:'Normal',grande:'Grande'}]
+};
+const S={tema:'escuro',estado:'agora',tela:'390',fonte:'normal'};
+for(const k in S) if(q.get(k) in OPCOES[k][1]) S[k]=q.get(k);
+
+const PROPS=[
+  {id:'0',nome:'Como é hoje',ideia:'Pergunta em letra grande e mascote sempre igual. A resposta fica na etiqueta pequena.',
+   notas:'<p><strong>O problema:</strong> o primeiro cartaz só começa depois da metade da tela, e até ali nada diz qual é o rolê nem a que horas.</p>'},
+  {id:'A',nome:'A · A faixa',ideia:'O mascote se debruça numa faixa de rua que traz a resposta. Ela acende quando tem rolê e apaga quando não tem.',
+   notas:'<p><strong>Melhora:</strong> a resposta vira a manchete, e a cor da faixa já diz se é agora, mais tarde ou outro dia. O mascote ganha espaço sem somar altura.</p><p><strong>Custa:</strong> um bloco novo no topo e o ajuste de cada pose, porque a faixa cobre as pernas. Poses com objeto no chão não servem.</p>'},
+  {id:'B',nome:'B · Ele te chama',ideia:'O mascote fala com você e aponta um rolê de verdade. O balão inteiro abre esse rolê.',
+   notas:'<p><strong>Melhora:</strong> dá um próximo passo com um toque só, para quem não quer escolher. O mascote aparece de corpo inteiro.</p><p><strong>Custa:</strong> é a que menos economiza altura. O rolê do balão precisa sair da lista de baixo, que passa a se chamar "E mais tarde", e quem organiza evento pode querer saber por que aquele foi o escolhido (é o que começa primeiro).</p>'},
+  {id:'C',nome:'C · A linha da noite',ideia:'As horas da noite viram paradas, com quantos rolês começam em cada uma. O mascote marca onde você está.',
+   notas:'<p><strong>Melhora:</strong> mostra a noite inteira de uma vez e devolve quase metade da altura. Tocar numa parada leva aos rolês daquela hora.</p><p><strong>Custa:</strong> o mascote fica pequeno e a pose rende menos. É a mais trabalhosa: agrupar por hora e levar o carrossel até o rolê certo. Com um rolê só, a linha fica vazia.</p>'}
+];
+const pose={}, ultima={};
+function sortear(id){
+  const g=ELENCO[S.estado]; if(!g){pose[id]=null;return}
+  const livres=g.filter(p=>p!==ultima[id]);
+  pose[id]=ultima[id]=livres[Math.floor(Math.random()*livres.length)];
+}
+
+/* ---------- FitText: porte de lib/widgets/common/fit_text.dart ---------- */
+const regua=document.createElement('span');
+regua.style.cssText='position:absolute;left:-9999px;top:0;white-space:nowrap;font-family:Anybody;font-size:100px;font-feature-settings:"case"';
+document.body.append(regua);
+const memo=new Map();
+function medir(txt,g){
+  const k=g+txt; if(memo.has(k)) return memo.get(k);
+  regua.textContent=txt;
+  const m=[50,100,150].map(w=>{regua.style.fontVariationSettings=`"wght" ${g},"wdth" ${w}`;return regua.getBoundingClientRect().width/100});
+  memo.set(k,m); return m;
+}
+const em=(m,w)=>w<=100?m[0]+(m[1]-m[0])*(w-50)/50:m[1]+(m[2]-m[1])*(w-100)/50;
+function resolver(m,alvo){
+  if(m[2]-m[0]<.0001) return alvo>=m[1]?100:0;
+  if(alvo>=m[2]) return 150;
+  if(alvo>=m[1]) return 100+50*(alvo-m[1])/(m[2]-m[1]);
+  if(alvo>=m[0]) return 50+50*(alvo-m[0])/(m[1]-m[0]);
+  return 0;
+}
+function dividir(txt,n,g){
+  const p=txt.split(/\s+/); if(n<2||p.length<2) return [txt];
+  let melhor,menor=1e9;
+  for(let i=1;i<p.length;i++){
+    const l=[p.slice(0,i).join(' '),p.slice(i).join(' ')], w=Math.max(...l.map(x=>medir(x,g)[1]));
+    if(w<menor){menor=w;melhor=l}
+  }
+  return melhor;
+}
+function ajustar(el){
+  const d=el.dataset, fs=S.fonte==='grande'&&!d.fixo?1.3:1;
+  const corpo=+d.s*fs, g=d.g||900, base=+(d.w||100), conforto=+(d.conforto||78), enche='enche' in d;
+  const txt='normal' in d?d.t:d.t.toLocaleUpperCase('pt-BR');
+  const alvo=Math.max(0,el.clientWidth-.5)/corpo;
+  let melhor=null,larg=-1;
+  for(let n=1;n<=+(d.l||1);n++){
+    const linhas=dividir(txt,n,g), r=linhas.map(l=>resolver(medir(l,g),alvo)), aperto=Math.min(...r);
+    const ws=enche?r:linhas.map(()=>Math.min(aperto,base));
+    const es=linhas.map(l=>{const c=alvo/medir(l,g)[2];return enche&&c>1&&c<=1.4?c:1});
+    if(aperto>=larg){larg=aperto;melhor={linhas,ws,es}}
+    if(aperto>=Math.min(conforto,base)) break;
+  }
+  if(larg<62){
+    const e=Math.max(.62,Math.min(1,...melhor.linhas.map(l=>alvo/em(medir(l,g),62))));
+    melhor.ws=melhor.ws.map(w=>Math.max(w,62)); melhor.es=melhor.es.map(()=>e);
+  }
+  el.replaceChildren(...melhor.linhas.map((l,i)=>{
+    const s=document.createElement('span'); s.textContent=l;
+    s.style.cssText=`font-size:${corpo*melhor.es[i]}px;line-height:${d.h||1};font-variation-settings:"wght" ${g},"wdth" ${melhor.ws[i]}`;
+    return s;
+  }));
+}
+const fit=(t,s,h,extra='')=>`<span class="fit" data-t="${t}" data-s="${s}" data-h="${h}" ${extra}></span>`;
+
+/* ---------- Peças ---------- */
+const seta='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const sino='<div class="sino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.5 1.5h-15zM10 21h4M12 5V3.5"/></svg><i></i></div>';
+const n=(q,s='rolê',p='rolês')=>`${q} ${q===1?s:p}`;
+const esq=(w,h,mt=0)=>`<span class="esq" style="width:${w};height:${h}px;margin-top:${mt}px"></span>`;
+const masc=(src)=>`<img class="masc" src="${src}" alt="">`;
+
+function topoAtual(d){
+  const bloco=Math.min((+S.tela-40)*.61,260);
+  return `<div class="topo t0">
+    <div class="l1"><span class="meta">${DIA} · ${CIDADE}</span>${sino}</div>
+    <div class="l2"><div class="man">${fit('O que tem',bloco*.2,.94,'data-enche')}<div style="color:var(--ambar)">${fit('hoje?',bloco*.4,.92,'data-enche')}</div>
+      <svg class="risco" viewBox="0 0 220 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9C50 3 95 11 140 6s55-2 77 1" vector-effect="non-scaling-stroke"/></svg></div>
+      <img src="${IMG}mascote/mascote.png" alt="" style="height:${bloco*.72}px"></div>
+    ${d.vivos.length?`<span class="tag">${n(d.vivos.length)} acontecendo agora</span>`:`<div class="meta">Boa noite</div>`}
+  </div>`;
+}
+
+function topoA(d,p){
+  const cab=`<div class="meta">${DIA}<br>${CIDADE}</div>`;
+  if(!p) return `<div class="topo tA"><div class="palco">${sino}<div class="dizer">${cab}${esq('130px',20,12)}</div></div>
+    <div class="faixa nada">${esq('86%',43,3)}${esq('62%',16,7)}</div></div>`;
+  let tit,sub;
+  if(d.vivos.length){tit=n(d.vivos.length)+' agora';sub=d.depois.length?`Mais ${d.depois.length} hoje. O próximo é às ${d.depois[0].h}.`:'Por hoje é isso.'}
+  else if(d.depois.length){tit=n(d.depois.length)+' hoje';sub=`O primeiro começa às ${d.depois[0].h}.`}
+  else {const e=d.semana[0];tit=e.d+' tem';sub=`${e.t}, às ${e.h}`}
+  return `<div class="topo tA entra"><div class="palco">${sino}<div class="dizer">${cab}<p class="frase">${p.t}</p></div>${masc(p.esq||p.f)}</div>
+    <div class="faixa ${S.estado}">${fit(tit,52,.94,'data-enche')}<p>${sub}</p></div></div>`;
+}
+
+function topoB(d,p){
+  const l1=`<div class="l1"><span class="meta">${DIA} · ${CIDADE}</span>${sino}</div>`;
+  if(!p) return `<div class="topo tB">${l1}<div class="cena"><div class="masc"></div><div class="balao" style="background:var(--surface)">${esq('88%',22)}${esq('60%',22,6)}${esq('76%',16,22)}${esq('92%',14,8)}</div></div></div>`;
+  const e=d.depois[0]||d.semana[0];
+  const quando=d.vivos.length?`Depois, às ${e.h}`:e.d?`${e.d}, às ${e.h}`:`Hoje, às ${e.h}`;
+  return `<div class="topo tB entra">${l1}<div class="cena">${masc(p.f)}
+    <div class="balao">${fit(p.t,24,1.05,'data-l="2"')}<div class="rumo"><div><b>${e.t}</b><span class="meta">${quando} · ${e.p}</span></div>${seta}</div></div></div></div>`;
+}
+
+function topoC(d,p){
+  const maximo=+S.tela<360?3:4;
+  const cab=t=>`<div class="l1"><div>${t}<span class="meta">${DIA} · ${CIDADE}</span></div>${sino}</div>`;
+  if(!p) return `<div class="topo tC">${cab(esq('70%',28))}<div class="noite"><div class="parada eu"></div>${`<div class="parada vazia">${esq('48px',20)}${esq('40px',14,5)}</div>`.repeat(maximo)}</div></div>`;
+  let par=[];
+  const juntar=(l,k)=>{for(const e of l){const x=par.find(y=>y.k===e[k]);x?x.q++:par.push({k:e[k],q:1,hora:k==='h'})}};
+  if(d.vivos.length) par.push({k:'Agora',q:d.vivos.length,viva:1});
+  if(d.semana.length){par.push({k:'Hoje',q:0});juntar(d.semana,'d')} else juntar(d.depois,'h');
+  if(par.length>maximo){
+    const sobra=par.slice(maximo-1).reduce((a,x)=>a+x.q,0);
+    par=[...par.slice(0,maximo-1),{k:'+'+sobra,txt:'depois'}];
+  }
+  return `<div class="topo tC entra">${cab(fit(p.t,28,1))}<div class="noite">
+    <div class="parada eu ${d.vivos.length?'viva':''}">${masc(p.f)}</div>
+    ${par.map(x=>`<div class="parada ${x.viva?'viva':''} ${x.q===0?'vazia':''}">${fit(x.k,20,1.05,`data-w="92" data-fixo="1" ${x.hora?'data-normal':''}`)}<small>${x.txt||(x.q?n(x.q):'nada')}</small></div>`).join('')}
+  </div></div>`;
+}
+
+const FILTROS=[['Bares','🍺'],['Restaurantes','🍽️'],['Baladas','🪩'],['Games','🎮'],['Parques','🏃'],['Carros','🏎️'],['Shows','🎶']];
+const reguaChips='<div class="regua"><div class="chip on"><span>Tudo</span></div>'+FILTROS.map(([t,e])=>`<div class="chip"><span><em>${e}</em>${t}</span></div>`).join('')+'</div>';
+const secao=(t,o={})=>`<div class="secao"><div class="linha ${o.acao===false?'':'acao'}">${fit(t,28,1,'data-conforto="68"')}${o.acao===false?'':`<span class="ver">Ver tudo ${seta}</span>`}</div>
+  ${o.pincel?'<svg class="pincel" viewBox="0 0 112 12" aria-hidden="true"><path d="M0 5C20 2 45 3 60 3.500S95 5 110 5.500C95 7 78 8.500 58 8.700S20 7.500 0 7z"/><circle cx="110.500" cy="2.500" r="1"/></svg>':''}${o.sub?`<p>${o.sub}</p>`:''}</div>`;
+function cartaz(e,w,vivo){
+  return `<div class="cartaz ${vivo?'vivo':''}" style="width:${w}px"><img src="${e.f}" alt=""><span class="adesivo ${e.d?'papel':''}">${vivo?'Rolando agora':e.d||'Hoje'}</span>
+    ${vivo&&w<270?'':`<span class="cat">${e.c}</span>`}<div class="leg"><p>${e.h} · ${e.p}</p>${fit(e.t,32,.94,'data-enche data-fixo="1" data-l="2"')}</div></div>`;
+}
+function abaixo(d,pular){
+  const W=+S.tela, larg=(W-20)*.82-12, trilho=Math.min(340,Math.max(240,W*.74));
+  if(S.estado==='carregando') return `<div style="padding:24px 0 0 20px">${esq('180px',26)}<div class="trilho" style="padding:16px 0 0">${`<span class="esq" style="flex:none;border-radius:14px;width:${trilho}px;height:${trilho/1.6}px"></span>`.repeat(2)}</div>${esq('140px',26,32)}<div class="trilho" style="padding:16px 0 0">${'<span class="esq" style="flex:none;border-radius:14px;width:190px;height:280px"></span>'.repeat(2)}</div></div>`;
+  const lista=(l,w,v)=>`<div class="trilho">${l.map(e=>cartaz(e,w,v)).join('')}</div>`;
+  let h='';
+  if(d.vivos.length) h+=secao('Tá rolando',{pincel:1})+lista(d.vivos,larg,true);
+  const dep=pular?d.depois.slice(1):d.depois;
+  if(dep.length) h+=secao(pular?'E mais tarde':'Seu próximo rolê',{pincel:!d.vivos.length})+lista(dep,trilho);
+  const sem=pular?d.semana.slice(1):d.semana;
+  if(sem.length) h+=secao('Dá pra se planejar',{sub:'Isso é o que vem aí.'})+lista(sem,larg);
+  h+=secao('Do seu lado',{acao:false})+`<div class="trilho">${[['bares','850 m'],['restaurantes','1,2 km'],['lounges','1,9 km']].map(([f,k])=>`<div class="lugar"><div><img src="${IMG+f}.jpg" alt=""><span>${k}</span></div></div>`).join('')}</div>`;
+  return h;
+}
+
+/* ---------- Montagem ---------- */
+const $=s=>document.querySelector(s);
+$('#controles').innerHTML=Object.entries(OPCOES).map(([k,[r,o]])=>`<div class="grupo" role="group" aria-label="${r}"><span>${r}</span>${Object.entries(o).sort((a,b)=>k==='tela'?b[0]-a[0]:0).map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
+$('#fila').innerHTML=PROPS.map(p=>`<article class="coluna" data-id="${p.id}"><h2 class="any">${p.nome}</h2><p class="ideia">${p.ideia}</p>
+  <div class="vaga"><div class="fone"><div class="tela"></div></div></div>
+  ${p.id==='0'?'<p class="semacao">Hoje a pose nunca muda</p>':`<button type="button" class="reabrir any" data-abrir="${p.id}">Abrir o app de novo</button>`}
+  <p class="medida" aria-live="off"></p><div class="notas">${p.notas}</div></article>`).join('');
+$('#elenco').innerHTML=[['agora','Tem rolê agora'],['depois','Tem rolê mais tarde'],['nada','Nada hoje']].map(([k,t])=>`<div class="turma"><h3 class="any">${t}</h3><p>${{agora:'Animado, chamando para sair.',depois:'Se preparando para a noite.',nada:'De folga, sem drama.'}[k]}</p><div class="poses">${ELENCO[k].map(p=>`<figure><img src="${p.f}" alt=""><figcaption><b>${p.t}</b><small>${p.f.split('/').pop()}</small></figcaption></figure>`).join('')}</div></div>`).join('');
+
+function desenhar(id){
+  const d=NOITE[S.estado], tela=$(`[data-id="${id}"] .tela`);
+  const topo={0:topoAtual,A:topoA,B:topoB,C:topoC}[id](d,pose[id]);
+  tela.innerHTML=`<div class="status"><span>${d.hora}</span><svg viewBox="0 0 66 12" aria-hidden="true"><path d="M0 8h3v4H0zM5 5.500h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z"/><path d="M31 2c3 0 5.500 1.200 7.400 3L37 6.500A8.500 8.500 0 0 0 31 4a8.500 8.500 0 0 0-6 2.500L23.600 5A10.500 10.500 0 0 1 31 2zm0 4.500c1.700 0 3.200.700 4.300 1.800L31 12.500l-4.300-4.200A6 6 0 0 1 31 6.500z"/><rect x="44" y=".5" width="20" height="11" rx="3.500" fill="none" stroke="currentColor" opacity=".5"/><rect x="45.500" y="2" width="15" height="8" rx="2"/></svg></div>
+    ${topo}${reguaChips}${abaixo(d,id==='B')}
+    <div class="barra" aria-hidden="true"><i>&#xe000;</i><i>&#xe002;</i><i class="mais">&#xe007;</i><i class="on">&#xe004;</i><i>&#xe005;</i></div>`;
+  tela.querySelectorAll('.fit').forEach(ajustar);
+}
+function medidas(){
+  const alt=id=>Math.round($(`[data-id="${id}"] .topo`).offsetHeight), base=alt('0');
+  PROPS.forEach(({id})=>{
+    const a=alt(id), c=$(`[data-id="${id}"] .cartaz`), y=c?Math.round(c.offsetTop):null, dif=base-a;
+    $(`[data-id="${id}"] .medida`).innerHTML=`<b class="any">${a} px de topo</b>${id==='0'?'É a medida de comparação.':dif>0?`${dif} px a menos que hoje (${Math.round(dif/base*100)}%).`:dif<0?`${-dif} px a mais que hoje.`:'Mesma altura de hoje.'}${y?` O primeiro cartaz começa em ${y} px.`:''}`;
+  });
+}
+function escala(){
+  const L=+S.tela+16, A=(+S.tela<360?640:844)+16, vw=$('.pagina').clientWidth-(innerWidth<=760?32:64);
+  const k=innerWidth<=760?Math.min(1,vw/L):Math.max(.72,Math.min(1,(vw-72)/4/L));
+  document.querySelectorAll('.coluna').forEach(c=>{
+    const f=c.querySelector('.fone'), v=c.querySelector('.vaga');
+    f.style.setProperty('--W',S.tela+'px'); f.style.setProperty('--H',A-16+'px');
+    f.style.setProperty('--fs',S.fonte==='grande'?1.3:1);
+    f.classList.toggle('estreita',+S.tela<360); f.dataset.tema=S.tema;
+    f.style.transform=`scale(${k})`; v.style.width=L*k+'px'; v.style.height=A*k+'px';
+    c.style.width=Math.max(L*k,innerWidth<=760?0:270)+'px';
+  });
+}
+function tudo(novoSorteio){
+  document.querySelectorAll('#controles button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
+  document.querySelectorAll('.turma').forEach(t=>t.dataset.tema=S.tema);
+  document.querySelectorAll('.reabrir').forEach(b=>b.hidden=false);
+  if(novoSorteio) ['A','B','C'].forEach(sortear);
+  escala(); PROPS.forEach(p=>desenhar(p.id)); medidas();
+}
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.k){const mudou=b.dataset.k==='estado'; S[b.dataset.k]=b.dataset.v; tudo(mudou); conferir()}
+  if(b.dataset.abrir){
+    if(S.estado==='carregando'){S.estado='agora';tudo(true);return}
+    sortear(b.dataset.abrir);desenhar(b.dataset.abrir);medidas();
+  }
+});
+addEventListener('resize',escala);
+
+/* Confere fontes, imagens e título que não coube. O resultado sai no rodapé. */
+async function conferir(){
+  const fotos=[...document.images];
+  await Promise.all(fotos.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  const ruins=fotos.filter(i=>i.isConnected&&!i.naturalWidth).map(i=>i.getAttribute('src').split('/').pop());
+  const fontes=[...document.fonts].filter(f=>f.status==='error').map(f=>f.family);
+  const cortes=[...document.querySelectorAll('.fone .fit')].filter(f=>[...f.children].some(s=>{const r=document.createRange();r.selectNodeContents(s);const k=f.getBoundingClientRect();return r.getBoundingClientRect().width>k.width+1.5})).map(f=>f.dataset.t);
+  $('#aviso').style.display=fontes.length?'block':'none';
+  $('#conferencia').textContent=`Conferência automática desta página: ${fontes.length?'fontes com erro ('+[...new Set(fontes)].join(', ')+')':'fontes carregadas'}; ${ruins.length?'imagens que faltam: '+[...new Set(ruins)].join(', '):'imagens carregadas'}; ${cortes.length?'títulos que não couberam: '+[...new Set(cortes)].join(', '):'nenhum título passou da largura'}.`;
+}
+Promise.allSettled([...document.fonts].map(f=>f.load())).then(()=>{tudo(true);conferir()});
+</script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vibester · Topo da aba Rolês, a mescla</title>
+<!--
+  Mescla das propostas A (A faixa) e B (Ele te chama) de propostas-topo.html.
+  Abre direto por file://, sem rede. Fontes e imagens vêm de apps/mobile/assets por caminho relativo.
+  Dá para abrir já num estado: ?tema=claro&tela=320&fonte=grande&estado=nada
+  tema: escuro | claro · tela: 390 | 320 · fonte: normal | grande
+  estado: sem ele, as três situações lado a lado. Com ele, um celular só:
+          agora | depois | nada | carregando | erro | vazio | longo
+-->
+<style>
+@font-face{font-family:Anybody;src:url(../../apps/mobile/assets/fonts/Anybody/Anybody-Variable.ttf);font-weight:700 900;font-stretch:50% 150%}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Regular.ttf);font-weight:400}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Medium.ttf);font-weight:500}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Inter;src:url(../../apps/mobile/assets/fonts/Inter/Inter-Bold.ttf);font-weight:700}
+@font-face{font-family:NavbarIcons;src:url(../../apps/mobile/assets/fonts/NavbarIcons/NavbarIcons.ttf)}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+/* Tokens de lib/theme/app_colors.dart */
+:root,[data-tema=escuro]{
+  --noturno:#0C0910;--surface:#120D1E;--raised:#161027;
+  --ambar:#F88806;--brasa:#FF4D1C;--ink:#0C0910;
+  --hairline:rgba(148,163,184,.18);--outline:rgba(148,163,184,.38);
+  --t1:#fff;--t2:rgba(255,255,255,.7);--t3:rgba(255,255,255,.54);
+  --acento:var(--ambar);
+}
+[data-tema=claro]{
+  --noturno:#F7F9FC;--surface:#E1EAF5;--raised:#D4E0F1;
+  --hairline:rgba(100,116,139,.18);--outline:rgba(100,116,139,.38);
+  --t1:#0B1B33;--t2:#33455C;--t3:#5A6B82;
+  --acento:var(--t1);
+}
+
+/* ---------- Página ---------- */
+body{background:#0C0910;color:#fff;font:400 16px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;font-synthesis:none}
+.pagina{max-width:1480px;margin:0 auto;padding:40px 32px 72px}
+.any{font-family:Anybody,Inter,sans-serif;font-weight:900;font-variation-settings:"wght" 900,"wdth" 100;font-feature-settings:"case";text-transform:uppercase;line-height:1}
+h1{font-size:clamp(30px,3.6vw,50px);text-wrap:balance}
+h2{font-size:26px}
+h3{font-size:19px}
+.intro{max-width:66ch;margin-top:14px;color:var(--t2)}
+.exemplo{display:inline-block;margin-top:16px;padding:8px 14px;border:1px solid var(--outline);border-radius:8px;font-size:14px}
+#aviso{display:none;margin-top:16px;padding:12px 16px;border-radius:8px;background:var(--brasa);color:var(--ink);font-weight:600}
+.controles{position:sticky;top:0;z-index:20;display:flex;flex-wrap:wrap;gap:10px 24px;margin:24px -32px 32px;padding:12px 32px;background:#0C0910;border-bottom:1px solid var(--hairline)}
+.grupo{display:flex;align-items:center;gap:6px}
+.grupo>span{margin-right:4px;font-size:14px;color:var(--t2)}
+.grupo button{min-height:44px;padding:0 14px;border:1px solid var(--outline);border-radius:99px;background:none;color:#fff;font:600 14px Inter,sans-serif;cursor:pointer}
+.grupo button[aria-pressed=true]{background:var(--ambar);border-color:var(--ambar);color:var(--ink)}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+
+.fila{display:flex;align-items:flex-start;justify-content:center;gap:24px;overflow-x:auto;padding-bottom:12px}
+.coluna{flex:none}
+.coluna>h2{margin:4px 0 16px}
+.vaga{position:relative}
+.reabrir{display:flex;align-items:center;justify-content:center;width:100%;min-height:52px;margin-top:16px;padding:0 12px;border:0;border-radius:99px;background:var(--ambar);color:var(--ink);font-size:16px;cursor:pointer}
+.reabrir:active{transform:scale(.97)}
+.medida{margin-top:18px;font-size:15px;color:var(--t2)}
+.medida b{display:block;margin-bottom:4px;font-size:30px;color:#fff}
+
+section{margin-top:64px}
+section>p{max-width:72ch;margin-top:10px;color:var(--t2)}
+ul{max-width:78ch;margin:14px 0 0 20px;color:var(--t2)}
+li+li{margin-top:7px}
+li strong{color:#fff}
+code{font-size:14px;color:#fff}
+.casos{display:flex;flex-wrap:wrap;gap:32px 24px;margin-top:22px}
+.caso{width:min(100%,var(--W))}
+.caso>p{margin-top:10px;font-size:15px;line-height:1.45;color:var(--t2)}
+.caso>p strong{display:block;color:#fff}
+.recorte{width:var(--W);overflow:hidden;border-radius:20px;outline:1px solid rgba(148,163,184,.38);background:var(--noturno);color:var(--t1)}
+.turma{margin-top:24px}
+.turma .grade{display:grid;grid-template-columns:repeat(auto-fill,290px);gap:16px;margin-top:14px}
+#conferencia{margin-top:56px;padding-top:16px;border-top:1px solid var(--hairline);font-size:14px;color:var(--t3)}
+
+/* ---------- Celular ---------- */
+#app{--W:390px;--H:844px;--fs:1;--ft:1}
+.fone{position:absolute;left:0;top:0;width:calc(var(--W) + 16px);height:calc(var(--H) + 16px);padding:7px;border:1px solid rgba(148,163,184,.5);border-radius:52px;background:#000;transform-origin:0 0}
+.tela{position:relative;width:var(--W);height:var(--H);overflow:hidden;border-radius:44px;background:var(--noturno);color:var(--t1)}
+.status{height:47px;padding:17px 30px 0;display:flex;justify-content:space-between;font-size:15px;font-weight:600;line-height:1}
+.status svg{height:12px;fill:currentColor}
+.fit{display:block;min-width:0;width:100%;white-space:nowrap}
+.fit span{display:block;font-family:Anybody,Inter,sans-serif;font-feature-settings:"case";white-space:nowrap}
+.sino{position:relative;flex:none;width:44px;height:44px;display:grid;place-items:center;color:var(--t2)}
+.sino svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.sino i{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--brasa);border:1.5px solid var(--noturno)}
+.esq{display:block;border-radius:8px;background:var(--hairline)}
+
+/* ---------- O topo: a mescla ---------- */
+.topo{position:relative;padding-bottom:8px}
+.palco{--vis:114px;position:relative;min-height:118px;padding:10px 0 4px 20px}
+.palco .sino{position:absolute;right:20px;top:4px;z-index:3}
+.dia{position:relative;z-index:2;width:calc(var(--W) - 212px);font-size:calc(14px*var(--ft));font-weight:500;line-height:1.3;color:var(--t2)}
+/* --v é a parte da pose que fica acima da faixa: cada uma tem a sua, para o corte cair no lugar certo */
+.masc{position:absolute;z-index:1;right:34px;bottom:calc(var(--vis) - var(--vis)/var(--v));width:156px;height:calc(var(--vis)/var(--v));object-fit:contain;object-position:50% 100%;display:block}
+.fala{z-index:3;position:relative;width:calc(var(--W) - 212px);margin-top:7px;display:flex;justify-content:flex-end}
+.balao{position:relative;max-width:100%;padding:8px 13px;border-radius:14px;background:var(--t1);color:var(--noturno);font-size:calc(17px*var(--ft));font-weight:700;line-height:1.25;text-align:center;text-wrap:balance;transform-origin:100% 60%}
+.balao::after{content:"";position:absolute;right:-11px;top:calc(50% - 8px);width:13px;height:17px;background:inherit;clip-path:polygon(0 0,100% 72%,0 100%)}
+.faixa{position:relative;z-index:2;padding:8px 20px 9px;background:var(--ambar);color:var(--ink)}
+.faixa.agora{background:var(--brasa)}
+.faixa.apagada{background:var(--raised);color:var(--t1);box-shadow:inset 0 1px var(--outline),inset 0 -1px var(--outline)}
+.recado{display:flex;align-items:center;min-height:48px;margin-top:5px;font-size:calc(15px*var(--ft));font-weight:600;line-height:1.3;color:var(--t2)}
+/* O bilhete é do mesmo papel do balão: é ele quem entrega */
+.bilhete{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;margin-top:5px;padding:5px 12px;border:0;border-radius:8px;background:var(--t1);color:var(--noturno);font-family:inherit;text-align:left;cursor:pointer;transition:transform .14s}
+.bilhete:active{transform:scale(.97)}
+.bilhete>span{flex:1;min-width:0}
+.bilhete b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;font-size:calc(16px*var(--ft));font-weight:700;line-height:1.25}
+.bilhete small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:calc(14px*var(--ft));font-weight:500;line-height:1.3;color:color-mix(in srgb,var(--noturno) 80%,var(--t1))}
+.bilhete svg{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.estreita .palco{--vis:98px}
+.estreita .dia{width:170px}
+.estreita .fala{width:136px}
+.estreita .balao{padding:8px 10px}
+.estreita .masc{right:30px;width:130px}
+
+/* Uma pose na grade: o mesmo palco, com um pedaço de faixa */
+.mini{position:relative;width:290px;overflow:hidden;border-radius:14px;outline:1px solid var(--outline);background:var(--noturno);color:var(--t1)}
+.mini .palco{--vis:98px;min-height:106px;padding:0}
+.mini .masc{right:6px;width:130px}
+.mini .fala{position:absolute;left:8px;top:50%;width:138px;margin:0;transform:translateY(-50%)}
+.mini .faixa{min-height:40px;padding:11px 14px;font-size:13px;font-weight:600;line-height:18px}
+
+@media (prefers-reduced-motion:no-preference){
+  .entra .masc{animation:sobe .55s cubic-bezier(.2,1.35,.4,1) both}
+  .entra .balao{animation:fala .3s .3s cubic-bezier(.2,1.3,.4,1) both}
+}
+@keyframes sobe{from{transform:translateY(115px)}}
+@keyframes fala{from{opacity:0;transform:scale(.7)}}
+
+/* Régua, seções e cartazes: como estão no app, sem redesenho */
+.regua{position:relative;z-index:3;height:60px;padding-left:20px;display:flex;gap:8px;overflow:hidden;background:var(--noturno)}
+.chip{flex:none;height:44px;display:flex;align-items:center}
+.chip span{display:flex;align-items:center;gap:6px;height:38px;padding:0 16px;border:1px solid var(--outline);border-radius:99px;font-family:Anybody;font-variation-settings:"wght" 800,"wdth" 96;font-size:calc(14px*var(--fs));line-height:1;text-transform:uppercase;white-space:nowrap}
+.chip em{font:16px/1.15 "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.chip.on span{background:var(--ambar);border-color:var(--ambar);color:var(--ink)}
+.secao{padding:32px 20px 12px}
+.secao .linha{display:flex;align-items:center;min-height:28px}
+.secao .linha.acao{min-height:44px}
+.secao .ver{flex:none;margin-left:16px;display:flex;align-items:center;gap:6px;font-size:calc(15px*var(--fs));font-weight:600}
+.secao .ver svg{width:18px;fill:none;stroke:var(--acento);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.secao .pincel{display:block;width:112px;height:12px;margin-top:4px;fill:var(--brasa)}
+.secao p{margin-top:6px;font-size:calc(16px*var(--fs));line-height:1.45;color:var(--t2)}
+.trilho{display:flex;gap:12px;padding-left:20px}
+.cartaz{--c:var(--ambar);position:relative;flex:none;aspect-ratio:16/10;overflow:hidden;border-radius:14px;color:#fff;background:var(--surface)}
+.cartaz.vivo{--c:var(--brasa)}
+.cartaz>img{width:100%;height:100%;object-fit:cover;object-position:top;display:block}
+.cartaz::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 35%,color-mix(in srgb,var(--c) 30%,transparent)),linear-gradient(transparent,rgba(0,0,0,.45) 45%,rgba(0,0,0,.92))}
+.cartaz::after{content:"";position:absolute;inset:0;border:1.5px solid color-mix(in srgb,var(--c) 55%,transparent);border-radius:14px}
+.cartaz.vivo::after{border-color:var(--c)}
+.cartaz .adesivo{position:absolute;z-index:1;left:14px;top:14px;padding:7px 10px;border-radius:4px;transform:rotate(-2deg);background:var(--c);color:var(--ink);font-family:Anybody;font-variation-settings:"wght" 800,"wdth" 96;font-size:14px;line-height:1;text-transform:uppercase}
+.cartaz .adesivo.papel{background:#fff}
+.cartaz .cat{position:absolute;z-index:1;right:14px;top:14px;padding:6px 9px;border-radius:4px;background:rgba(12,9,16,.78);font-size:13px;font-weight:600;line-height:1.2}
+.cartaz .leg{position:absolute;z-index:1;left:14px;right:14px;bottom:14px}
+.cartaz .leg p{margin-bottom:6px;font-size:14px;font-weight:600;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lugar{flex:none;width:190px}
+.lugar div{position:relative;height:190px;border-radius:14px 14px 14px 0;overflow:hidden}
+.lugar img{width:100%;height:100%;object-fit:cover;display:block}
+.lugar span{position:absolute;left:8px;top:8px;padding:6px 9px;border-radius:4px;background:rgba(12,9,16,.78);color:#fff;font-size:13px;font-weight:600;line-height:1.2}
+.barra{position:absolute;z-index:5;left:0;right:0;bottom:0;height:78px;padding-top:4px;display:grid;grid-template-columns:repeat(5,1fr);justify-items:center;background:var(--noturno);border-top:1px solid var(--hairline);border-radius:0 0 44px 44px;color:var(--t3)}
+.barra i{height:44px;display:grid;place-items:center;font:normal 28px/1 NavbarIcons}
+.barra .on{color:var(--t1)}
+.barra .mais{width:48px;height:38px;margin-top:3px;border-radius:12px;background:var(--ambar);color:var(--ink);font-size:22px}
+
+/* Réplica do topo atual, fora da vista: só serve de medida */
+#atual{position:absolute;left:-9999px;top:0;visibility:hidden;width:var(--W);padding:12px 20px 16px}
+#atual .l1{display:flex;align-items:center}
+#atual .l1 p{flex:1;font-size:calc(14px*var(--fs));font-weight:500;line-height:1.3}
+#atual .l2{margin:16px 0}
+#atual .tag{display:inline-block;padding:6px 9px 6px 22px;font-size:calc(13px*var(--fs));font-weight:600;line-height:1.2;vertical-align:top;white-space:nowrap}
+
+@media (max-width:760px){
+  .pagina{padding:28px 16px 56px}
+  .controles{position:static;margin:20px -16px 24px;padding:12px 16px}
+  .fila{flex-direction:column;align-items:center;gap:56px;overflow:visible}
+  .casos,.turma .grade{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="pagina" id="app">
+  <header>
+    <h1 class="any">Ele se debruça na faixa e te chama</h1>
+    <p class="intro">O mascote fala no balão, a faixa responde em letra grande e o bilhete colado nela abre o próximo rolê. Cada parte diz uma coisa só: o clima, quantos são e qual vem agora.</p>
+    <p class="exemplo">Eventos, lugares, horários, fotos e quantidades nas telas são só exemplo.</p>
+    <p id="aviso" role="alert">As fontes do app não carregaram neste navegador. Abra este arquivo no Chrome para ver a letra certa.</p>
+  </header>
+
+  <div class="controles" id="controles"></div>
+  <main>
+    <div class="fila" id="fila"></div>
+
+    <section>
+      <h2 class="any">As 15 poses na faixa</h2>
+      <p>Cinco por situação. O sorteio acontece quando o app abre, ou quando a pessoa volta depois de 30 minutos ou mais, e nunca repete a última. Trocar de aba, rolar ou filtrar não muda a pose.</p>
+      <div id="elenco"></div>
+    </section>
+
+    <section>
+      <h2 class="any">Quando foge do normal</h2>
+      <div class="casos" id="casos"></div>
+    </section>
+
+    <section>
+      <h2 class="any">As regras</h2>
+      <ul>
+        <li><strong>Qual rolê entra no bilhete:</strong> sempre o próximo que ainda vai começar. Primeiro os de hoje, depois os da semana. Se dois começam na mesma hora, o sorteio da abertura decide, sem favorecer ninguém.</li>
+        <li><strong>Sem repetir:</strong> os que já começaram ficam no "Tá rolando". O do bilhete sai da lista de baixo, e o que sobra de hoje aparece em "E mais tarde". Lista vazia some.</li>
+        <li><strong>Cor da faixa:</strong> brasa quando tem rolê agora, âmbar quando é só mais tarde, apagada quando não tem nada hoje. O texto diz o mesmo, então ninguém depende da cor.</li>
+        <li><strong>Outro dia na manchete:</strong> "Amanhã tem", "Domingo tem" e, depois de uma semana, "Dia 22 tem".</li>
+        <li><strong>Filtro:</strong> números e bilhete seguem o filtro. Sem nada hoje na categoria, vale a mesma regra da semana.</li>
+        <li><strong>Toque:</strong> só o bilhete abre o rolê. Ele tem no mínimo 48 px de altura. Mascote, balão e manchete não são botões.</li>
+        <li><strong>Fonte do sistema grande:</strong> os textos do topo crescem até 1,15 vez, o mesmo limite que os cartazes já usam. A manchete já ocupa a largura toda.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2 class="any">O que falta no app</h2>
+      <ul>
+        <li>Declarar no <code>pubspec.yaml</code> as 15 poses acima e a <code>12_serio_mao_na_cintura.png</code>, usada quando não carrega.</li>
+        <li>O sofá saiu do elenco porque também está sem um braço. Entrou a de braços cruzados.</li>
+        <li>A pose da pizza tem um resto de banco marrom embaixo. A faixa cobre, mas vale limpar o arquivo.</li>
+      </ul>
+    </section>
+  </main>
+  <p id="conferencia">Conferindo fontes e imagens…</p>
+  <div id="atual" aria-hidden="true"></div>
+</div>
+
+<script>
+const IMG='../../apps/mobile/assets/img/';
+const EXP=IMG+'icon-mascote/', ATV=IMG+'icon-mascote_atividades/';
+
+/* ---------- Elenco: f arquivo, t frase, v parte da pose acima da faixa ---------- */
+const ELENCO={
+  agora:[
+    {f:EXP+'02_comemorando.png',t:'Bora lá!',v:.76},
+    {f:EXP+'13_vitoria.png',t:'É agora!',v:.77},
+    {f:EXP+'28_apontando_esquerda.png',t:'Tá rolando, ó',v:.76},
+    {f:EXP+'03_surpreso.png',t:'Eita, já começou',v:.76},
+    {f:ATV+'15_selfie.png',t:'Partiu?',v:.76}],
+  depois:[
+    {f:EXP+'16_confiante.png',t:'Hoje tem, viu?',v:.78},
+    {f:ATV+'01_escovando_dentes.png',t:'Só vou me arrumar',v:.76},
+    {f:ATV+'08_no_celular.png',t:'Chama a galera',v:.74},
+    {f:ATV+'13_ouvindo_musica.png',t:'Já tô no clima',v:.76},
+    {f:EXP+'24_pensativo_sorriso.png',t:'Qual vai ser?',v:.77}],
+  nada:[
+    {f:EXP+'07_bracos_cruzados.png',t:'Hoje fico por aqui',v:.78},
+    {f:EXP+'27_bocejando_oculos_com_braco.png',t:'Hoje tá quieto',v:.79},
+    {f:ATV+'10_comendo_pizza.png',t:'Hoje é pizza',v:.77},
+    {f:EXP+'06_desconfiado.png',t:'Ué, nada hoje?',v:.79},
+    {f:ATV+'02_tomando_cafe.png',t:'Hoje eu descanso',v:.79}]
+};
+const SERIO={f:EXP+'12_serio_mao_na_cintura.png',t:'Ué, não veio nada',v:.78};
+
+/* ---------- Dados de exemplo ---------- */
+const ev=(t,h,p,c,f,d,dia)=>({t,h,p,c,f:IMG+f+'.jpg',d,dia});
+const DIA='Sexta, 8 de janeiro', CIDADE='Maringá';
+const VIVOS=[ev('Samba do Quintal','20h','Bar da Esquina','Bar','bares'),ev('Noite do Vinil','20h30','Casa Amarela','Bar','lounges'),ev('Baile da Laje','21h','Galpão 9','Balada','baladas')];
+const NOITE={
+  agora:{nome:'Rolê agora',elenco:'agora',hora:'21:10',cidade:CIDADE,vivos:VIVOS,
+    depois:[ev('Roda de Choro','22h','Casa Amarela','Show','lounges'),ev('Festa Neon','22h30','Galpão 9','Balada','baladas'),ev('Set da Madrugada','23h','Clube Central','Balada','eventos'),ev('Karaokê Aberto','23h','Bar da Esquina','Bar','bares')],semana:[]},
+  depois:{nome:'Só mais tarde',elenco:'depois',hora:'18:20',cidade:CIDADE,vivos:[],
+    depois:[ev('Samba do Quintal','20h','Bar da Esquina','Bar','bares'),ev('Noite do Vinil','21h','Casa Amarela','Bar','lounges'),ev('Baile da Laje','22h','Galpão 9','Balada','baladas'),ev('Karaokê Aberto','23h','Bar da Esquina','Bar','bares')],semana:[]},
+  nada:{nome:'Nada hoje',elenco:'nada',hora:'20:40',cidade:CIDADE,vivos:[],depois:[],
+    semana:[ev('Noite do Vinil','21h','Casa Amarela','Bar','lounges','Amanhã','Amanhã'),ev('Baile da Laje','22h','Galpão 9','Balada','baladas','Dom 10','Domingo'),ev('Festa Neon','23h','Galpão 9','Balada','eventos','Dom 10','Domingo'),ev('Festival da Praça','19h','Praça Central','Show','eventos','Qui 14','Quinta')]},
+  carregando:{nome:'Carregando',hora:'21:10',cidade:CIDADE,vivos:[],depois:[],semana:[]},
+  erro:{nome:'Não carregou',hora:'21:10',cidade:CIDADE,vivos:[],depois:[],semana:[]},
+  vazio:{nome:'Semana vazia',elenco:'nada',hora:'20:40',cidade:CIDADE,vivos:[],depois:[],semana:[]},
+  longo:{nome:'Nome longo, sem cidade',elenco:'agora',hora:'21:10',cidade:'',vivos:VIVOS,
+    depois:[ev('Festival de Inverno da Praça da Catedral com a Banda Municipal','22h30','Espaço Cultural da Antiga Estação Ferroviária','Show','eventos')],semana:[]}
+};
+const CASOS={
+  carregando:'Data e cidade já aparecem. A faixa espera apagada, e o mascote sobe junto com a resposta. Na fonte normal, a altura já é a mesma do topo pronto, a não ser que o nome do rolê ocupe duas linhas.',
+  erro:'Só quando não há nada guardado. Nunca diz "nada hoje", porque o app não sabe. O bilhete vira a ação de tentar de novo. Se já havia rolês na tela, eles continuam.',
+  vazio:'Sem rolê hoje nem na semana não há bilhete, então não há toque. O aviso "Hoje tá quieto" que a tela mostra embaixo sai, porque a faixa já diz isso. A frase dos lugares em alta só aparece se a seção existir logo abaixo.',
+  longo:'O nome vai até duas linhas e depois corta com reticências. A hora vem antes do lugar, então nunca some. Sem cidade, fica só a data.'
+};
+
+/* ---------- Estado ---------- */
+const q=new URLSearchParams(location.search);
+const OPCOES={
+  tema:['Tema',[['escuro','Escuro'],['claro','Claro']]],
+  tela:['Largura',[['390','390'],['320','320']]],
+  fonte:['Fonte',[['normal','Normal'],['grande','Grande']]]
+};
+const S={tema:'escuro',tela:'390',fonte:'normal'};
+for(const k in S) if(OPCOES[k][1].some(([v])=>v===q.get(k))) S[k]=q.get(k);
+const pedido=q.get('estado');
+const MOSTRA=Object.keys(NOITE).includes(pedido)?[pedido]:['agora','depois','nada'];
+
+const pose={};
+function sortear(id){
+  const g=ELENCO[NOITE[id].elenco];
+  if(!g){pose[id]=null;return}
+  const livres=g.filter(p=>p!==pose[id]);
+  pose[id]=livres[Math.floor(Math.random()*livres.length)];
+}
+
+/* ---------- FitText: porte de lib/widgets/common/fit_text.dart ---------- */
+const fita=document.createElement('span');
+fita.style.cssText='position:absolute;left:-9999px;top:0;white-space:nowrap;font-family:Anybody;font-size:100px;font-feature-settings:"case"';
+document.body.append(fita);
+const memo=new Map();
+function medir(txt){
+  if(memo.has(txt)) return memo.get(txt);
+  fita.textContent=txt;
+  const m=[50,100,150].map(w=>{fita.style.fontVariationSettings=`"wght" 900,"wdth" ${w}`;return fita.getBoundingClientRect().width/100});
+  memo.set(txt,m); return m;
+}
+const em=(m,w)=>w<=100?m[0]+(m[1]-m[0])*(w-50)/50:m[1]+(m[2]-m[1])*(w-100)/50;
+function resolver(m,alvo){
+  if(m[2]-m[0]<.0001) return alvo>=m[1]?100:0;
+  if(alvo>=m[2]) return 150;
+  if(alvo>=m[1]) return 100+50*(alvo-m[1])/(m[2]-m[1]);
+  if(alvo>=m[0]) return 50+50*(alvo-m[0])/(m[1]-m[0]);
+  return 0;
+}
+function dividir(txt,n){
+  const p=txt.split(/\s+/); if(n<2||p.length<2) return [txt];
+  let melhor,menor=1e9;
+  for(let i=1;i<p.length;i++){
+    const l=[p.slice(0,i).join(' '),p.slice(i).join(' ')], w=Math.max(...l.map(x=>medir(x)[1]));
+    if(w<menor){menor=w;melhor=l}
+  }
+  return melhor;
+}
+function ajustar(el){
+  const d=el.dataset, corpo=+d.s*(S.fonte==='grande'&&!d.fixo?1.3:1), conforto=+(d.conforto||78), enche='enche' in d;
+  const txt=d.t.toLocaleUpperCase('pt-BR'), alvo=Math.max(0,el.clientWidth-.5)/corpo;
+  let melhor=null,larg=-1;
+  for(let n=1;n<=+(d.l||1);n++){
+    const linhas=dividir(txt,n), r=linhas.map(l=>resolver(medir(l),alvo)), aperto=Math.min(...r);
+    const ws=enche?r:linhas.map(()=>Math.min(aperto,100));
+    const es=linhas.map(l=>{const c=alvo/medir(l)[2];return enche&&c>1&&c<=1.4?c:1});
+    if(aperto>=larg){larg=aperto;melhor={linhas,ws,es}}
+    if(aperto>=conforto) break;
+  }
+  if(larg<62){
+    const e=Math.max(.62,Math.min(1,...melhor.linhas.map(l=>alvo/em(medir(l),62))));
+    melhor.ws=melhor.ws.map(w=>Math.max(w,62)); melhor.es=melhor.es.map(()=>e);
+  }
+  el.replaceChildren(...melhor.linhas.map((l,i)=>{
+    const s=document.createElement('span'); s.textContent=l;
+    s.style.cssText=`font-size:${corpo*melhor.es[i]}px;line-height:${d.h||1};font-variation-settings:"wght" 900,"wdth" ${melhor.ws[i]}`;
+    return s;
+  }));
+}
+const fit=(t,s,h,extra='')=>`<span class="fit" data-t="${t}" data-s="${s}" data-h="${h}" ${extra}></span>`;
+
+/* ---------- O topo ---------- */
+const seta='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+const denovo='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.200-5.100L19 9M19 4v5h-5"/></svg>';
+const sino='<div class="sino"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 17V11a6 6 0 0 1 12 0v6l1.500 1.500h-15zM10 21h4M12 5V3.500"/></svg><i></i></div>';
+const roles=q=>`${q} ${q===1?'rolê':'rolês'}`;
+const esq=(w,h,mt=0)=>`<span class="esq" style="width:${w};height:${h}px;margin-top:${mt}px"></span>`;
+const boneco=p=>`<div class="fala"><p class="balao">${p.t}</p></div><img class="masc" style="--v:${p.v}" src="${p.f}" alt="">`;
+const manchete=t=>fit(t,46,.94,'data-enche data-fixo="1"');
+const bilhete=(nome,linha,icone)=>`<button type="button" class="bilhete"><span><b>${nome}</b><small>${linha}</small></span>${icone}</button>`;
+
+/* O próximo que ainda vai começar: hoje primeiro, depois a semana. */
+const proximo=d=>d.depois[0]||d.semana[0]||null;
+
+function topo(id){
+  const d=NOITE[id], p=id==='erro'?SERIO:pose[id], prox=proximo(d);
+  let classe,dentro;
+  if(id==='carregando'){
+    classe='apagada';dentro=esq('84%',37,3)+esq('100%',48,8);
+  }else if(id==='erro'){
+    classe='apagada';dentro=manchete('Não carregou')+bilhete('Tentar de novo','Confere a internet e toca aqui',denovo);
+  }else if(d.vivos.length){
+    classe='agora';dentro=manchete(roles(d.vivos.length)+' agora');
+    if(prox) dentro+=bilhete(prox.t,`${prox.d||'Depois'}, às ${prox.h} · ${prox.p}`,seta);
+  }else if(d.depois.length){
+    classe='';dentro=manchete(roles(d.depois.length)+' hoje')+bilhete(prox.t,`Começa às ${prox.h} · ${prox.p}`,seta);
+  }else if(prox){
+    classe='apagada';dentro=manchete(prox.dia+' tem')+bilhete(prox.t,`Às ${prox.h} · ${prox.p}`,seta);
+  }else{
+    classe='apagada';dentro=manchete('Nada marcado')+'<p class="recado">Dá uma olhada nos lugares em alta.</p>';
+  }
+  return `<div class="topo ${p?'entra':''}"><div class="palco">${sino}<div class="dia">${DIA}${d.cidade?'<br>'+d.cidade:''}</div>${p?boneco(p):''}</div>
+    <div class="faixa ${classe}">${dentro}</div></div>`;
+}
+
+/* ---------- O resto da tela, como já é ---------- */
+const FILTROS=[['Bares','🍺'],['Restaurantes','🍽️'],['Baladas','🪩'],['Games','🎮'],['Parques','🏃'],['Carros','🏎️'],['Shows','🎶']];
+const chips='<div class="regua"><div class="chip on"><span>Tudo</span></div>'+FILTROS.map(([t,e])=>`<div class="chip"><span><em>${e}</em>${t}</span></div>`).join('')+'</div>';
+const secao=(t,o={})=>`<div class="secao"><div class="linha ${o.simples?'':'acao'}">${fit(t,28,1,'data-conforto="68"')}${o.simples?'':`<span class="ver">Ver tudo ${seta}</span>`}</div>
+  ${o.pincel?'<svg class="pincel" viewBox="0 0 112 12" aria-hidden="true"><path d="M0 5C20 2 45 3 60 3.500S95 5 110 5.500C95 7 78 8.500 58 8.700S20 7.500 0 7z"/><circle cx="110.500" cy="2.500" r="1"/></svg>':''}${o.sub?`<p>${o.sub}</p>`:''}</div>`;
+function cartaz(e,w,vivo){
+  return `<div class="cartaz ${vivo?'vivo':''}" style="width:${w}px"><img src="${e.f}" alt=""><span class="adesivo ${e.d?'papel':''}">${vivo?'Rolando agora':e.d||'Hoje'}</span>
+    ${vivo&&w<270?'':`<span class="cat">${e.c}</span>`}<div class="leg"><p>${e.h} · ${e.p}</p>${fit(e.t,32,.94,'data-enche data-fixo="1" data-l="2"')}</div></div>`;
+}
+function abaixo(id){
+  const d=NOITE[id], W=+S.tela, larg=(W-20)*.82-12, tri=Math.min(340,Math.max(240,W*.74));
+  if(id==='erro') return '';
+  if(id==='carregando') return `<div style="padding:24px 0 0 20px">${esq('180px',26)}<div class="trilho" style="padding:16px 0 0">${`<span class="esq" style="flex:none;border-radius:14px;width:${tri}px;height:${tri/1.6}px"></span>`.repeat(2)}</div>${esq('140px',26,32)}<div class="trilho" style="padding:16px 0 0">${'<span class="esq" style="flex:none;border-radius:14px;width:190px;height:280px"></span>'.repeat(2)}</div></div>`;
+  const fora=proximo(d), sem=l=>l.filter(e=>e!==fora), lista=(l,w,v)=>`<div class="trilho">${l.map(e=>cartaz(e,w,v)).join('')}</div>`;
+  const dep=sem(d.depois), semana=sem(d.semana);
+  let h='';
+  if(d.vivos.length) h+=secao('Tá rolando',{pincel:1})+lista(d.vivos,larg,true);
+  if(dep.length) h+=secao('E mais tarde',{pincel:!d.vivos.length})+lista(dep,tri);
+  if(semana.length) h+=secao('Dá pra se planejar',{sub:'Isso é o que vem aí.'})+lista(semana,larg);
+  return h+secao('Do seu lado',{simples:1})+`<div class="trilho">${[['bares','850 m'],['restaurantes','1,2 km'],['lounges','1,9 km']].map(([f,k])=>`<div class="lugar"><div><img src="${IMG+f}.jpg" alt=""><span>${k}</span></div></div>`).join('')}</div>`;
+}
+const sinal='<svg viewBox="0 0 66 12" aria-hidden="true"><path d="M0 8h3v4H0zM5 5.500h3V12H5zM10 3h3v9h-3zM15 0h3v12h-3z"/><path d="M31 2c3 0 5.500 1.200 7.400 3L37 6.500A8.500 8.500 0 0 0 31 4a8.500 8.500 0 0 0-6 2.500L23.600 5A10.500 10.500 0 0 1 31 2zm0 4.500c1.700 0 3.200.700 4.300 1.800L31 12.500l-4.300-4.200A6 6 0 0 1 31 6.500z"/><rect x="44" y=".5" width="20" height="11" rx="3.500" fill="none" stroke="currentColor" opacity=".5"/><rect x="45.500" y="2" width="15" height="8" rx="2"/></svg>';
+
+/* ---------- Montagem ---------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+$('#controles').innerHTML=Object.entries(OPCOES).map(([k,[r,o]])=>`<div class="grupo" role="group" aria-label="${r}"><span>${r}</span>${o.map(([v,t])=>`<button type="button" data-k="${k}" data-v="${v}">${t}</button>`).join('')}</div>`).join('');
+$('#fila').innerHTML=MOSTRA.map(id=>`<article class="coluna" data-id="${id}"><h2 class="any">${NOITE[id].nome}</h2>
+  <div class="vaga"><div class="fone" data-pele><div class="tela"></div></div></div>
+  ${NOITE[id].elenco?`<button type="button" class="reabrir any" data-abrir="${id}">Abrir o app de novo</button>`:''}
+  <p class="medida"></p></article>`).join('');
+$('#casos').innerHTML=Object.entries(CASOS).map(([id,t])=>`<div class="caso"><div class="recorte" data-pele data-caso="${id}"></div><p><strong>${NOITE[id].nome}</strong>${t}</p></div>`).join('');
+$('#elenco').innerHTML=[['agora','Rolê agora','agora'],['depois','Só mais tarde',''],['nada','Nada hoje','apagada']].map(([k,t,c])=>`<div class="turma"><h3 class="any">${t}</h3><div class="grade">${ELENCO[k].map(p=>`<div class="mini" data-pele><div class="palco">${boneco(p)}</div><div class="faixa ${c}">${p.f.split('/').pop()}</div></div>`).join('')}</div></div>`).join('');
+
+function desenhar(id){
+  const tela=$(`[data-id="${id}"] .tela`);
+  tela.innerHTML=`<div class="status"><span>${NOITE[id].hora}</span>${sinal}</div>${topo(id)}${chips}${abaixo(id)}
+    <div class="barra" aria-hidden="true"><i>&#xe000;</i><i>&#xe002;</i><i class="mais">&#xe007;</i><i class="on">&#xe004;</i><i>&#xe005;</i></div>`;
+  tela.querySelectorAll('.fit').forEach(ajustar);
+}
+/* Altura do topo de hoje (_Masthead) com rolê agora, na mesma largura e fonte. */
+function alturaAtual(){
+  const b=Math.min((+S.tela-40)*.61,260);
+  $('#atual').innerHTML=`<div class="l1"><p>${DIA} · ${CIDADE}</p>${sino}</div><div class="l2" style="height:${b*.72}px"></div><span class="tag">3 rolês acontecendo agora</span>`;
+  return Math.round($('#atual').offsetHeight);
+}
+function medidas(){
+  const base=alturaAtual();
+  MOSTRA.forEach(id=>{
+    const a=Math.round($(`[data-id="${id}"] .topo`).offsetHeight), dif=base-a, c=$(`[data-id="${id}"] .cartaz`);
+    $(`[data-id="${id}"] .medida`).innerHTML=`<b class="any">${a} px de topo</b>O de hoje, com rolê agora, tem ${base} px: ${dif>0?`são ${dif} px a menos`:dif<0?`são ${-dif} px a mais`:'mesma altura'}.${c?` O primeiro cartaz começa em ${Math.round(c.offsetTop)} px.`:''}`;
+  });
+}
+function escala(){
+  const L=+S.tela+16, A=(+S.tela<360?640:844)+16, peq=innerWidth<=760, vw=$('#app').clientWidth-(peq?32:64);
+  const k=peq?Math.min(1,vw/L):Math.max(.78,Math.min(1,(vw-24*(MOSTRA.length-1))/MOSTRA.length/L));
+  $$('.coluna').forEach(c=>{
+    const f=c.querySelector('.fone'), v=c.querySelector('.vaga');
+    f.style.transform=`scale(${k})`; v.style.width=L*k+'px'; v.style.height=A*k+'px'; c.style.width=L*k+'px';
+  });
+}
+function tudo(){
+  const app=$('#app'), grande=S.fonte==='grande';
+  app.style.setProperty('--W',S.tela+'px'); app.style.setProperty('--H',(+S.tela<360?640:844)+'px');
+  app.style.setProperty('--fs',grande?1.3:1); app.style.setProperty('--ft',grande?1.15:1);
+  $$('.fone,.recorte').forEach(e=>e.classList.toggle('estreita',+S.tela<360));
+  $$('[data-pele]').forEach(e=>e.dataset.tema=S.tema);
+  $$('#controles button').forEach(b=>b.setAttribute('aria-pressed',S[b.dataset.k]===b.dataset.v));
+  escala(); MOSTRA.forEach(desenhar);
+  $$('.recorte').forEach(r=>{r.innerHTML=topo(r.dataset.caso)+chips;r.querySelectorAll('.fit').forEach(ajustar)});
+  medidas();
+}
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button'); if(!b) return;
+  if(b.dataset.k){S[b.dataset.k]=b.dataset.v;tudo();conferir()}
+  if(b.dataset.abrir){sortear(b.dataset.abrir);desenhar(b.dataset.abrir);medidas()}
+});
+addEventListener('resize',escala);
+
+/* Confere o que dá para medir. O resultado sai no rodapé. */
+async function conferir(){
+  const fotos=[...document.images];
+  await Promise.all(fotos.map(i=>i.complete?0:new Promise(r=>{i.onload=i.onerror=r})));
+  await Promise.allSettled(document.getAnimations().map(a=>a.finished));
+  const nomes=l=>[...new Set(l)].join(', ');
+  const ruins=fotos.filter(i=>i.isConnected&&!i.naturalWidth).map(i=>i.getAttribute('src').split('/').pop());
+  const fontes=[...document.fonts].filter(f=>f.status==='error').map(f=>f.family);
+  const cortes=$$('.fone .fit,.recorte .fit').filter(f=>[...f.children].some(s=>{const r=document.createRange();r.selectNodeContents(s);return r.getBoundingClientRect().width>f.getBoundingClientRect().width+1.5})).map(f=>f.dataset.t);
+  const invade=$$('.topo').filter(t=>{const b=t.querySelector('.balao');return b&&b.getBoundingClientRect().bottom>t.querySelector('.faixa').getBoundingClientRect().top}).map(t=>t.querySelector('.balao').textContent);
+  const curto=$$('.bilhete').filter(b=>b.offsetHeight<44).length;
+  $('#aviso').style.display=fontes.length?'block':'none';
+  $('#conferencia').textContent=`Conferência automática: ${fontes.length?'fontes com erro ('+nomes(fontes)+')':'fontes carregadas'}; ${ruins.length?'imagens que faltam: '+nomes(ruins):'imagens carregadas'}; ${cortes.length?'títulos que não couberam: '+nomes(cortes):'nenhum título passou da largura'}; ${invade.length?'balão em cima da faixa: '+nomes(invade):'nenhum balão encosta na faixa'}; ${curto?curto+' bilhetes com menos de 44 px':'bilhetes com 44 px ou mais'}.`;
+}
+Object.keys(NOITE).forEach(sortear);
+Promise.allSettled([...document.fonts].map(f=>f.load())).then(()=>{tudo();conferir()});
+</script>
+</body>
+</html>
