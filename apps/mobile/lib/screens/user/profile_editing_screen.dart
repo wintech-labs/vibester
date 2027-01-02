@@ -68,7 +68,7 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
           content: Text(
             e is Exception
                 ? e.toString().replaceFirst('Exception: ', '')
-                : 'Não foi possível enviar a foto agora',
+                : 'Não deu pra enviar a foto. Tenta de novo.',
           ),
         ),
       );
@@ -135,9 +135,7 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Não foi possível atualizar o perfil. Tente novamente.',
-          ),
+          content: Text('Não deu pra salvar o perfil. Tenta de novo.'),
         ),
       );
     } finally {
@@ -201,7 +199,7 @@ class _ProfileEditingScreenState extends State<ProfileEditingScreen> {
                           ],
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                              ? 'Informe um nome'
+                              ? 'Faltou o nome'
                               : null,
                         ),
                         const SizedBox(height: AppSpacing.lg),

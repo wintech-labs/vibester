@@ -54,8 +54,7 @@ class _PlaceAmbienceGalleryScreenState
       return const VibesterState(
         headline: 'Sem fotos',
         message:
-            'Esse lugar ainda não tem fotos do ambiente. Elas aparecem aqui '
-            'assim que existirem.',
+            'Nenhuma foto ainda. Esse aqui, só indo pra ver.',
         icon: Icons.photo_camera_back_outlined,
       );
     }

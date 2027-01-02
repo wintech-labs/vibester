@@ -231,13 +231,13 @@ void main() {
       tester,
       FollowListScreen(
         accountId: 'account-1',
-        service: _FakeUserService(erro: 'Erro ao carregar seguidores'),
+        service: _FakeUserService(erro: 'Os seguidores não carregaram. Tenta de novo.'),
       ),
       user: fakeUser(),
     );
 
     expect(find.byType(VibesterState), findsOneWidget);
-    expect(find.text('Erro ao carregar seguidores'), findsOneWidget);
+    expect(find.text('Os seguidores não carregaram. Tenta de novo.'), findsOneWidget);
     expect(find.text('Tentar de novo'), findsOneWidget);
     // Nada de "Exception:" vazando para a tela.
     expect(find.textContaining('Exception'), findsNothing);

@@ -19,7 +19,9 @@ class HighlightsService {
       final List data = response.data;
       return data.map((json) => HighlightModel.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar destaques'));
+      throw Exception(
+        apiErrorMessage(e, 'Os posts não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -36,7 +38,9 @@ class HighlightsService {
       final List data = response.data;
       return data.map((json) => HighlightModel.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar destaques'));
+      throw Exception(
+        apiErrorMessage(e, 'Os posts não carregaram. Tenta de novo.'),
+      );
     }
   }
 }

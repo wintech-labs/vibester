@@ -34,7 +34,7 @@ class FavoritePlacesRail extends StatelessWidget {
               height: 44,
               child: Row(
                 children: [
-                  const Expanded(child: BlockTitle('Lugares favoritos')),
+                  const Expanded(child: BlockTitle('Lugares salvos')),
                   if (onSeeAll != null)
                     VibesterPressable(
                       onTap: onSeeAll,

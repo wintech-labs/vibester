@@ -36,7 +36,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
 
   static const _oQueSome = [
     'Seu perfil, nome de usuário e foto',
-    'Suas publicações, fotos e vídeos',
+    'Seus posts, fotos e vídeos',
     'Suas curtidas e comentários',
     'Quem você segue e quem te segue',
     'Seus bloqueios, denúncias e notificações',
@@ -121,7 +121,8 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Isso apaga sua conta do Vibester para sempre. Some:',
+                      'Sua conta do Vibester será apagada para sempre. '
+                      'Você perde:',
                       style: type.titleMedium.copyWith(
                         color: colors.textPrimary,
                       ),
@@ -162,7 +163,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                     const SizedBox(height: AppSpacing.xl),
                     PrimaryTextField(
                       controller: _senhaController,
-                      label: 'Confirme sua senha',
+                      label: 'Confirma sua senha',
                       icon: Icons.lock_outline_rounded,
                       obscure: true,
                       enabled: !_excluindo,
@@ -170,7 +171,7 @@ class _DeleteAccountScreenState extends State<DeleteAccountScreen> {
                       inputFormatters: [LengthLimitingTextInputFormatter(128)],
                       onSubmitted: (_) => _excluir(),
                       validator: (value) => value == null || value.isEmpty
-                          ? 'Digite sua senha para confirmar'
+                          ? 'Faltou a senha'
                           : null,
                     ),
                     const SizedBox(height: AppSpacing.xl),

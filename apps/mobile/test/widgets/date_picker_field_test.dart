@@ -80,7 +80,7 @@ void main() {
         initialDate: initialDate,
         onDateSelected: onDateSelected,
         validator: (value) =>
-            value == null ? 'Informe sua data de nascimento' : null,
+            value == null ? 'Faltou a data de nascimento' : null,
       ),
     );
 
@@ -115,7 +115,7 @@ void main() {
 
       expect(formKey.currentState!.validate(), isFalse);
       await tester.pump();
-      expect(find.text('Complete a data (DD/MM/AAAA)'), findsOneWidget);
+      expect(find.text('Completa a data (DD/MM/AAAA)'), findsOneWidget);
     });
 
     testWidgets('dia inexistente e data no futuro têm mensagem própria', (
@@ -146,7 +146,7 @@ void main() {
 
       expect(formKey.currentState!.validate(), isFalse);
       await tester.pump();
-      expect(find.text('Informe sua data de nascimento'), findsOneWidget);
+      expect(find.text('Faltou a data de nascimento'), findsOneWidget);
     });
 
     testWidgets('corrigir a data apaga o erro sem novo submit', (tester) async {
@@ -155,12 +155,12 @@ void main() {
 
       expect(formKey.currentState!.validate(), isFalse);
       await tester.pump();
-      expect(find.text('Informe sua data de nascimento'), findsOneWidget);
+      expect(find.text('Faltou a data de nascimento'), findsOneWidget);
 
       await tester.enterText(find.byType(TextField), '01011999');
       await tester.pumpAndSettle();
 
-      expect(find.text('Informe sua data de nascimento'), findsNothing);
+      expect(find.text('Faltou a data de nascimento'), findsNothing);
       expect(formKey.currentState!.validate(), isTrue);
     });
 

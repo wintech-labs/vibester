@@ -80,22 +80,22 @@ class MediaPickerService {
       case 'photo_access_denied':
         return const MediaException(
           MediaFailure.permissionBlocked,
-          'O acesso às suas fotos está desativado.',
+          'O acesso às suas fotos tá desativado.',
         );
       case 'camera_access_denied':
         return const MediaException(
           MediaFailure.permissionBlocked,
-          'O acesso à câmera está desativado.',
+          'O acesso à câmera tá desativado.',
         );
       case 'no_available_camera':
         return const MediaException(
           MediaFailure.unavailable,
-          'Não encontramos uma câmera neste aparelho.',
+          'A gente não achou câmera nesse aparelho.',
         );
       default:
         return const MediaException(
           MediaFailure.failed,
-          'Não foi possível abrir suas fotos agora.',
+          'Não deu pra abrir a câmera ou a galeria. Tenta de novo.',
         );
     }
   }

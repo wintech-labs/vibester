@@ -88,7 +88,7 @@ class _DatePickerFieldState extends State<DatePickerField> {
 
     if (digitos.isEmpty) return widget.validator?.call(null);
     if (digitos.length < BrDate.digits) {
-      return 'Complete a data (${BrDate.mask})';
+      return 'Completa a data (${BrDate.mask})';
     }
 
     final data = BrDate.parse(texto);

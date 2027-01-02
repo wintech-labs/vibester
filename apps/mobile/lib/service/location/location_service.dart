@@ -25,7 +25,7 @@ class LocationService {
     final servicoAtivado = await Geolocator.isLocationServiceEnabled();
     if (!servicoAtivado) {
       throw Exception(
-        'Ative a localização do seu dispositivo para usar essa função.',
+        'A localização tá desligada. Liga nas configurações do aparelho.',
       );
     }
 
@@ -34,14 +34,16 @@ class LocationService {
     if (permissao == LocationPermission.denied) {
       permissao = await Geolocator.requestPermission();
       if (permissao == LocationPermission.denied) {
-        throw Exception('Permissão de localização negada.');
+        throw Exception(
+          'Sem acesso à localização. Libera pra ver o que tá perto.',
+        );
       }
     }
 
     if (permissao == LocationPermission.deniedForever) {
       throw Exception(
-        'Permissão de localização negada permanentemente. '
-        'Ative nas configurações do aparelho.',
+        'O acesso à localização tá bloqueado. '
+        'Libera nas configurações do aparelho.',
       );
     }
 

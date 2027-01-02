@@ -148,7 +148,7 @@ class PublicationListProvider extends ChangeNotifier {
       _lastFetchedAt = DateTime.now();
     } catch (e) {
       debugPrint('Falha ao carregar o feed de $userId: $e');
-      _erro = _mensagem(e, 'Não foi possível carregar o feed');
+      _erro = _mensagem(e, 'O feed não carregou. Tenta de novo.');
     } finally {
       _isLoading = false;
       notifyListeners();
@@ -177,7 +177,7 @@ class PublicationListProvider extends ChangeNotifier {
       debugPrint('Falha ao paginar o feed de $_userId: $e');
       _erroAoCarregarMais = _mensagem(
         e,
-        'Não foi possível carregar mais publicações',
+        'Os próximos posts não carregaram. Tenta de novo.',
       );
     } finally {
       _isLoadingMore = false;

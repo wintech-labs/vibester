@@ -64,18 +64,18 @@ void main() {
         'Erro ao buscar perfil',
       );
       expect(msg, isNot(contains('Error fetching profile')));
-      expect(msg, contains('indisponível'));
+      expect(msg, contains('O problema é com a gente'));
 
       expect(
         apiErrorMessage(erro(status: 503, data: 'no available server'), 'x'),
-        contains('indisponível'),
+        contains('O problema é com a gente'),
       );
     });
 
     test('sem resposta (timeout) fala de conexão', () {
       expect(
         apiErrorMessage(erro(type: DioExceptionType.connectionTimeout), 'x'),
-        contains('conexão'),
+        contains('Não deu pra conectar'),
       );
     });
   });

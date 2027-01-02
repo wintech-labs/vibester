@@ -102,7 +102,7 @@ class PlacesPoster extends StatelessWidget {
               note: failed || loading
                   ? null
                   : tooMany
-                  ? 'Desmarca um pra trocar'
+                  ? 'Tira um pra trocar'
                   : '${picks.length} de $goal',
             ),
           ],
@@ -335,8 +335,8 @@ class _Failed extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Não deu pra carregar os lugares agora. Você pode favoritar depois, '
-            'e a sua vibe aparece no perfil.',
+            'Os lugares não carregaram. Tenta de novo ou salva alguns depois: '
+            'sua vibe aparece no perfil.',
             style: context.typography.titleSmall.copyWith(
               color: context.colors.textPrimary,
             ),

@@ -139,14 +139,14 @@ class InitialScreen extends StatelessWidget {
               const Spacer(),
               Semantics(
                 header: true,
-                label: 'A noite é logo ali',
+                label: 'Qual a boa de hoje?',
                 excludeSemantics: true,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    FitText('A noite é', fill: true, style: title),
+                    FitText('Qual a boa', fill: true, style: title),
                     WordRevealText(
-                      text: 'logo ali',
+                      text: 'de hoje?',
                       style: title.copyWith(color: colors.accentText),
                     ),
                   ],
@@ -175,12 +175,12 @@ class InitialScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Text(
-            'Descobre o que tá rolando agora nos bares e baladas perto de você.',
+            'Vê o que tá rolando agora nos bares e baladas perto de você.',
             style: type.bodyLarge.copyWith(color: colors.textPrimary),
           ),
           const SizedBox(height: AppSpacing.xl),
           VibesterButton(
-            label: 'Começar agora',
+            label: 'Criar conta',
             onPressed: () => Navigator.pushNamed(context, AppRoutes.register),
           ),
           const SizedBox(height: AppSpacing.md),

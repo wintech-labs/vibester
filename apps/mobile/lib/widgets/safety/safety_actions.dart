@@ -14,11 +14,11 @@ import 'package:provider/provider.dart';
 /// famílias moram na mesma folha em vez de cada tela inventar a sua.
 enum SafetyAction {
   deletePost(
-    'Excluir publicação',
+    'Excluir post',
     Icons.delete_outline_rounded,
     destructive: true,
   ),
-  reportPost('Denunciar publicação', Icons.flag_outlined),
+  reportPost('Denunciar post', Icons.flag_outlined),
   reportProfile('Denunciar perfil', Icons.flag_outlined),
   block('Bloquear perfil', Icons.block_rounded),
   unblock('Desbloquear perfil', Icons.lock_open_rounded);
@@ -107,7 +107,7 @@ Future<bool> confirmAndBlockUser(
     context,
     title: 'Bloquear $nome?',
     message:
-        'Vocês deixam de se seguir, as publicações somem do seu feed e o '
+        'Vocês deixam de se seguir, os posts somem do seu feed e o '
         'perfil não consegue mais te seguir. Ninguém é avisado. Dá pra '
         'desfazer em Ajustes, Contas bloqueadas.',
     confirmLabel: 'Bloquear',

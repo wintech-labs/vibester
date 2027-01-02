@@ -50,7 +50,7 @@ void main() {
     await abrirAjustes(tester);
 
     expect(ligado(tester, 'Deslizar para trocar de aba'), isTrue);
-    expect(ligado(tester, 'Barras flutuantes'), isTrue);
+    expect(ligado(tester, 'Esconder barras ao rolar'), isTrue);
   });
 
   testWidgets('tocar desliga, e o texto da linha não muda com o estado', (
@@ -64,7 +64,7 @@ void main() {
 
     expect(ligado(tester, 'Deslizar para trocar de aba'), isFalse);
     expect(preferences.swipeBetweenTabs, isFalse);
-    expect(ligado(tester, 'Barras flutuantes'), isTrue);
+    expect(ligado(tester, 'Esconder barras ao rolar'), isTrue);
 
     // Diferente da linha do tema, o rótulo é fixo.
     expect(find.text('Deslizar para trocar de aba'), findsOneWidget);
@@ -77,7 +77,7 @@ void main() {
   testWidgets('favoritos no perfil: some sem saber, e volta atrás sem rede', (
     tester,
   ) async {
-    const rotulo = 'Mostrar meus lugares favoritos no perfil';
+    const rotulo = 'Mostrar meus lugares salvos no perfil';
     await abrirAjustes(tester);
     expect(find.text(rotulo), findsNothing);
 
@@ -112,6 +112,6 @@ void main() {
     );
 
     expect(ligado(tester, 'Deslizar para trocar de aba'), isTrue);
-    expect(ligado(tester, 'Barras flutuantes'), isFalse);
+    expect(ligado(tester, 'Esconder barras ao rolar'), isFalse);
   });
 }

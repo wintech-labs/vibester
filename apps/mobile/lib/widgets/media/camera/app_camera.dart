@@ -490,8 +490,7 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
         _CameraNotice(
           icon: Icons.no_photography_outlined,
           headline: 'Sem acesso à câmera',
-          message:
-              'Não conseguimos acessar sua câmera. Permite o acesso pra tirar a foto aqui mesmo.',
+          message: 'Libera a câmera pra tirar a foto por aqui.',
           primaryLabel: 'Permitir acesso',
           onPrimary: _session.retry,
           secondaryLabel: 'Voltar',
@@ -503,8 +502,7 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
         _CameraNotice(
           icon: Icons.no_photography_outlined,
           headline: 'Câmera desativada',
-          message:
-              'O acesso à câmera está desativado. Abre as configurações do aparelho pra permitir.',
+          message: 'Libera o acesso nas configurações do aparelho.',
           primaryLabel: 'Abrir configurações',
           onPrimary: _session.openSettings,
           secondaryLabel: 'Cancelar',
@@ -516,7 +514,7 @@ class _AppCameraState extends State<AppCamera> with TickerProviderStateMixin {
         _CameraNotice(
           icon: Icons.videocam_off_outlined,
           headline: 'Sem câmera',
-          message: 'Não encontramos uma câmera utilizável neste aparelho.',
+          message: 'A gente não achou câmera nesse aparelho.',
           primaryLabel: widget.onOpenGallery != null
               ? 'Escolher da galeria'
               : 'Voltar',

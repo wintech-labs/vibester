@@ -50,7 +50,7 @@ void main() {
     'Continuar',
     'Descobrir minha vibe',
     'Abrir a caixa',
-    'Começar a explorar',
+    'Continuar',
   ];
 
   PlaceModel place(String name, String category, [String bio = '']) =>
@@ -238,7 +238,7 @@ void main() {
     await pumpScreen(tester, onboarding());
     await settle(tester);
     await open(tester, 2);
-    expect(find.text('Pode escolher depois'), findsOneWidget);
+    expect(find.text('Dá pra escolher depois'), findsOneWidget);
 
     await tester.tap(find.text('Bares'));
     await tester.tap(find.text('Shows'));
@@ -281,7 +281,7 @@ void main() {
 
     // O quarto não entra.
     await pick(tester, ['Liu', 'Budega']);
-    expect(find.text('Desmarca um pra trocar'), findsOneWidget);
+    expect(find.text('Tira um pra trocar'), findsOneWidget);
     await tester.tap(find.text(ctas[3]));
     await settle(tester);
     expectOnly(4);
@@ -386,7 +386,7 @@ void main() {
     await tester.tap(find.text('Pular'));
     await settle(tester);
 
-    await tester.tap(find.text('Começar a explorar'));
+    await tester.tap(find.text(ctas[5]));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(saida?.name, AppRoutes.home);

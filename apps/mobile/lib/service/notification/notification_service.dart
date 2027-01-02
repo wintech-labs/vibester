@@ -62,7 +62,7 @@ class NotificationService {
         '[notifications] falha em GET $url — '
         'status: ${e.response?.statusCode}, corpo: ${e.response?.data}',
       );
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar notificações'));
+      throw Exception(apiErrorMessage(e, 'As notificações não carregaram. Tenta de novo.'));
     }
   }
 
@@ -88,7 +88,7 @@ class NotificationService {
         '[notifications] falha em GET $url — '
         'status: ${e.response?.statusCode}, corpo: ${e.response?.data}',
       );
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar notificações'));
+      throw Exception(apiErrorMessage(e, 'As notificações não carregaram. Tenta de novo.'));
     }
   }
 
@@ -104,7 +104,7 @@ class NotificationService {
         'status: ${e.response?.statusCode}, corpo: ${e.response?.data}',
       );
       throw Exception(
-        apiErrorMessage(e, 'Erro ao marcar notificações como lidas'),
+        apiErrorMessage(e, 'Não deu pra marcar como lidas. Tenta de novo.'),
       );
     }
   }

@@ -70,7 +70,7 @@ class UserRow extends StatelessWidget {
                         ? nome!
                         : (nomeUsuario?.isNotEmpty == true
                               ? nomeUsuario!
-                              : 'Usuário'),
+                              : 'Perfil sem nome'),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: context.typography.titleMedium.copyWith(

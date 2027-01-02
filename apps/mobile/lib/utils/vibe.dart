@@ -13,14 +13,14 @@ const _expressoes = 'assets/img/icon-mascote';
 /// vibe é", que é como a caixa do onboarding os anuncia.
 enum Vibe {
   balada(
-    'Baladeiro',
+    'Da balada',
     'Só vai embora quando a luz acende.',
     Color(0xFF33216F),
     Color(0xFF5A3FC4),
     '$_atividades/19_curtindo_festa.png',
   ),
   eletronico(
-    'Raveiro',
+    'Da rave',
     'Chega pelo set, fica pelo grave.',
     Color(0xFF13315E),
     Color(0xFF2E62AE),
@@ -41,21 +41,21 @@ enum Vibe {
     '$_atividades/17_ouvindo_musica_oculos.png',
   ),
   festival(
-    'Festivaleiro',
+    'De festival',
     'Uma pulseira nova por fim de semana.',
     Color(0xFF0F4B57),
     Color(0xFF218596),
     '$_atividades/20_no_festival.png',
   ),
   boteco(
-    'Botequeiro',
-    'Mais uma e a conta. Talvez duas.',
+    'De boteco',
+    'Já tem mesa de sempre.',
     Color(0xFF0D4A42),
     Color(0xFF1C8274),
     '$_expressoes/25_rindo_oculos.png',
   ),
   gastronomia(
-    'Bom de garfo',
+    'Garfo nervoso',
     'Escolhe o rolê pelo cardápio.',
     Color(0xFF174A2A),
     Color(0xFF2C7A48),
@@ -69,7 +69,7 @@ enum Vibe {
     '$_atividades/23_fazendo_churrasco.png',
   ),
   cafe(
-    'Movido a café',
+    'À base de café',
     'Começa o rolê mais cedo.',
     Color(0xFF46291D),
     Color(0xFF86543B),
@@ -83,7 +83,7 @@ enum Vibe {
     '$_atividades/26_enrolado_na_coberta.png',
   ),
   games(
-    'Apelão',
+    'Modo competitivo',
     'Pede a revanche antes da conta.',
     Color(0xFF1E2A78),
     Color(0xFF4557C9),
@@ -97,7 +97,7 @@ enum Vibe {
     '$_atividades/25_comendo_doce.png',
   ),
   cinema(
-    'Rato de cinema',
+    'Do cinema',
     'Pipoca grande e sessão das nove.',
     Color(0xFF33303D),
     Color(0xFF5E586F),
@@ -111,7 +111,7 @@ enum Vibe {
     '$_atividades/29_lendo_de_oculos.png',
   ),
   treino(
-    'Marombeiro',
+    'Do treino',
     'O corre de manhã, o rolê depois.',
     Color(0xFF124A55),
     Color(0xFF22798A),
@@ -125,7 +125,7 @@ enum Vibe {
     '$_atividades/31_fazendo_trilha.png',
   ),
   viagem(
-    'Mochileiro',
+    'De mochila',
     'Todo fim de semana é passeio.',
     Color(0xFF1E3F6B),
     Color(0xFF4A7DBD),
@@ -142,7 +142,7 @@ enum Vibe {
   /// Ainda sem lugar favorito nem presença: o cartão convida a começar.
   nenhuma(
     'Qual é a sua vibe?',
-    'Favorite lugares e vá em eventos pra descobrir.',
+    'Salva um lugar ou confirma um rolê pra saber.',
     Color(0xFF17112A),
     Color(0xFF4A4460),
     '$_expressoes/11_pensativo_2.png',

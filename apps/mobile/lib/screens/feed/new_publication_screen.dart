@@ -197,7 +197,7 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                 child: Text(
                   e is Exception
                       ? e.toString().replaceFirst('Exception: ', '')
-                      : 'Não foi possível publicar agora',
+                      : 'Não deu pra publicar. Tenta de novo.',
                   style: type.labelMedium.copyWith(color: colors.textPrimary),
                 ),
               ),
@@ -232,7 +232,7 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
       messenger.showSnackBar(
         const SnackBar(
           content: Text(
-            'Sua publicação foi removida por não seguir as diretrizes da '
+            'Seu post foi removido por não seguir as diretrizes da '
             'comunidade. O motivo está nas notificações.',
           ),
         ),
@@ -281,7 +281,7 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: FitText(
-                      'Novo rolê',
+                      'Novo post',
                       style: type.headlineLarge.copyWith(
                         color: colors.textPrimary,
                       ),
@@ -368,7 +368,7 @@ class _NewPublicationScreenState extends State<NewPublicationScreen> {
                     cursorColor: colors.ambar,
                     style: type.bodyLarge.copyWith(color: colors.textPrimary),
                     decoration: InputDecoration(
-                      hintText: 'Conta como foi…',
+                      hintText: 'E aí, como foi?',
                       hintStyle: type.bodyLarge.copyWith(
                         color: colors.textMuted,
                       ),
@@ -465,7 +465,7 @@ class _MediaSlot extends StatelessWidget {
                           ),
                           const SizedBox(height: AppSpacing.xs),
                           Text(
-                            'Até $limit por publicação',
+                            'Até $limit por post',
                             textAlign: TextAlign.center,
                             style: context.typography.bodySmall.copyWith(
                               color: colors.textSecondary,

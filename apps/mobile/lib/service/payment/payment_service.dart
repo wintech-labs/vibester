@@ -21,7 +21,7 @@ class PaymentService {
       return response.data['url'];
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao gerar checkout de pagamento'),
+        apiErrorMessage(e, 'O pagamento não abriu. Tenta de novo.'),
       );
     }
   }

@@ -127,8 +127,8 @@ class _BlockedAccountsScreenState extends State<BlockedAccountsScreen> {
                   child: VibesterState(
                     headline: 'Ninguém bloqueado',
                     message:
-                        'Quando você bloquear um perfil, ele aparece aqui e '
-                        'dá pra desfazer quando quiser.',
+                        'Você não bloqueou nenhum perfil. Se bloquear, dá pra '
+                        'desfazer nesta tela.',
                     icon: Icons.block_rounded,
                   ),
                 )

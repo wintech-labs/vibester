@@ -331,7 +331,9 @@ class _MyAppState extends State<MyApp> {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Não foi possível abrir esse rolê agora.'),
+          content: Text(
+            'Não deu pra abrir esse rolê. Tenta de novo ou pede outro link.',
+          ),
         ),
       );
     }
@@ -357,9 +359,7 @@ class _MyAppState extends State<MyApp> {
       if (resolvedAccountId == null) {
         messenger.showSnackBar(
           const SnackBar(
-            content: Text(
-              'Este link de compartilhamento expirou ou é inválido.',
-            ),
+            content: Text('Esse link venceu ou tá errado. Pede outro.'),
           ),
         );
         return;
@@ -379,7 +379,7 @@ class _MyAppState extends State<MyApp> {
       if (!mounted) return;
       messenger.showSnackBar(
         const SnackBar(
-          content: Text('Não foi possível abrir esse link agora.'),
+          content: Text('Não deu pra abrir esse link. Tenta de novo.'),
         ),
       );
     }

@@ -121,7 +121,7 @@ class _LoginScreenState extends State<LoginScreen> {
           content: Text(
             e is Exception
                 ? e.toString().replaceFirst('Exception: ', '')
-                : 'Não foi possível entrar. Confere seus dados.',
+                : 'Não deu pra entrar. Confere o usuário e a senha.',
           ),
         ),
       );
@@ -153,7 +153,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   bottom: AppSpacing.xxl + MediaQuery.paddingOf(context).bottom,
                 ),
                 children: [
-                  const ScreenHeader(title: 'Bem-vindo\nde volta'),
+                  const ScreenHeader(title: 'Olha quem\nvoltou'),
 
                   Padding(
                     padding: const EdgeInsets.symmetric(
@@ -172,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ],
                           validator: (value) =>
                               value == null || value.trim().isEmpty
-                              ? 'Informe seu e-mail ou usuário'
+                              ? 'Faltou o e-mail ou usuário'
                               : null,
                         ),
                         const SizedBox(height: AppSpacing.lg),
@@ -188,7 +188,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           onSubmitted: (_) => _entrar(),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Informe sua senha';
+                              return 'Faltou a senha';
                             }
                             if (value.length < 8) {
                               return 'A senha tem pelo menos 8 caracteres';
@@ -248,11 +248,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                     color: colors.textSecondary,
                                   ),
                                   children: [
-                                    const TextSpan(
-                                      text: 'Ainda não tem conta? ',
-                                    ),
+                                    const TextSpan(text: 'Primeira vez aqui? '),
                                     TextSpan(
-                                      text: 'Criar agora',
+                                      text: 'Criar conta',
                                       style: TextStyle(
                                         color: colors.accentText,
                                         fontWeight: FontWeight.w700,

@@ -21,7 +21,7 @@ class ExternalLinks {
   static Future<void> open(
     BuildContext context,
     Uri uri, {
-    String fallbackMessage = 'Não foi possível abrir o link agora.',
+    String fallbackMessage = 'Não deu pra abrir esse link. Tenta de novo.',
   }) async {
     final messenger = ScaffoldMessenger.of(context);
     var opened = false;

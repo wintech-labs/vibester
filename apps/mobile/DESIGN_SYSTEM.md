@@ -203,7 +203,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
   mostram só o tipo de rolê, sem data.
 - **Três lugares, uma vibe.** O quarto cartaz (`PlacesPoster`) mostra os lugares
   que combinam com o gosto marcado; com menos de seis, completa com o resto da
-  cidade. Os três escolhidos viram favoritos da conta, e a vibe sai de
+  cidade. Os três escolhidos ficam salvos na conta, e a vibe sai de
   `vibeOf` (`utils/vibe.dart`), a mesma conta do perfil. O logo do lugar fica
   nas cores dele: é por onde a pessoa o reconhece.
 - **A caixa** (`VibeBoxPoster`) só abre no toque e só aparece para quem escolheu
@@ -227,7 +227,7 @@ sistema trocam de cartaz: arrastar a tela não faz nada.
 | `VibesterChip` / `VibesterChipRail` | `common/` | filtro selecionável: rótulo em Anybody 14, contador em Inter. Selecionado, passa de contorno a preenchido, a largura não muda e o leitor de tela anuncia a seleção |
 | `VibesterImage` | `common/` | rede, arquivo, asset — com esqueleto e placeholder próprios |
 | `VibesterSkeleton` / `VibesterSkeletonLines` | `common/` | carregamento |
-| `VibesterState` / `.error` | `common/` | vazio e erro |
+| `VibesterState` / `.error` | `common/` | vazio e erro; o texto segue o §11 |
 | `SectionHeader` | `common/` | abertura de seção: título, "Ver tudo" e, se preciso, uma frase |
 | `ScreenHeader` | `common/` | topo de tela secundária (substitui `AppBar`): voltar, título na largura toda e `subtitle` |
 | `StatusBarSliver` / `StatusBarCover` | `common/` | nada rola por trás do relógio: o primeiro em lista com filtro fixo, o segundo em tela que abre com foto |
@@ -304,17 +304,19 @@ frase inteira uma vez, e título, data e nome de rolê nunca são digitados.
   desativada. Inicialize no `initState`.
 - **Dado inventado**: contador, avaliação, oferta, seguidor ou review que a API
   não devolveu. Se não há dado, a seção não aparece.
+- Texto que soa como sistema, e piada em botão, erro ou zona séria (ver §11).
 
 ---
 
 ## 9. Testes
 
-`flutter test` cobre o sistema em cinco frentes:
+`flutter test` cobre o sistema em seis frentes:
 
 | Arquivo | O que garante |
 |---|---|
 | `test/theme/palette_test.dart` | os seis tokens de marca não mudaram de valor, e o tema expõe Inter + `AppColors` |
 | `test/utils/event_time_test.dart` | a leitura temporal do evento (é hoje? já começou? falta quanto?) e a formatação de distância |
+| `test/utils/voice_test.dart` | nenhum texto de `lib/` usa as frases proibidas mais comuns, e a fala do mascote cabe em 18 caracteres (§11) |
 | `test/widgets/fit_text_test.dart`, `shared_pieces_test.dart` | o título nunca passa da largura, nem em fonte aumentada; abas, blocos, rasgo e confirmação |
 | `test/widgets/components_test.dart` | cada componente do DS: variantes, estados, alvo de toque de 44px, contraste de `onFill` e o texto que acompanha a cor |
 | `test/screens/screens_render_test.dart` | **toda** tela do app montada em 320/390/600px e nos dois temas |
@@ -369,3 +371,105 @@ notificações há. O alvo de toque é a vaga inteira, inclusive a de publicar.
 **Ícone novo.** A fonte `NavbarIcons` é do app e só tem o que a barra usa.
 `tool/navbar_icons.py` explica como acrescentar um. Um destino precisa das duas
 versões da Phosphor, `bold` e `fill`.
+
+---
+
+## 11. Voz
+
+O app fala como um **amigo engraçado**: leve e provocador, sem palavrão, drama
+ou deboche. Vale para todo texto das telas do app. Push, e-mail, landing page,
+Termos, Política de Privacidade e textos de permissão do iOS ficam de fora.
+
+`test/utils/voice_test.dart` lê os textos de `lib/` e reprova "não foi
+possível", "ocorreu um erro", "com sucesso", "no momento", "tente novamente",
+"assim que existirem", "erro ao", "estabelecimento" e "publicação", além de
+fala do mascote com mais de 18 caracteres. O resto deste guia depende de quem
+escreve e de quem revisa.
+
+### Quem fala
+
+- **O app** usa "você" e "a gente", nunca "eu".
+- **O mascote** usa "eu", e só no topo de Rolês.
+- **A pessoa** fala no botão que expressa a vontade dela: "Vou nessa" pode.
+
+### Princípios
+
+| Princípio | Assim | Assim não |
+|---|---|---|
+| Fala, não redige | Não deu pra abrir o mapa | Não foi possível abrir o mapa |
+| Fato primeiro, cutucada depois | Esse lugar não tem nada marcado. Tá fazendo suspense. | SOCORRO, cadê os rolês?? |
+| Uma graça por tela, nunca no botão | Tentar de novo | Dá um help |
+| Provoca a situação, não a pessoa | Hoje tem, viu? | Vai ficar em casa de novo? |
+| Só diz o que sabe | O mais cheio agora | O melhor rolê da cidade |
+
+### Onde entra graça
+
+- **Entra:** vazio, fim de lista, celebração e um ou outro subtítulo.
+- **Não entra:** botão, erro, validação, permissão, espera, leitor de tela e
+  zona séria.
+
+**Nunca, em lugar nenhum:** incentivar bebida, brincar com dirigir, pressionar
+para sair, cobrar ausência, comentar corpo, palavrão.
+
+### Zona séria
+
+Denúncia, bloqueio, moderação, automutilação, exclusão de conta, senha, código,
+suspensão, pagamento, idade mínima, termos e privacidade.
+
+Ali não há piada, gíria, emoji, exclamação nem mascote, e clareza vale mais que
+o limite de tamanho.
+
+### Vocabulário
+
+| Use | Não use |
+|---|---|
+| rolê | evento |
+| lugar | estabelecimento |
+| post | publicação, registro |
+| salvar | favoritar |
+| Ajustes | Configurações (salvo as do aparelho) |
+
+- **Proibidas:** "não foi possível", "ocorreu um erro", "com sucesso", "no
+  momento", "tente novamente", "assim que existirem", "explore", "descubra",
+  "conecte-se", "experiência", "incrível", "imperdível".
+- **Verbo no jeito falado:** "tenta", "confere", "escolhe". "Pra", "tá" e "tô"
+  valem; "vc", "pq" e "mt" não.
+- **Gíria:** no máximo uma por frase, só as que duram e valem no país todo. Sem
+  meme.
+- **Gênero:** reescreva para não marcar o de ninguém.
+- **Pontuação:** título e botão sem ponto final. Sem travessão. Uma exclamação
+  por tela. Emoji só nos filtros.
+
+A regra é do texto que a pessoa lê. Nome de classe, campo e rota no código
+continua como está.
+
+### Erro
+
+```text
+Não deu pra [ação]. [O que fazer].
+[Coisa] não carregou. [O que fazer].
+```
+
+### Tamanho máximo
+
+| Texto | Caracteres |
+|---|---|
+| Fala do mascote | 18 |
+| Botão | 20 |
+| Título | 24 |
+| Validação | 45 |
+| Aviso rápido | 70 |
+| Mensagem | 90 |
+
+### O que não pode mudar
+
+Alguns textos são chave ou compromisso. Trocar um deles quebra o app ou uma
+exigência, mesmo que a frase fique melhor. Caminhos a partir de `lib/`.
+
+| Texto | Motivo |
+|---|---|
+| Rótulos em `models/user/interest_model.dart`, `models/place/place_category_covers.dart` e `utils/category_label.dart` | são usados em filtro e busca |
+| Padrões de `models/event/event_model.dart` | entram no dado |
+| `contains('already liked')`, `contains('409')` e o prefixo `'Exception: '` | o código compara esses textos |
+| O "se" ao recuperar a senha ("Se esse e-mail tiver conta aqui…") | o condicional evita revelar quem tem conta |
+| Prazo de 24 horas, anonimato da denúncia e lista do que some ao excluir a conta | exigência das lojas e clareza |

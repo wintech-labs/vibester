@@ -102,9 +102,9 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
 
     final aberto = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!aberto && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o mapa')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Não deu pra abrir o mapa')));
     }
   }
 
@@ -153,9 +153,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
                   ),
                   Expanded(
                     child: VibesterState.error(
-                      message:
-                          'Não foi possível carregar esse lugar. Confere sua '
-                          'conexão e tenta de novo.',
+                      message: 'Esse lugar não carregou. Tenta de novo.',
                       onAction: _reload,
                     ),
                   ),
@@ -288,7 +286,7 @@ class _PlaceDetailScreenState extends State<PlaceDetailScreen>
               animation: _tabController.animation!,
               builder: (context, _) => VibesterTabs(
                 padding: EdgeInsets.zero,
-                tabs: const [VibesterTab('Rolando'), VibesterTab('Eventos')],
+                tabs: const [VibesterTab('Rolando'), VibesterTab('Rolês')],
                 selected: _tabController.animation!.value.round(),
                 onSelected: _tabController.animateTo,
               ),
@@ -773,7 +771,7 @@ class _FollowButtonState extends State<_FollowButton>
   void _handleTap() {
     final wasActive = widget.active;
     widget.onTap();
-    // Só celebra ao ativar (seguir), não ao desativar (deixar de seguir).
+    // Só celebra ao ativar (salvar), não ao desativar (tirar dos salvos).
     if (!wasActive && !context.reduceMotion) {
       _controller.forward(from: 0);
     }
@@ -808,7 +806,7 @@ class _FollowButtonState extends State<_FollowButton>
             ],
           ),
         ),
-        label: widget.active ? 'Seguindo' : 'Seguir',
+        label: widget.active ? 'Salvo' : 'Salvar',
         // O botão não troca de estado, então não há o que tremer.
         shakeOnStateChange: false,
         onPressed: _handleTap,

@@ -131,7 +131,7 @@ class MediaProcessor {
       // novo ou refazer.
       throw const MediaException(
         MediaFailure.failed,
-        'Não foi possível preparar a foto. Tenta com outra.',
+        'Essa foto não abriu. Tenta com outra.',
       );
     }
     _owned.add(output.path);
@@ -184,7 +184,7 @@ class MediaProcessor {
     if (path == null || !File(path).existsSync()) {
       throw const MediaException(
         MediaFailure.failed,
-        'Não foi possível preparar o vídeo. Tenta com outro.',
+        'Esse vídeo não abriu. Tenta com outro.',
       );
     }
     _owned.add(path);
@@ -202,7 +202,7 @@ class MediaProcessor {
       _deleteQuietly(path);
       throw const MediaException(
         MediaFailure.failed,
-        'Não foi possível preparar o vídeo. Tenta com outro.',
+        'Esse vídeo não abriu. Tenta com outro.',
       );
     }
 
@@ -271,7 +271,7 @@ class MediaProcessor {
       debugPrint('Falha ao recortar imagem: $e');
       throw const MediaException(
         MediaFailure.failed,
-        'Não foi possível abrir o ajuste da foto.',
+        'Não deu pra ajustar a foto. Tenta de novo.',
       );
     }
   }

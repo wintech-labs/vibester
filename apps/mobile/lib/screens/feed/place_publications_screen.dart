@@ -49,7 +49,7 @@ class PlacePublicationsScreen extends StatelessWidget {
                 hasScrollBody: false,
                 child: VibesterState(
                   headline: 'Nada por aqui',
-                  message: 'Estes posts não estão mais no feed.',
+                  message: 'Esses posts saíram do feed.',
                   icon: Icons.photo_camera_outlined,
                 ),
               )

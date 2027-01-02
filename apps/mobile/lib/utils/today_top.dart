@@ -114,7 +114,7 @@ const mascotCast = <MascotMood, List<MascotPose>>{
       aboveBanner: 0.77,
     ),
     MascotPose('$_face/03_surpreso.png', 'Eita, já começou'),
-    MascotPose('$_acts/15_selfie.png', 'Partiu?'),
+    MascotPose('$_acts/15_selfie.png', 'Quem vai?'),
   ],
   MascotMood.later: [
     MascotPose('$_face/16_confiante.png', 'Hoje tem, viu?', aboveBanner: 0.78),
@@ -158,7 +158,7 @@ const mascotCast = <MascotMood, List<MascotPose>>{
   MascotMood.offline: [
     MascotPose(
       '$_face/12_serio_mao_na_cintura.png',
-      'Sem sinal por aqui',
+      'Travou por aqui',
       aboveBanner: 0.78,
     ),
   ],

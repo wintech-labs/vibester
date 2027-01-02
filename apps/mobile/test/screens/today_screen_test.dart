@@ -169,7 +169,7 @@ void main() {
 
     expect(find.text('1 rolê agora'), findsOneWidget);
     expect(find.text('Mais 1 hoje. O próximo é às 23h59.'), findsOneWidget);
-    expect(find.text('Seu próximo rolê'), findsOneWidget);
+    expect(find.text('Ainda hoje'), findsOneWidget);
     expect(card('Samba'), findsOneWidget);
     expect(card('Choro'), findsOneWidget);
   });
@@ -209,7 +209,7 @@ void main() {
     expect(top(tester).situation, TodaySituation.now);
     expect(find.text('Tá rolando'), findsOneWidget);
     expect(card('Virada'), findsOneWidget);
-    expect(find.text('Dá pra se planejar', skipOffstage: false), findsNothing);
+    expect(find.text('Vem aí', skipOffstage: false), findsNothing);
   });
 
   testWidgets('B com um rolê só: a lista vazia some', (tester) async {
@@ -218,7 +218,7 @@ void main() {
     expect(top(tester).situation, TodaySituation.later);
     expect(find.text('E mais tarde'), findsNothing);
     expect(find.byType(EventPosterCard), findsNothing);
-    expect(find.text('Hoje tá quieto'), findsNothing);
+    expect(find.text('Nada por enquanto'), findsNothing);
   });
 
   testWidgets('B sem nada hoje indica o da semana, e ele não se repete', (
@@ -227,7 +227,7 @@ void main() {
     events = [json('Vinil', tomorrow)];
     await open(tester, TodayTopVariant.call);
     expect(top(tester).situation, TodaySituation.nothing);
-    expect(find.text('Dá pra se planejar'), findsNothing);
+    expect(find.text('Vem aí'), findsNothing);
   });
 
   for (final variant in TodayTopVariant.values) {
@@ -236,7 +236,7 @@ void main() {
       events = null;
       await open(tester, variant);
       expect(top(tester).situation, TodaySituation.failed);
-      expect(find.text('Hoje tá quieto'), findsNothing);
+      expect(find.text('Nada por enquanto'), findsNothing);
 
       events = [json('Choro', tonight)];
       await tester.tap(find.text('Tentar de novo').first);

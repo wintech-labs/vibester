@@ -63,7 +63,7 @@ import 'package:mobile/service/interaction/interaction_tracker.dart';
 /// pós-publicação — os mesmos caminhos de antes do arraste existir.
 ///
 /// BARRAS FLUTUANTES: o dock que some ao descer e volta ao subir também pode
-/// ser desligado nos Ajustes ("Barras flutuantes", ligado de fábrica).
+/// ser desligado nos Ajustes ("Esconder barras ao rolar", ligado de fábrica).
 /// Desligado, a navbar fica sempre à vista. A mesma preferência vale para o
 /// cabeçalho do feed e o da tela de posts do perfil.
 class HomeScreen extends StatefulWidget {
@@ -269,7 +269,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     _lastBackPress = now;
     ScaffoldMessenger.of(context).showSnackBar(
       const SnackBar(
-        content: Text('Aperte voltar de novo pra sair'),
+        content: Text('Toca em voltar de novo pra sair. Já vai?'),
         duration: Duration(seconds: 2),
       ),
     );

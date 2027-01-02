@@ -127,7 +127,7 @@ class ExploreScreenState extends State<ExploreScreen> {
       if (!mounted || query != _query) return;
       setState(() {
         _loadingUsers = false;
-        _usersError = 'Não foi possível buscar pessoas agora';
+        _usersError = 'Não deu pra buscar pessoas agora';
       });
     }
   }
@@ -421,9 +421,7 @@ class ExploreScreenState extends State<ExploreScreen> {
         padding: const EdgeInsets.only(bottom: AppSpacing.dockGap),
         child: VibesterState(
           headline: 'Nada com esse nome',
-          message:
-              'Não achamos “$_query” em lugares, rolês ou pessoas. Tenta um '
-              'termo mais curto, ou busca pela categoria.',
+          message: '“$_query” a gente não conhece. Tenta só um pedaço do nome.',
           icon: Icons.search_off_rounded,
           illustration: 'assets/img/mascote/lupa.png',
         ),
@@ -452,7 +450,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _placeResults(List<PlaceModel> places) {
-    if (places.isEmpty) return const _EmptyTab('Nenhum lugar encontrado.');
+    if (places.isEmpty) return const _EmptyTab('Nenhum lugar com esse nome');
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -469,7 +467,7 @@ class ExploreScreenState extends State<ExploreScreen> {
   }
 
   Widget _eventResults(List<EventModel> events) {
-    if (events.isEmpty) return const _EmptyTab('Nenhum rolê encontrado.');
+    if (events.isEmpty) return const _EmptyTab('Nenhum rolê com esse nome');
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
@@ -509,7 +507,7 @@ class ExploreScreenState extends State<ExploreScreen> {
     }
     final blocks = context.watch<BlockProvider>();
     final users = _users.where((u) => !blocks.isBlocked(u.accountId)).toList();
-    if (users.isEmpty) return const _EmptyTab('Nenhuma pessoa encontrada.');
+    if (users.isEmpty) return const _EmptyTab('Ninguém com esse nome');
 
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(

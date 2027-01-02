@@ -105,9 +105,7 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-          content: Text(
-            'Erro ao entrar após confirmação. Faça login manualmente.',
-          ),
+          content: Text('E-mail confirmado. Agora entra com a sua senha.'),
         ),
       );
       // Fallback de erro: descarta register e email-confirm, deixando
@@ -154,7 +152,7 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
           content: Text(
             e is Exception
                 ? e.toString().replaceFirst('Exception: ', '')
-                : 'Código inválido ou expirado',
+                : 'Código errado ou vencido. Confere no seu e-mail.',
           ),
         ),
       );
@@ -232,7 +230,8 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
                           ),
                           children: [
                             const TextSpan(
-                              text: 'Mandamos um código de 6 dígitos para ',
+                              text:
+                                  'A gente mandou um código de 6 números pra ',
                             ),
                             TextSpan(
                               text: widget.email,
@@ -302,7 +301,7 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
                               const SizedBox(width: AppSpacing.sm),
                               Expanded(
                                 child: Text(
-                                  'Código inválido ou incompleto',
+                                  'Confere o código: são 6 números',
                                   style: context.typography.labelMedium
                                       .copyWith(color: context.colors.error),
                                 ),
@@ -313,7 +312,7 @@ class _EmailConfirmScreenState extends State<EmailConfirmScreen> {
 
                       const SizedBox(height: AppSpacing.xl),
                       VibesterButton(
-                        label: 'Verificar e-mail',
+                        label: 'Confirmar e-mail',
                         state: _isLoading
                             ? VibesterButtonState.loading
                             : VibesterButtonState.idle,

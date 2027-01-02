@@ -137,7 +137,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 children: [
                   const ScreenHeader(
                     title: 'Cria sua\nconta',
-                    subtitle: 'Leva um minuto.',
+                    subtitle: 'Mais rápido que escolher a roupa.',
                   ),
 
                   Padding(
@@ -161,14 +161,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           onChanged: (_) => setState(() {}),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Informe seu nome de usuário';
+                              return 'Faltou o nome de usuário';
                             }
                             if (value.contains('@')) {
-                              return 'O nome de usuário não pode conter "@"';
+                              return 'Aqui vai sem "@"';
                             }
                             if (UsernameInputFormatter.normalize(value) !=
                                 value) {
-                              return 'Use só letras minúsculas e sem acento';
+                              return 'Só letra minúscula, sem acento';
                             }
                             return null;
                           },
@@ -200,10 +200,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ],
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Informe seu e-mail';
+                              return 'Faltou o e-mail';
                             }
                             if (!EmailValidator.validate(value.trim())) {
-                              return 'Esse e-mail não parece válido';
+                              return 'Confere o e-mail, tem algo errado';
                             }
                             return null;
                           },
@@ -217,7 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               setState(() => _dataNascimento = data),
                           validator: (value) {
                             if (value == null) {
-                              return 'Informe sua data de nascimento';
+                              return 'Faltou a data de nascimento';
                             }
                             if (!hasMinimumAge(value)) {
                               return 'O Vibester é só para maiores de '

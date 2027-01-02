@@ -28,8 +28,8 @@ Future<bool> confirmAndDeletePost(
 
   final confirmar = await showVibesterConfirm(
     context,
-    title: 'Excluir publicação?',
-    message: 'Ela some do seu perfil e do feed. Não dá pra desfazer.',
+    title: 'Excluir post?',
+    message: 'Ele some do seu perfil e do feed. Não dá pra desfazer.',
     confirmLabel: 'Excluir',
     destructive: true,
   );
@@ -41,9 +41,7 @@ Future<bool> confirmAndDeletePost(
   try {
     await feed.deletePublication(postId, userId);
     userProvider.ajustarTotalPosts(-1);
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Publicação excluída')),
-    );
+    messenger.showSnackBar(const SnackBar(content: Text('Post excluído')));
     return true;
   } catch (e) {
     debugPrint('Exclusão do post $postId falhou: $e');

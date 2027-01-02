@@ -31,7 +31,9 @@ class UserService {
         },
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao criar conta'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra criar a conta. Tenta de novo.'),
+      );
     }
   }
 
@@ -55,7 +57,9 @@ class UserService {
 
       return response.data;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao fazer login'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra entrar. Confere o usuário e a senha.'),
+      );
     }
   }
 
@@ -65,7 +69,9 @@ class UserService {
       final response = await ApiClient.dio.get(ApiEndpoints.getProfileById(id));
       return response.data;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar perfil'));
+      throw Exception(
+        apiErrorMessage(e, 'O perfil não carregou. Tenta de novo.'),
+      );
     }
   }
 
@@ -82,7 +88,7 @@ class UserService {
       );
       return response.data;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao atualizar nome'));
+      throw Exception(apiErrorMessage(e, 'Não deu pra salvar. Tenta de novo.'));
     }
   }
 
@@ -98,7 +104,9 @@ class UserService {
       );
       return response.data;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao atualizar bio'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra salvar a bio. Tenta de novo.'),
+      );
     }
   }
 
@@ -119,7 +127,9 @@ class UserService {
         },
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao atualizar o perfil'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra salvar o perfil. Tenta de novo.'),
+      );
     }
   }
 
@@ -142,7 +152,9 @@ class UserService {
 
       return response.data;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao atualizar avatar'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra trocar a foto. Tenta de novo.'),
+      );
     }
   }
 
@@ -156,7 +168,7 @@ class UserService {
         data: {'followerId': followerId, 'followingId': followingId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao seguir usuário'));
+      throw Exception(apiErrorMessage(e, 'Não deu pra seguir. Tenta de novo.'));
     }
   }
 
@@ -170,7 +182,12 @@ class UserService {
       );
       return response.data['isFollowing'] ?? false;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao verificar status de seguir'));
+      throw Exception(
+        apiErrorMessage(
+          e,
+          'Não deu pra ver se você segue esse perfil. Tenta de novo.',
+        ),
+      );
     }
   }
 
@@ -184,7 +201,9 @@ class UserService {
         data: {'followerId': followerId, 'followingId': followingId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao deixar de seguir usuário'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra deixar de seguir. Tenta de novo.'),
+      );
     }
   }
 
@@ -200,7 +219,7 @@ class UserService {
     ApiEndpoints.followers(accountId),
     cursor: cursor,
     limit: limit,
-    fallback: 'Erro ao carregar seguidores',
+    fallback: 'Os seguidores não carregaram. Tenta de novo.',
   );
 
   /// Quem `accountId` segue, do follow mais recente para o mais antigo.
@@ -212,7 +231,7 @@ class UserService {
     ApiEndpoints.following(accountId),
     cursor: cursor,
     limit: limit,
-    fallback: 'Erro ao carregar quem esse perfil segue',
+    fallback: 'A lista de quem esse perfil segue não carregou. Tenta de novo.',
   );
 
   Future<FollowProfilesPage> _listFollow(
@@ -252,7 +271,7 @@ class UserService {
       return response.data['shareUrl'] as String;
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao gerar link de compartilhamento'),
+        apiErrorMessage(e, 'Não deu pra criar o link. Tenta de novo.'),
       );
     }
   }
@@ -269,7 +288,7 @@ class UserService {
       final status = e.response?.statusCode;
       if (status == 404 || status == 400) return null;
       throw Exception(
-        apiErrorMessage(e, 'Erro ao abrir link de compartilhamento'),
+        apiErrorMessage(e, 'Não deu pra abrir esse link. Tenta de novo.'),
       );
     }
   }
@@ -282,7 +301,9 @@ class UserService {
       final data = response.data['data'] as List;
       return data.map((json) => UserSearchResult.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao pesquisar usuários'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra buscar pessoas agora. Tenta de novo.'),
+      );
     }
   }
 
@@ -296,7 +317,9 @@ class UserService {
         data: {'email': email, 'code': code},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Código inválido ou expirado'));
+      throw Exception(
+        apiErrorMessage(e, 'Código errado ou vencido. Confere no seu e-mail.'),
+      );
     }
   }
 
@@ -309,7 +332,9 @@ class UserService {
         data: {'email': email},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível enviar o código'));
+      throw Exception(
+        apiErrorMessage(e, 'O código não foi enviado. Tenta de novo.'),
+      );
     }
   }
 
@@ -324,7 +349,9 @@ class UserService {
         data: {'email': email, 'code': code, 'password': password},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível redefinir a senha'));
+      throw Exception(
+        apiErrorMessage(e, 'A senha não foi trocada. Tenta de novo.'),
+      );
     }
   }
 
@@ -337,7 +364,9 @@ class UserService {
         data: {'password': password},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível excluir a conta'));
+      throw Exception(
+        apiErrorMessage(e, 'A conta não foi excluída. Tenta de novo.'),
+      );
     }
   }
 }

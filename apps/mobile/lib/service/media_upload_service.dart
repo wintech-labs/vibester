@@ -100,7 +100,7 @@ class MediaUploadService {
       );
       final urls = await _getUploadUrls(userId: userId, items: chunk);
       if (urls.length != chunk.length) {
-        throw Exception('Erro ao gerar URLs de upload');
+        throw Exception('O envio não terminou. Tenta de novo.');
       }
       targets.addAll(urls);
     }
@@ -171,7 +171,9 @@ class MediaUploadService {
           ),
       ];
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao gerar URLs de upload'));
+      throw Exception(
+        apiErrorMessage(e, 'O envio não terminou. Tenta de novo.'),
+      );
     }
   }
 
@@ -193,7 +195,7 @@ class MediaUploadService {
     } on DioException catch (e) {
       // O R2 responde XML: a mensagem dele não serve para a tela.
       throw Exception(
-        apiErrorMessage(e, 'Não foi possível enviar o arquivo. Tenta de novo.'),
+        apiErrorMessage(e, 'O envio não terminou. Tenta de novo.'),
       );
     }
   }

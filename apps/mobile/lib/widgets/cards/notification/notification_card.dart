@@ -40,13 +40,13 @@ class NotificationCard extends StatelessWidget {
 
     switch (notification.tipo) {
       case 'like':
-        return plural ? 'curtiram sua publicação' : 'curtiu sua publicação';
+        return plural ? 'curtiram seu post' : 'curtiu seu post';
       case 'comment':
         final conteudo = notification.conteudo;
         final trecho = conteudo.isNotEmpty ? ': "$conteudo"' : '';
         return plural
-            ? 'comentaram sua publicação$trecho'
-            : 'comentou sua publicação$trecho';
+            ? 'comentaram seu post$trecho'
+            : 'comentou seu post$trecho';
       case 'follow':
         return plural ? 'começaram a seguir você' : 'começou a seguir você';
       case 'post_rejected':
@@ -55,7 +55,7 @@ class NotificationCard extends StatelessWidget {
         final conteudo = notification.conteudo;
         return conteudo.isNotEmpty
             ? conteudo
-            : 'Sua publicação não segue as diretrizes da comunidade.';
+            : 'Seu post não segue as diretrizes da comunidade.';
       default:
         return '';
     }

@@ -80,7 +80,7 @@ class _SavedScreenState extends State<SavedScreen> {
             ),
             VibesterTabs(
               tabs: [
-                VibesterTab('Vou ir', count: upcoming.length),
+                VibesterTab('Eu vou', count: upcoming.length),
                 VibesterTab('Lugares', count: savedPlaces.length),
               ],
               selected: _tab.index,
@@ -125,8 +125,7 @@ class _EventsList extends StatelessWidget {
           VibesterState(
             headline: 'Nenhum rolê marcado',
             message:
-                'Quando você confirmar presença num evento, ele fica aqui '
-                'com data e hora, pra você não perder.',
+                'Tá tudo em aberto. Achou um rolê bom? Toca em "Vou nessa".',
             icon: Icons.event_available_outlined,
           ),
         ],
@@ -190,8 +189,8 @@ class _PlacesList extends StatelessWidget {
           VibesterState(
             headline: 'Nada salvo ainda',
             message:
-                'Salve os lugares que você quer acompanhar e veja o '
-                'movimento deles direto daqui.',
+                'Salva um lugar e vê daqui se tá cheio. '
+                'Melhor que descobrir na fila.',
             icon: Icons.bookmark_border_rounded,
           ),
         ],

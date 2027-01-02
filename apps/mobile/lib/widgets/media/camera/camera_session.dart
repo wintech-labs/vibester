@@ -152,7 +152,7 @@ class CameraSession extends ChangeNotifier with WidgetsBindingObserver {
     if (controller == null || _status != CameraStatus.ready) {
       throw const MediaException(
         MediaFailure.failed,
-        'A câmera ainda não está pronta.',
+        'A câmera ainda não tá pronta. Tenta de novo.',
       );
     }
 

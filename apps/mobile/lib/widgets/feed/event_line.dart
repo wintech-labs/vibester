@@ -68,9 +68,7 @@ class EventLine extends StatelessWidget {
                   ),
                   if (going > 0)
                     Text(
-                      going == 1
-                          ? '1 pessoa confirmada'
-                          : '$going pessoas confirmadas',
+                      going == 1 ? '1 pessoa vai' : '$going pessoas vão',
                       style: detail,
                     ),
                 ],

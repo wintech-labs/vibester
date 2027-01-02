@@ -52,13 +52,13 @@ void main() {
       await pumpComponent(
         tester,
         VibesterTabs(
-          tabs: const [VibesterTab('Vou ir'), VibesterTab('Lugares')],
+          tabs: const [VibesterTab('Eu vou'), VibesterTab('Lugares')],
           selected: 0,
           onSelected: (_) => toques++,
         ),
       );
 
-      await tester.tap(find.text('Vou ir'));
+      await tester.tap(find.text('Eu vou'));
       expect(toques, 0);
     });
 

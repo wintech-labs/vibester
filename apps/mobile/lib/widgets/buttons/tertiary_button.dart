@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile/widgets/buttons/vibester_button.dart';
 
-/// Confirmação de presença em evento ("Vou ir" → "Confirmado"). Fachada fina
+/// Confirmação de presença em evento ("Eu vou" → "Confirmado"). Fachada fina
 /// sobre [VibesterButton]; a variante `accent` (brasa) marca que é a ação
 /// que conecta o usuário ao rolê, não uma ação de formulário.
 class TertiaryButton extends StatelessWidget {
@@ -46,7 +46,7 @@ enum ButtonState {
   };
 
   String get label => switch (this) {
-    ButtonState.idle => 'Vou ir',
+    ButtonState.idle => 'Eu vou',
     ButtonState.loading => 'Confirmando...',
     ButtonState.success => 'Confirmado',
     ButtonState.error => 'Erro',

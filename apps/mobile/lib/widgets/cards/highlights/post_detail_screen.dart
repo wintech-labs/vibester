@@ -44,8 +44,8 @@ class PostDetailArgs {
 /// Feed dos posts de um perfil (ou de um lugar), aberto a partir da grade.
 ///
 /// BARRAS FLUTUANTES: o cabeçalho com o voltar some ao descer e volta ao
-/// subir só com "Barras flutuantes" ligado nos Ajustes (o padrão). Desligado,
-/// fica fixo.
+/// subir só com "Esconder barras ao rolar" ligado nos Ajustes (o padrão).
+/// Desligado, fica fixo.
 ///
 /// Cada post mantém o formato do detalhe de antes — mídia 4:5, curtida,
 /// legenda e data —, só que empilhados na ordem da grade. A tela abre já no
@@ -325,7 +325,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
       (p) => p.floatingBars,
     );
 
-    // "Meus Posts" só quando todos são da conta logada; na grade de outro
+    // "Seus posts" só quando todos são da conta logada; na grade de outro
     // perfil ou de um lugar, "Posts".
     final meus =
         viewerId != null &&
@@ -386,7 +386,7 @@ class _PostDetailScreenState extends State<PostDetailScreen> {
                 // BARRAS FLUTUANTES: desligado, sempre à vista.
                 visible: _headerVisible || !floatingBars,
                 height: _headerHeight,
-                title: meus ? 'Meus Posts' : 'Posts',
+                title: meus ? 'Seus posts' : 'Posts',
               ),
             ),
           ],
@@ -517,7 +517,7 @@ class _PostItem extends StatelessWidget {
                 right: AppSpacing.lg,
                 child: _FloatingButton(
                   icon: Icons.more_horiz_rounded,
-                  label: 'Opções da publicação',
+                  label: 'Opções do post',
                   onTap: onOptions,
                 ),
               ),

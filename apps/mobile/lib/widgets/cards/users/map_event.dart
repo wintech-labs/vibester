@@ -24,9 +24,9 @@ class MapEvent extends StatelessWidget {
 
     final aberto = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!aberto && context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o mapa')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Não deu pra abrir o mapa')));
     }
   }
 

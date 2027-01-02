@@ -137,7 +137,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
           );
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Não deu pra confirmar agora')),
+          const SnackBar(
+            content: Text('Não deu pra salvar agora. Tenta de novo.'),
+          ),
         );
       }
     } finally {
@@ -169,7 +171,9 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
     final aberto = await launchUrl(uri, mode: LaunchMode.externalApplication);
     if (!aberto && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível abrir o link')),
+        const SnackBar(
+          content: Text('Não deu pra abrir esse link. Tenta de novo.'),
+        ),
       );
     }
   }
@@ -270,7 +274,7 @@ class _EventDetailScreenState extends State<EventDetailScreen> {
                                   if (_event.placeId != null) ...[
                                     const SizedBox(height: AppSpacing.sm),
                                     VibesterButton(
-                                      label: 'Ver o estabelecimento',
+                                      label: 'Ver o lugar',
                                       icon: Icons.storefront_outlined,
                                       variant: VibesterButtonVariant.outline,
                                       compact: true,
@@ -595,9 +599,7 @@ class _Confirmed extends StatelessWidget {
           const SizedBox(width: AppSpacing.md),
           Expanded(
             child: Text(
-              count == 1
-                  ? 'pessoa confirmou presença'
-                  : 'pessoas confirmaram presença',
+              count == 1 ? 'pessoa marcou que vai' : 'pessoas marcaram que vão',
               style: type.bodyMedium.copyWith(color: colors.textSecondary),
             ),
           ),
@@ -678,7 +680,7 @@ class _ActionBar extends StatelessWidget {
                 child: VibesterButton(
                   shakeOnStateChange: false,
                   label: 'Vou nessa',
-                  successLabel: 'Presença confirmada',
+                  successLabel: 'Tô dentro',
                   icon: Icons.bolt_rounded,
                   variant: confirmed
                       ? VibesterButtonVariant.outline

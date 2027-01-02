@@ -42,8 +42,8 @@ class _FavoritePlacesScreenState extends State<FavoritePlacesScreen> {
               VibesterState(
                 headline: 'Nada salvo ainda',
                 message:
-                    'Salve os lugares que você quer acompanhar e veja o '
-                    'movimento deles direto daqui.',
+                    'Salva um lugar e vê daqui se tá cheio. '
+                    'Melhor que descobrir na fila.',
                 icon: Icons.bookmark_border_rounded,
               ),
             ],

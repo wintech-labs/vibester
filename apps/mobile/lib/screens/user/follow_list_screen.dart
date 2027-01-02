@@ -120,7 +120,7 @@ class _FollowListScreenState extends State<FollowListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             ScreenHeader(
-              title: 'Conexões',
+              title: 'Quem segue quem',
               subtitle: titulo == null || titulo.isEmpty ? null : titulo,
               bottomSpacing: AppSpacing.sm,
             ),
@@ -218,7 +218,7 @@ class _FollowListState extends State<_FollowList> {
     if (widget.accountId.isEmpty) {
       setState(() {
         _carregando = false;
-        _erro = 'Perfil não identificado';
+        _erro = 'Esse perfil não carregou. Volta e abre de novo.';
       });
       return;
     }
@@ -270,9 +270,9 @@ class _FollowListState extends State<_FollowList> {
 
   String get _mensagemVazia => switch (widget.tab) {
     FollowTab.seguidores =>
-      'Quando alguém começar a seguir, aparece aqui.',
+      'Ninguém seguindo ainda. Todo mundo começa do zero.',
     FollowTab.seguindo =>
-      'Ninguém seguido ainda. Procure gente na Busca.',
+      'Não segue ninguém ainda. Procura a galera na busca.',
   };
 
   /// Estado vazio ou de erro dentro de um rolável: puxar para atualizar

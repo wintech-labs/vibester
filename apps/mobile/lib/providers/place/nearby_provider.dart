@@ -121,7 +121,7 @@ class NearbyProvider extends ChangeNotifier {
       );
       _lastFetchedAt = DateTime.now();
     } catch (e) {
-      _error = 'Não foi possível carregar o que está perto de você';
+      _error = 'Os lugares perto de você não carregaram. Tenta de novo.';
       debugPrint('NearbyProvider: falha ao buscar próximos ($e)');
     } finally {
       _isLoading = false;

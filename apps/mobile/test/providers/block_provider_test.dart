@@ -24,7 +24,7 @@ class _FakeSafetyService extends SafetyService {
   Future<void> block(String accountId) async {
     if (failNext) {
       failNext = false;
-      throw Exception('Não foi possível bloquear agora');
+      throw Exception('O bloqueio não foi feito. Tenta de novo.');
     }
     blocked.add(accountId);
   }
@@ -33,7 +33,7 @@ class _FakeSafetyService extends SafetyService {
   Future<void> unblock(String accountId) async {
     if (failNext) {
       failNext = false;
-      throw Exception('Não foi possível desbloquear agora');
+      throw Exception('O desbloqueio não foi feito. Tenta de novo.');
     }
     unblocked.add(accountId);
   }

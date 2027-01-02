@@ -76,7 +76,7 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                 ),
                 children: [
                   const ScreenHeader(
-                    title: 'Recuperar\nacesso',
+                    title: 'Esqueceu\na senha?',
                     bottomSpacing: AppSpacing.md,
                   ),
                   Padding(
@@ -87,8 +87,8 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Informe o e-mail da sua conta. A gente manda um '
-                          'código de 6 dígitos pra você criar uma senha nova.',
+                          'Coloca o e-mail da sua conta. A gente manda um '
+                          'código de 6 números pra criar outra senha.',
                           style: context.typography.bodyLarge.copyWith(
                             color: colors.textSecondary,
                           ),
@@ -104,10 +104,10 @@ class _RecoverPasswordScreenState extends State<RecoverPasswordScreen> {
                           onSubmitted: (_) => _enviarCodigo(),
                           validator: (value) {
                             if (value == null || value.trim().isEmpty) {
-                              return 'Informe seu e-mail';
+                              return 'Faltou o e-mail';
                             }
                             if (!EmailValidator.validate(value.trim())) {
-                              return 'Esse e-mail não parece válido';
+                              return 'Confere o e-mail, tem algo errado';
                             }
                             return null;
                           },

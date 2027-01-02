@@ -539,12 +539,12 @@ void main() {
       await pumpComponent(
         tester,
         const VibesterState.error(
-          message: 'Não foi possível carregar os eventos',
+          message: 'Os rolês não carregaram. Tenta de novo.',
         ),
       );
 
-      expect(find.text('Deu ruim'), findsOneWidget);
-      expect(find.text('Não foi possível carregar os eventos'), findsOneWidget);
+      expect(find.text('Deu erro'), findsOneWidget);
+      expect(find.text('Os rolês não carregaram. Tenta de novo.'), findsOneWidget);
       expect(find.textContaining('DioException'), findsNothing);
       expect(find.textContaining('Exception:'), findsNothing);
     });

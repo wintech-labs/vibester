@@ -14,7 +14,9 @@ class PlaceService {
       );
       return _parsePage(response.data);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar estabelecimentos'));
+      throw Exception(
+        apiErrorMessage(e, 'Os lugares não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -26,7 +28,7 @@ class PlaceService {
       return _parsePage(response.data);
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao buscar estabelecimentos por categoria'),
+        apiErrorMessage(e, 'Os lugares não carregaram. Tenta de novo.'),
       );
     }
   }
@@ -39,7 +41,7 @@ class PlaceService {
       return PlaceModel.fromJson(response.data);
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao buscar perfil do estabelecimento'),
+        apiErrorMessage(e, 'Esse lugar não carregou. Tenta de novo.'),
       );
     }
   }

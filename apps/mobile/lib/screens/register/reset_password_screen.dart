@@ -112,9 +112,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
       HapticFeedback.mediumImpact();
       if (!mounted) return;
       messenger.showSnackBar(
-        const SnackBar(
-          content: Text('Senha redefinida. Entra com a nova senha.'),
-        ),
+        const SnackBar(content: Text('Senha trocada. Agora entra com a nova.')),
       );
       Navigator.pushNamedAndRemoveUntil(
         context,
@@ -185,8 +183,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                             children: [
                               const TextSpan(
                                 text:
-                                    'Se houver conta com esse e-mail, o '
-                                    'código chegou em ',
+                                    'Se esse e-mail tiver conta aqui, o '
+                                    'código chega em ',
                               ),
                               TextSpan(
                                 text: widget.email,
@@ -292,7 +290,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           ],
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Informe a nova senha';
+                              return 'Faltou a nova senha';
                             }
                             if (value.length < 8) {
                               return 'A senha precisa de pelo menos 8 caracteres';
@@ -314,7 +312,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                           onSubmitted: (_) => _confirmar(),
                           validator: (value) {
                             if (value == null || value.isEmpty) {
-                              return 'Repita a nova senha';
+                              return 'Repete a nova senha';
                             }
                             if (value != _senhaController.text) {
                               return 'As senhas não são iguais';
@@ -324,7 +322,7 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                         ),
                         const SizedBox(height: AppSpacing.xl),
                         VibesterButton(
-                          label: 'Redefinir senha',
+                          label: 'Salvar nova senha',
                           state: _salvando
                               ? VibesterButtonState.loading
                               : VibesterButtonState.idle,

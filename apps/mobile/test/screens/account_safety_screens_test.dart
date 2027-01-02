@@ -72,7 +72,7 @@ void main() {
     await tester.tap(find.text('Excluir minha conta'));
     await tester.pump();
 
-    expect(find.text('Digite sua senha para confirmar'), findsOneWidget);
+    expect(find.text('Faltou a senha'), findsOneWidget);
     expect(service.deletedWith, isEmpty);
 
     await tester.enterText(find.byType(TextField), 'minhaSenha1');
@@ -114,9 +114,9 @@ void main() {
         RegExp('reenviar código', caseSensitive: false),
       ), findsOneWidget);
 
-    await tester.tap(find.text('Redefinir senha'));
+    await tester.tap(find.text('Salvar nova senha'));
     await tester.pump();
-    expect(find.text('Informe a nova senha'), findsOneWidget);
+    expect(find.text('Faltou a nova senha'), findsOneWidget);
     expect(service.resets, isEmpty);
 
     // O Pinput tem EditableText próprio; os TextField são as duas senhas.
@@ -128,12 +128,12 @@ void main() {
     await tester.enterText(codigo, '123456');
     await tester.enterText(senhas.at(0), 'novaSenha1');
     await tester.enterText(senhas.at(1), 'outraSenha');
-    await tester.tap(find.text('Redefinir senha'));
+    await tester.tap(find.text('Salvar nova senha'));
     await tester.pump();
     expect(find.text('As senhas não são iguais'), findsOneWidget);
 
     await tester.enterText(senhas.at(1), 'novaSenha1');
-    await tester.tap(find.text('Redefinir senha'));
+    await tester.tap(find.text('Salvar nova senha'));
     await tester.pump();
 
     expect(service.resets, [
@@ -149,7 +149,7 @@ void main() {
     await tester.pump();
 
     expect(
-      find.text('Para criar a conta, aceite os Termos e a Política'),
+      find.text('Falta aceitar os Termos e a Política'),
       findsOneWidget,
     );
   });

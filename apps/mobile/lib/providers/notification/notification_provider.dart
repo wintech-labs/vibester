@@ -42,7 +42,7 @@ class NotificationProvider extends ChangeNotifier {
       // isto, "deu erro" e "não há notificações" eram indistinguíveis até
       // para quem estava depurando.
       debugPrint('[notifications] fetchNotifications falhou: $e');
-      error = 'Não foi possível carregar as notificações';
+      error = 'As notificações não carregaram. Tenta de novo.';
     } finally {
       isLoading = false;
       notifyListeners();

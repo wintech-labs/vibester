@@ -134,7 +134,7 @@ class PropertyHighlightsScreenState extends State<PropertyHighlightsScreen>
     } catch (e) {
       if (!mounted) return;
       setState(() {
-        _erro = 'Não foi possível carregar as fotos';
+        _erro = 'Os posts não carregaram. Tenta de novo.';
       });
     } finally {
       if (mounted) {
@@ -173,7 +173,7 @@ class PropertyHighlightsScreenState extends State<PropertyHighlightsScreen>
             const VibesterState(
               headline: 'Nenhuma foto',
               message:
-                  'As publicações aparecem aqui em grade assim que existirem.',
+                  'Nenhum post ainda. Tá guardando o melhor pro final.',
               icon: Icons.photo_camera_outlined,
             ),
       );

@@ -74,7 +74,9 @@ class _EventListScreenState extends State<EventListScreen> {
         widget.placeId!,
       );
     } catch (e) {
-      _placeError = 'Não foi possível carregar os eventos do local';
+      _placeError =
+          'Os rolês desse lugar não carregaram. '
+          'Tenta de novo.';
     } finally {
       if (mounted) setState(() => _isLoadingPlace = false);
     }
@@ -170,10 +172,8 @@ class _EventListScreenState extends State<EventListScreen> {
           VibesterState(
             headline: 'Agenda vazia',
             message: _isPlaceScoped
-                ? 'Esse lugar ainda não tem eventos marcados. Puxa pra '
-                      'atualizar em alguns minutos.'
-                : 'Nenhum evento marcado por enquanto. Puxa pra atualizar em '
-                      'alguns minutos.',
+                ? 'Esse lugar não tem nada marcado. Tá fazendo suspense.'
+                : 'Nenhum rolê marcado por enquanto. Puxa a tela, vai que.',
             icon: Icons.event_busy_outlined,
           ),
         ],

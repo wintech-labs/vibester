@@ -116,7 +116,7 @@ class _ReportSheetState extends State<ReportSheet> {
     final colors = context.colors;
     final type = context.typography;
     final alvo = widget.targetType == ReportTargetType.post
-        ? 'publicação'
+        ? 'post'
         : 'perfil';
 
     return Padding(
@@ -142,7 +142,7 @@ class _ReportSheetState extends State<ReportSheet> {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Quem foi denunciado não fica sabendo quem denunciou. A gente '
+            'A pessoa denunciada não fica sabendo quem denunciou. A gente '
             'analisa em até 24 horas e remove o que violar os Termos de Uso.',
             style: type.bodyMedium.copyWith(color: colors.textSecondary),
           ),

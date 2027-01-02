@@ -132,7 +132,7 @@ class PlaceListProvider extends ChangeNotifier {
       _lastFetchedAt = DateTime.now();
       _syncFlags();
     } catch (e) {
-      error = 'Não foi possível carregar os estabelecimentos';
+      error = 'Os lugares não carregaram. Tenta de novo.';
     } finally {
       isLoading = false;
       notifyListeners();

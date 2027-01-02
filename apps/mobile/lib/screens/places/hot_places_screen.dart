@@ -136,9 +136,9 @@ class _HotPlacesScreenState extends State<HotPlacesScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: [
           VibesterState(
-            headline: _query.isEmpty ? 'Nada por aqui' : 'Nada com esse nome',
+            headline: _query.isEmpty ? 'Lista vazia' : 'Nada com esse nome',
             message: _query.isEmpty
-                ? 'Nenhum estabelecimento cadastrado ainda.'
+                ? 'Nenhum lugar por aqui ainda.'
                 : 'Tenta outro nome ou uma categoria.',
             icon: Icons.storefront_outlined,
           ),

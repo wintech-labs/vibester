@@ -94,7 +94,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             const SettingsGroupLabel('Conta'),
             SettingsRow(
               icon: Icons.person_outline_rounded,
-              label: 'Informações pessoais',
+              label: 'Seus dados',
               onTap: () => Navigator.pushNamed(
                 context,
                 AppRoutes.personalInformationSettings,
@@ -111,7 +111,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             if (favoritesHidden != null)
               _SwitchRow(
                 icon: Icons.storefront_outlined,
-                label: 'Mostrar meus lugares favoritos no perfil',
+                label: 'Mostrar meus lugares salvos no perfil',
                 value: !favoritesHidden,
                 onChanged: _setFavoritesShown,
               ),
@@ -137,7 +137,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             _SwitchRow(
               icon: Icons.call_to_action_outlined,
-              label: 'Barras flutuantes',
+              label: 'Esconder barras ao rolar',
               value: preferences.floatingBars,
               onChanged: preferences.setFloatingBars,
             ),

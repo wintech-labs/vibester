@@ -22,7 +22,10 @@ class CloseToYouService {
       return data.map((json) => PlaceModel.fromJson(json)).toList();
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao buscar estabelecimentos próximos'),
+        apiErrorMessage(
+          e,
+          'Os lugares perto de você não carregaram. Tenta de novo.',
+        ),
       );
     }
   }

@@ -71,7 +71,9 @@ class PostService {
       );
       return _parseCreated(response.data);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao publicar post'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra publicar. Tenta de novo.'),
+      );
     }
   }
 
@@ -85,7 +87,7 @@ class PostService {
         data: {'userId': userId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao curtir post'));
+      throw Exception(apiErrorMessage(e, 'Não deu pra curtir. Tenta de novo.'));
     }
   }
 
@@ -99,7 +101,9 @@ class PostService {
         data: {'userId': userId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao descurtir post'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra descurtir. Tenta de novo.'),
+      );
     }
   }
 
@@ -118,7 +122,9 @@ class PostService {
       );
     } on DioException catch (e) {
       if (e.response?.statusCode == 404) return;
-      throw Exception(apiErrorMessage(e, 'Erro ao excluir post'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra excluir o post. Tenta de novo.'),
+      );
     }
   }
 

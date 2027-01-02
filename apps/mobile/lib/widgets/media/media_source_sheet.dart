@@ -83,7 +83,7 @@ class _MediaSourceSheet extends StatelessWidget {
                       child: _SourceTile(
                         icon: Icons.photo_library_outlined,
                         label: 'Galeria',
-                        hint: 'Do seu rolo',
+                        hint: 'Do aparelho',
                         onTap: () => _choose(context, MediaSource.gallery),
                       ),
                     ),

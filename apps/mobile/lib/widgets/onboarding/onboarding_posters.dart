@@ -265,7 +265,7 @@ class TastePoster extends StatelessWidget {
               scope: scope,
               cta: 'Continuar',
               note: switch (selected.length) {
-                0 => 'Pode escolher depois',
+                0 => 'Dá pra escolher depois',
                 1 => '1 escolhido',
                 final n => '$n escolhidos',
               },
@@ -334,14 +334,14 @@ class InvitePoster extends StatelessWidget {
               children: [
                 PosterTitle(
                   scope: scope,
-                  lines: const ['Seu rolê', 'começa aqui'],
+                  lines: const ['O que tem', 'perto de você?'],
                   size: 72,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 PosterFade(
                   animation: scope.beat(460, 420),
                   child: Text(
-                    'Com a sua localização, a gente mostra o que tá perto.',
+                    'A gente usa sua localização pra mostrar o que tá perto.',
                     style: context.typography.titleMedium.copyWith(
                       color: context.colors.textPrimary,
                     ),
@@ -352,11 +352,7 @@ class InvitePoster extends StatelessWidget {
           ),
           SafeArea(
             top: false,
-            child: PosterFooter(
-              scope: scope,
-              cta: 'Começar a explorar',
-              busy: busy,
-            ),
+            child: PosterFooter(scope: scope, cta: 'Continuar', busy: busy),
           ),
         ],
       ),

@@ -244,7 +244,7 @@ class _PermissionSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Abre as configurações do aparelho pra permitir o acesso.',
+              'Libera o acesso nas configurações do aparelho.',
               style: type.bodyMedium.copyWith(color: colors.textSecondary),
             ),
             const SizedBox(height: AppSpacing.xl),

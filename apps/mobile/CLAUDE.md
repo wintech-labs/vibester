@@ -17,12 +17,15 @@ O app mobile é a única interface de usuário do Vibester (não há web app hoj
 quatro destinos, mantidos vivos fora da tela, e a `VibesterNavbar` embaixo.
 
 ```text
-FEED      → screens/feed/feed_screen.dart       social (tela inicial do app)
-EXPLORAR  → screens/explore/explore_screen.dart busca (lugares, rolês, pessoas) + categorias
-  (+)     → screens/feed/new_publication_screen.dart   publicar (ação, não destino)
-HOJE      → screens/home/today_screen.dart      descoberta: agora, hoje, perto, em alta, semana
-VOCÊ      → screens/user/user_profile_screen.dart identidade + atalho pra "Seus rolês"
+Feed   → screens/feed/feed_screen.dart              social (tela inicial do app)
+Busca  → screens/explore/explore_screen.dart        lugares, rolês, pessoas + categorias (título na tela: "Explorar")
+ (+)   → screens/feed/new_publication_screen.dart   publicar (ação, não destino)
+Rolês  → screens/home/today_screen.dart             descoberta: agora, hoje, perto, em alta, semana
+Você   → screens/user/user_profile_screen.dart      identidade + atalho pra "Seus rolês"
 ```
+
+A barra só tem ícones; esses nomes são os que o leitor de tela fala. No código,
+Rolês ainda se chama `Today` e aparece como HOJE nos comentários.
 
 **Abertura**: o `main()` chama `runApp` na hora com `SplashGate`
 (`widgets/motion/vibester_splash.dart`), que mostra a `VibesterSplash`
@@ -32,12 +35,12 @@ terminam. Não volte a pôr `await` antes do `runApp` — era isso que dava tela
 preta. A tela nativa (LaunchScreen.storyboard / `launch_background.xml`) é só o
 `noturno` #0C0910, igual ao primeiro quadro da animação.
 
-Notificações vivem no sino do cabeçalho de HOJE (`/notifications`); salvos e
+Notificações vivem no sino do cabeçalho de Rolês (`/notifications`); salvos e
 check-ins vivem em `/saved` (`screens/saved/saved_screen.dart`), acessível pelo
 perfil. Não existe mais aba dentro de aba: a `TabBar` FEED/DESTAQUES/EM ALTA e
 a aba de favoritos foram removidas.
 
-**Topo de HOJE** (`widgets/today/`, regras em `utils/today_top.dart`): existem
+**Topo de Rolês** (`widgets/today/`, regras em `utils/today_top.dart`): existem
 dois, "A faixa" e "Ele te chama", e o `TodayDraw` sorteia um por abertura do
 app (processo novo ou volta depois de 30 minutos), junto com a pose e a frase
 do mascote. Trocar de aba, filtrar ou recarregar não sorteia. A casca avisa a
@@ -54,7 +57,9 @@ leva ao perfil de cada um; é paginada por cursor
 hidratado) e filtra pelo `BlockProvider`.
 
 O design system está documentado em [`DESIGN_SYSTEM.md`](DESIGN_SYSTEM.md) —
-leia antes de criar componente novo.
+leia antes de criar componente novo. Antes de escrever qualquer texto de tela,
+leia o §11 (Voz): `test/utils/voice_test.dart` reprova as frases proibidas mais
+comuns.
 
 Toda a comunicação com o backend passa por um `baseUrl` único (`ApiEndpoints.baseUrl`, por padrão `https://api.vibester.com.br`), com cada endpoint prefixado pelo nome do serviço dono da rota (`/auth/...`, `/user/...`, `/event/...`, `/establishment/...`, `/post/...`, `/feed/...`, `/notification/...`, `/payment/...`) — presumivelmente um API Gateway/reverse proxy roteando por path. Ao adicionar uma chamada nova, confirme o prefixo correto olhando o `CLAUDE.md` do serviço correspondente em `apps/services/<nome>-service/CLAUDE.md`, não assuma pelo nome do model no app.
 
@@ -95,7 +100,7 @@ lib/
   utils/        helpers sem estado (data_freshness.dart, relative_time.dart, search_state.dart, etc.)
 ```
 
-Existe suíte de testes em `test/` (595 testes, `flutter test` verde): `theme/` guarda a paleta, `utils/` cobre a lógica temporal do evento, `service/` cobre o tratamento de erro da API, a expiração do JWT e a régua de visibilidade da telemetria do feed, `media/` cobre a máquina de estados da câmera, o seletor e cada estado sem preview da câmera, `widgets/` cobre os componentes do design system e `screens/` monta **toda** tela em três larguras e nos dois temas. Essa última é o QA visual automatizado — em debug, estouro de layout vira erro de framework e reprova o teste. Ainda não há workflow de CI (`.github/workflows`) rodando isso para o mobile; ao mexer em tela ou componente, rode `flutter analyze && flutter test` (os dois passam limpos hoje) e acrescente o caso novo à bateria.
+Existe suíte de testes em `test/`: `theme/` guarda a paleta, `utils/` cobre a lógica temporal do evento e a voz dos textos (`voice_test.dart`), `service/` cobre o tratamento de erro da API, a expiração do JWT e a régua de visibilidade da telemetria do feed, `media/` cobre a máquina de estados da câmera, o seletor e cada estado sem preview da câmera, `widgets/` cobre os componentes do design system e `screens/` monta **toda** tela em três larguras e nos dois temas. Essa última é o QA visual automatizado — em debug, estouro de layout vira erro de framework e reprova o teste. Ainda não há workflow de CI (`.github/workflows`) rodando isso para o mobile; ao mexer em tela ou componente, rode `flutter analyze && flutter test` (os dois precisam passar limpos) e acrescente o caso novo à bateria.
 
 ### Telemetria do feed
 

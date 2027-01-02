@@ -17,7 +17,9 @@ class EventService {
       events = data.map((json) => EventModel.fromJson(json)).toList();
       return events;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar eventos'));
+      throw Exception(
+        apiErrorMessage(e, 'Os rolês não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -27,7 +29,9 @@ class EventService {
       final List data = response.data;
       return data.map((json) => EventModel.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar eventos em destaque'));
+      throw Exception(
+        apiErrorMessage(e, 'Os destaques não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -44,7 +48,9 @@ class EventService {
       final List data = response.data;
       return data.map((json) => EventModel.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar eventos da semana'));
+      throw Exception(
+        apiErrorMessage(e, 'Os rolês da semana não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -67,7 +73,12 @@ class EventService {
       nearbyEvents = data.map((json) => EventModel.fromJson(json)).toList();
       return nearbyEvents;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar eventos próximos'));
+      throw Exception(
+        apiErrorMessage(
+          e,
+          'Os rolês perto de você não carregaram. Tenta de novo.',
+        ),
+      );
     }
   }
 
@@ -82,7 +93,10 @@ class EventService {
       return data.map((json) => EventModel.fromJson(json)).toList();
     } on DioException catch (e) {
       throw Exception(
-        apiErrorMessage(e, 'Erro ao buscar eventos do estabelecimento'),
+        apiErrorMessage(
+          e,
+          'Os rolês desse lugar não carregaram. Tenta de novo.',
+        ),
       );
     }
   }
@@ -95,7 +109,9 @@ class EventService {
       selectedEvent = EventModel.fromJson(response.data);
       return selectedEvent!;
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar evento'));
+      throw Exception(
+        apiErrorMessage(e, 'Esse rolê não carregou. Tenta de novo.'),
+      );
     }
   }
 
@@ -107,7 +123,9 @@ class EventService {
       final List data = response.data;
       return data.map((json) => EventModel.fromJson(json)).toList();
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar seus rolês'));
+      throw Exception(
+        apiErrorMessage(e, 'Seus rolês não carregaram. Tenta de novo.'),
+      );
     }
   }
 
@@ -135,7 +153,9 @@ class EventService {
         data: {'userId': userId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao confirmar presença'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra marcar agora. Tenta de novo.'),
+      );
     }
   }
 
@@ -149,7 +169,9 @@ class EventService {
         data: {'userId': userId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao remover presença'));
+      throw Exception(
+        apiErrorMessage(e, 'Não deu pra desmarcar agora. Tenta de novo.'),
+      );
     }
   }
 }

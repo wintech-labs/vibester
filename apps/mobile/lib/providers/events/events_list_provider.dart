@@ -61,7 +61,7 @@ class EventsListProvider extends ChangeNotifier {
       _events = await _service.getEvents();
       _eventsLastFetchedAt = DateTime.now();
     } catch (e) {
-      error = 'Não foi possível carregar os eventos';
+      error = 'Os rolês não carregaram. Tenta de novo.';
     } finally {
       isLoading = false;
       notifyListeners();
@@ -87,7 +87,7 @@ class EventsListProvider extends ChangeNotifier {
       _checkIns = checkIns;
       _checkInsLoaded = true;
     } catch (e) {
-      checkInsError = 'Não foi possível carregar os eventos confirmados';
+      checkInsError = 'Seus rolês não carregaram. Tenta de novo.';
     } finally {
       isLoadingCheckIns = false;
       notifyListeners();
@@ -121,7 +121,7 @@ class EventsListProvider extends ChangeNotifier {
       }
       _featuredLastFetchedAt = DateTime.now();
     } catch (e) {
-      featuredError = 'Não foi possível carregar os destaques';
+      featuredError = 'Os destaques não carregaram. Tenta de novo.';
     } finally {
       isLoadingFeatured = false;
       notifyListeners();
@@ -157,7 +157,7 @@ class EventsListProvider extends ChangeNotifier {
       }
       _weekLastFetchedAt = DateTime.now();
     } catch (e) {
-      weekError = 'Não foi possível carregar os eventos da semana';
+      weekError = 'Os rolês da semana não carregaram. Tenta de novo.';
     } finally {
       isLoadingWeek = false;
       notifyListeners();

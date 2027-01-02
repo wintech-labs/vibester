@@ -21,14 +21,14 @@ String apiErrorMessage(DioException e, String fallback) {
     case DioExceptionType.sendTimeout:
     case DioExceptionType.receiveTimeout:
     case DioExceptionType.connectionError:
-      return 'Sem conexão com o servidor. Tenta de novo em instantes.';
+      return 'Não deu pra conectar. Confere a internet e tenta de novo.';
     default:
       break;
   }
 
   final status = e.response?.statusCode;
   if (status != null && status >= 500) {
-    return 'Serviço indisponível no momento. Tenta de novo em instantes.';
+    return 'O problema é com a gente. Tenta de novo daqui a pouco.';
   }
 
   final data = e.response?.data;

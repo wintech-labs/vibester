@@ -162,8 +162,7 @@ void main() {
   test('erro de carga mostra a mensagem tratada do service', () async {
     final service = _FakeFeedService([])
       ..erro = Exception(
-        'Sem conexão com o servidor. Tenta de novo em '
-        'instantes.',
+        'Não deu pra conectar. Confere a internet e tenta de novo.',
       );
     final provider = PublicationListProvider(feedService: service);
 
@@ -171,7 +170,7 @@ void main() {
 
     expect(
       provider.erro,
-      'Sem conexão com o servidor. Tenta de novo em instantes.',
+      'Não deu pra conectar. Confere a internet e tenta de novo.',
     );
   });
 
@@ -181,7 +180,7 @@ void main() {
 
     await provider.fetchPublications('conta-1');
 
-    expect(provider.erro, 'Não foi possível carregar o feed');
+    expect(provider.erro, 'O feed não carregou. Tenta de novo.');
   });
 
   test('falha ao paginar preserva a lista e oferece o erro', () async {
@@ -193,11 +192,16 @@ void main() {
     await provider.fetchPublications('conta-1');
     expect(provider.hasMore, isTrue);
 
-    service.erro = Exception('Serviço indisponível no momento.');
+    service.erro = Exception(
+      'O problema é com a gente. Tenta de novo daqui a pouco.',
+    );
     await provider.loadMore();
 
     expect(provider.publications.single.id, 'p1');
-    expect(provider.erroAoCarregarMais, 'Serviço indisponível no momento.');
+    expect(
+      provider.erroAoCarregarMais,
+      'O problema é com a gente. Tenta de novo daqui a pouco.',
+    );
     expect(provider.erro, isNull, reason: 'a lista carregada segue válida');
     expect(provider.isLoadingMore, isFalse);
   });

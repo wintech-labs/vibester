@@ -440,17 +440,17 @@ class TodayScreenState extends State<TodayScreen> with WidgetsBindingObserver {
               if (laterToday.isNotEmpty)
                 _rail(
                   index: next(),
-                  title: called == null ? 'Seu próximo rolê' : 'E mais tarde',
+                  title: called == null ? 'Ainda hoje' : 'E mais tarde',
                   items: laterToday,
                 ),
 
               if (weekTakesOver)
                 _EventCarousel(
-                  title: 'Dá pra se planejar',
+                  title: 'Vem aí',
                   events: week.take(12).toList(),
                   subtitle: _category == null
-                      ? 'Isso é o que vem aí.'
-                      : 'Isso é o que vem aí em $_category.',
+                      ? 'Os próximos rolês'
+                      : 'Os próximos em $_category',
                 )
               else if (top.situation == TodaySituation.emptyWeek)
                 SliverToBoxAdapter(child: _NothingToday(category: _category)),
@@ -809,8 +809,7 @@ class _NearbySection extends StatelessWidget {
       body = _InlineNotice(
         icon: Icons.location_off_outlined,
         message:
-            'Liga a localização pra gente mostrar o que tá acontecendo do '
-            'seu lado.',
+            'Libera a localização pra ver o que tá rolando perto de você.',
         actionLabel: 'Permitir',
         onAction: provider.allowLocation,
       );
@@ -829,7 +828,7 @@ class _NearbySection extends StatelessWidget {
     } else if (places.isEmpty) {
       body = const _InlineNotice(
         icon: Icons.explore_off_outlined,
-        message: 'Nada cadastrado num raio de 15km por enquanto.',
+        message: 'Nenhum lugar num raio de 15 km.',
       );
     } else {
       body = SizedBox(
@@ -912,7 +911,7 @@ class _WeekSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           SectionHeader(
-            title: 'Dá pra se planejar',
+            title: 'Vem aí',
             onActionTap: () =>
                 Navigator.pushNamed(context, AppRoutes.eventList),
           ),
@@ -953,12 +952,10 @@ class _NothingToday extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return VibesterState(
-      headline: 'Hoje tá quieto',
+      headline: 'Nada por enquanto',
       message: category == null
-          ? 'Nenhum evento marcado pra hoje nem pra essa semana. Dá uma '
-                'olhada nos lugares em alta enquanto isso.'
-          : 'Nenhum rolê de $category por aqui. Tira o filtro pra ver o resto '
-                'do que tá rolando.',
+          ? 'Nenhum rolê marcado essa semana. Até a cidade descansa.'
+          : 'Nada de $category por aqui. Tira o filtro, vai que.',
       icon: Icons.nightlight_outlined,
     );
   }
@@ -1130,7 +1127,7 @@ class _Colophon extends StatelessWidget {
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            'Chegou até aqui. Puxa pra atualizar.',
+            'Acabou. Puxa a tela pra atualizar.',
             style: context.typography.meta.copyWith(color: colors.textMuted),
           ),
         ],

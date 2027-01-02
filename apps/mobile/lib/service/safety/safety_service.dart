@@ -16,7 +16,7 @@ class SafetyService {
         data: {'blockedId': accountId},
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível bloquear agora'));
+      throw Exception(apiErrorMessage(e, 'O bloqueio não foi feito. Tenta de novo.'));
     }
   }
 
@@ -24,7 +24,7 @@ class SafetyService {
     try {
       await ApiClient.dio.delete(ApiEndpoints.block(accountId));
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível desbloquear agora'));
+      throw Exception(apiErrorMessage(e, 'O desbloqueio não foi feito. Tenta de novo.'));
     }
   }
 
@@ -35,7 +35,7 @@ class SafetyService {
       );
       return BlockStatus.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao verificar bloqueio'));
+      throw Exception(apiErrorMessage(e, 'Não deu pra ver se a conta está bloqueada. Tenta de novo.'));
     }
   }
 
@@ -47,7 +47,7 @@ class SafetyService {
       );
       return BlockedProfilesPage.fromJson(response.data as Map<String, dynamic>);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao carregar contas bloqueadas'));
+      throw Exception(apiErrorMessage(e, 'As contas bloqueadas não carregaram. Tenta de novo.'));
     }
   }
 
@@ -73,7 +73,7 @@ class SafetyService {
         },
       );
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Não foi possível enviar a denúncia'));
+      throw Exception(apiErrorMessage(e, 'A denúncia não foi enviada. Tenta de novo.'));
     }
   }
 }

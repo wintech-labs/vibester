@@ -176,7 +176,7 @@ class _PlaceLine extends StatelessWidget {
 
     if (onTap == null) {
       return Semantics(
-        label: 'Local: $place',
+        label: 'Lugar: $place',
         excludeSemantics: true,
         child: line,
       );
@@ -300,7 +300,7 @@ class _AuthorLine extends StatelessWidget {
         ),
         if (canModerate)
           PopupMenuButton<_PostOption>(
-            tooltip: 'Opções da publicação',
+            tooltip: 'Opções do post',
             color: colors.surfaceRaised,
             borderRadius: AppRadius.pillAll,
             onSelected: (option) => switch (option) {
@@ -326,14 +326,14 @@ class _AuthorLine extends StatelessWidget {
                   context,
                   _PostOption.delete,
                   Icons.delete_outline_rounded,
-                  'Excluir publicação',
+                  'Excluir post',
                 )
               else ...[
                 _menuItem(
                   context,
                   _PostOption.report,
                   Icons.flag_outlined,
-                  'Denunciar publicação',
+                  'Denunciar post',
                 ),
                 _menuItem(
                   context,

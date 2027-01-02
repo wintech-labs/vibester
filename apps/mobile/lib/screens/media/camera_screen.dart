@@ -196,12 +196,12 @@ class _CameraScreenState<T> extends State<CameraScreen<T>> {
       debugPrint('Não foi possível salvar na galeria: ${e.type.message}');
       _showError(switch (e.type) {
         GalExceptionType.accessDenied =>
-          'Ative o acesso às suas fotos para guardar uma cópia na galeria.',
+          'Libera o acesso às fotos pra guardar uma cópia na galeria.',
         GalExceptionType.notEnoughSpace =>
-          'Sem espaço no aparelho para guardar uma cópia na galeria.',
+          'Sem espaço no aparelho pra guardar uma cópia na galeria.',
         GalExceptionType.notSupportedFormat ||
         GalExceptionType.unexpected =>
-          'Não foi possível guardar uma cópia na galeria.',
+          'Não deu pra guardar a cópia na galeria. Pode seguir sem ela.',
       });
     } catch (e) {
       // Canal da plataforma quebrado, aparelho sem galeria: segue o fluxo.

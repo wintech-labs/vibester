@@ -31,16 +31,16 @@ void main() {
     );
 
     // Fora do ⋯ não sobrou nenhum atalho de exclusão na tela.
-    expect(find.bySemanticsLabel('Excluir publicação'), findsNothing);
+    expect(find.bySemanticsLabel('Excluir post'), findsNothing);
 
-    await tester.tap(find.bySemanticsLabel('Opções da publicação'));
+    await tester.tap(find.bySemanticsLabel('Opções do post'));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.bySemanticsLabel('Excluir publicação'));
+    await tester.tap(find.bySemanticsLabel('Excluir post'));
     await tester.pumpAndSettle();
 
     expect(find.byType(Dialog), findsOneWidget);
-    expect(find.text('Excluir publicação?'), findsOneWidget);
+    expect(find.text('Excluir post?'), findsOneWidget);
     await tester.tap(find.text('Cancelar'));
     await tester.pumpAndSettle();
     expect(find.byType(Dialog), findsNothing);
@@ -53,11 +53,11 @@ void main() {
       user: fakeUser(),
     );
 
-    await tester.tap(find.bySemanticsLabel('Opções da publicação'));
+    await tester.tap(find.bySemanticsLabel('Opções do post'));
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('Excluir publicação'), findsNothing);
-    expect(find.bySemanticsLabel('Denunciar publicação'), findsOneWidget);
+    expect(find.bySemanticsLabel('Excluir post'), findsNothing);
+    expect(find.bySemanticsLabel('Denunciar post'), findsOneWidget);
     expect(find.bySemanticsLabel('Bloquear perfil'), findsOneWidget);
   });
 }

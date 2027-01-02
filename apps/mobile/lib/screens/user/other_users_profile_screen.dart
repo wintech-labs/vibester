@@ -144,7 +144,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
       if (mounted) setState(() => _favorites = places);
     } catch (e) {
       // Sem os lugares o trilho não aparece; o perfil segue inteiro.
-      debugPrint('Não foi possível carregar os favoritos do perfil: $e');
+      debugPrint('Falha ao carregar os favoritos do perfil: $e');
     }
   }
 
@@ -209,7 +209,13 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
       });
       debugPrint('Falha ao seguir/desseguir: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não deu certo agora. Tenta de novo.')),
+        SnackBar(
+          content: Text(
+            seguiaAntes
+                ? 'Não deu pra deixar de seguir. Tenta de novo.'
+                : 'Não deu pra seguir. Tenta de novo.',
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _loadingFollow = false);
@@ -226,7 +232,9 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
       if (!mounted) return;
       debugPrint('Falha ao compartilhar perfil: $e');
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível gerar o link agora')),
+        const SnackBar(
+          content: Text('Não deu pra criar o link. Tenta de novo.'),
+        ),
       );
     }
   }
@@ -308,9 +316,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
           if (snapshot.hasError || !snapshot.hasData) {
             return SafeArea(
               child: VibesterState.error(
-                message:
-                    'Não foi possível carregar esse perfil. Confere sua '
-                    'conexão e tenta de novo.',
+                message: 'Esse perfil não carregou. Tenta de novo.',
                 onAction: () => setState(() => _userFuture = _loadUser()),
               ),
             );
@@ -336,7 +342,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                   const Expanded(
                     child: VibesterState(
                       headline: 'Perfil indisponível',
-                      message: 'Esse perfil não está disponível pra você.',
+                      message: 'Esse perfil não está disponível.',
                       icon: Icons.person_off_outlined,
                     ),
                   ),
@@ -375,8 +381,8 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.screen),
                         child: Text(
-                          'Você bloqueou este perfil. As publicações ficam '
-                          'ocultas enquanto o bloqueio existir.',
+                          'Você bloqueou esse perfil. Os posts ficam escondidos '
+                          'até você desbloquear.',
                           style: context.typography.bodyMedium.copyWith(
                             color: colors.textSecondary,
                           ),
@@ -408,7 +414,7 @@ class _OtherUsersProfileScreenState extends State<OtherUsersProfileScreen> {
                           AppSpacing.sm,
                         ),
                         child: BlockTitle(
-                          'Publicações',
+                          'Posts',
                           count: formatCount(_gridCount ?? user.totalPosts),
                         ),
                       ),

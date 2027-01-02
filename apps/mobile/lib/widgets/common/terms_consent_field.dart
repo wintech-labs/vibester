@@ -13,9 +13,8 @@ class TermsConsentField extends FormField<bool> {
   TermsConsentField({super.key})
     : super(
         initialValue: false,
-        validator: (value) => value == true
-            ? null
-            : 'Para criar a conta, aceite os Termos e a Política',
+        validator: (value) =>
+            value == true ? null : 'Falta aceitar os Termos e a Política',
         builder: (field) => _TermsConsentView(
           accepted: field.value ?? false,
           errorText: field.errorText,
@@ -85,7 +84,9 @@ class _TermsConsentView extends StatelessWidget {
                   TextSpan(
                     style: textStyle.copyWith(color: colors.textSecondary),
                     children: [
-                      const TextSpan(text: 'Tenho 18 anos ou mais e aceito os '),
+                      const TextSpan(
+                        text: 'Tenho 18 anos ou mais e aceito os ',
+                      ),
                       LegalLink.span(
                         context,
                         label: 'Termos de Uso',

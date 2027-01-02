@@ -138,7 +138,9 @@ class UserProfileScreenState extends State<UserProfileScreen> {
       if (!mounted) return;
       // Mensagem tratada: nunca a exceção crua na tela.
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Não foi possível gerar o link agora')),
+        const SnackBar(
+          content: Text('Não deu pra criar o link. Tenta de novo.'),
+        ),
       );
       debugPrint('Falha ao compartilhar perfil: $e');
     }
@@ -203,7 +205,7 @@ class UserProfileScreenState extends State<UserProfileScreen> {
                     0,
                   ),
                   child: BlockTitle(
-                    'Seus registros',
+                    'Seus posts',
                     count: formatCount(_gridCount ?? user.totalPosts),
                   ),
                 ),
@@ -220,7 +222,8 @@ class UserProfileScreenState extends State<UserProfileScreen> {
                     AppSpacing.dockGap,
                   ),
                   child: Text(
-                    'Suas fotos dos rolês ficam aqui.',
+                    'Nenhum post ainda. Aquela foto boa tá parada na '
+                    'galeria?',
                     style: context.typography.bodyMedium.copyWith(
                       color: colors.textSecondary,
                     ),
@@ -393,7 +396,7 @@ class _ProfileActions extends StatelessWidget {
           const SizedBox(width: AppSpacing.sm),
           _IconAction(
             icon: Icons.tune_rounded,
-            label: 'Configurações',
+            label: 'Ajustes',
             onTap: () => Navigator.pushNamed(context, AppRoutes.settings),
           ),
         ],

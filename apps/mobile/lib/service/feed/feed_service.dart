@@ -30,7 +30,9 @@ class FeedService {
 
       return FeedPage(items: items, nextCursor: data['nextCursor']);
     } on DioException catch (e) {
-      throw Exception(apiErrorMessage(e, 'Erro ao buscar feed'));
+      throw Exception(
+        apiErrorMessage(e, 'O feed não carregou. Tenta de novo.'),
+      );
     }
   }
 }

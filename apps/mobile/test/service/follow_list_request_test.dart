@@ -97,7 +97,7 @@ void main() {
           (e) => e.toString(),
           'mensagem',
           allOf(
-            contains('Erro ao carregar seguidores'),
+            contains('Os seguidores não carregaram. Tenta de novo.'),
             isNot(contains('TypeError')),
             isNot(contains('subtype')),
           ),

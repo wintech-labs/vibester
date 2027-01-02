@@ -93,7 +93,7 @@ class _PersonalInformationSettingsScreenState
       _mostrarErro(
         e is Exception
             ? e.toString().replaceFirst('Exception: ', '')
-            : 'Não foi possível atualizar a foto.',
+            : 'Não deu pra trocar a foto. Tenta de novo.',
       );
       return false;
     } finally {
@@ -293,7 +293,7 @@ class _PersonalInformationSettingsScreenState
                 0,
               ),
               child: Text(
-                'Esses dados ainda não podem ser alterados pelo app. Se algum '
+                'Ainda não dá pra mudar esses dados pelo app. Se algum '
                 'estiver errado, escreve pra contato@vibester.com.br.',
                 style: context.typography.bodySmall.copyWith(
                   color: colors.textMuted,

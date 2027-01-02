@@ -78,7 +78,7 @@ void main() {
     final service = _RecordingSafetyService();
     await _abrirDenuncia(tester, service);
 
-    expect(find.text('Denunciar publicação'), findsOneWidget);
+    expect(find.text('Denunciar post'), findsOneWidget);
     for (final motivo in ReportReason.values) {
       expect(find.text(motivo.label), findsOneWidget);
     }
@@ -102,7 +102,7 @@ void main() {
       'reason': ReportReason.harassment,
       'details': '  xingou nos stories  ',
     });
-    expect(find.text('Denunciar publicação'), findsNothing);
+    expect(find.text('Denunciar post'), findsNothing);
     expect(
       find.text('Denúncia enviada. A gente analisa em até 24 horas.'),
       findsOneWidget,
@@ -113,7 +113,7 @@ void main() {
     tester,
   ) async {
     final service = _RecordingSafetyService()
-      ..error = Exception('Não foi possível enviar a denúncia');
+      ..error = Exception('A denúncia não foi enviada. Tenta de novo.');
     await _abrirDenuncia(tester, service);
 
     await tester.tap(find.text(ReportReason.spam.label));
@@ -121,7 +121,7 @@ void main() {
     await tester.tap(find.text('Enviar denúncia'));
     await tester.pumpAndSettle();
 
-    expect(find.text('Não foi possível enviar a denúncia'), findsOneWidget);
-    expect(find.text('Denunciar publicação'), findsOneWidget);
+    expect(find.text('A denúncia não foi enviada. Tenta de novo.'), findsOneWidget);
+    expect(find.text('Denunciar post'), findsOneWidget);
   });
 }

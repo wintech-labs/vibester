@@ -475,10 +475,10 @@ class FeedScreenState extends State<FeedScreen> with RouteAware {
                       SliverFillRemaining(
                         hasScrollBody: false,
                         child: VibesterState(
-                          headline: 'Feed vazio',
+                          headline: 'Tá vazio aqui',
                           message:
-                              'Siga gente que sai e o rolê aparece aqui. '
-                              'Ou seja você a começar: publique o seu.',
+                              'Ninguém que você segue postou esses dias. '
+                              'Alguém tem que começar.',
                           icon: Icons.photo_camera_outlined,
                           actionLabel: 'Publicar agora',
                           onAction: () => Navigator.pushNamed(
@@ -724,7 +724,7 @@ class _FeedEnd extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            'É isso por agora',
+            'Você zerou o feed',
             textAlign: TextAlign.center,
             style: context.typography.titleLarge.copyWith(
               color: context.colors.textPrimary,

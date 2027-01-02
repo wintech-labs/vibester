@@ -68,7 +68,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           children: [
             const ScreenHeader(
               title: 'Novidades',
-              subtitle: 'O que rolou enquanto você sumiu',
+              subtitle: 'Quem curtiu, comentou e te seguiu',
             ),
             Expanded(
               child: RefreshIndicator(
@@ -119,10 +119,10 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         physics: const AlwaysScrollableScrollPhysics(),
         children: const [
           VibesterState(
-            headline: 'Silêncio total',
+            headline: 'Nada de novo',
             message:
-                'Quando alguém curtir, comentar ou começar a te seguir, '
-                'aparece aqui.',
+                'Ninguém curtiu nem comentou ainda. Posta algo e vê no '
+                'que dá.',
             icon: Icons.notifications_none_rounded,
           ),
         ],

@@ -90,9 +90,9 @@ class _UserInterestsScreenState extends State<UserInterestsScreen> {
                     children: [
                       Text(
                         switch (selecionados) {
-                          0 => 'Pode escolher depois',
-                          1 => '1 selecionado',
-                          _ => '$selecionados selecionados',
+                          0 => 'Dá pra escolher depois',
+                          1 => '1 escolhido',
+                          _ => '$selecionados escolhidos',
                         },
                         style: context.typography.meta.copyWith(
                           color: colors.textSecondary,

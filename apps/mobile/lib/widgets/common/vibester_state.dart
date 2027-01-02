@@ -52,7 +52,7 @@ class VibesterState extends StatelessWidget {
   /// nunca uma `DioException` crua.
   const VibesterState.error({
     super.key,
-    this.headline = 'Deu ruim',
+    this.headline = 'Deu erro',
     required this.message,
     this.actionLabel = 'Tentar de novo',
     this.onAction,

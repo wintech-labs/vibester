@@ -232,7 +232,7 @@ class _DateWheelSheetState extends State<_DateWheelSheet> {
             Text(
               valida
                   ? '${BrDate.age(_selecionada)} anos'
-                  : 'Data fora do intervalo',
+                  : 'Escolhe outra data',
               textAlign: TextAlign.center,
               style: type.titleSmall.copyWith(
                 color: valida ? colors.accentText : colors.error,

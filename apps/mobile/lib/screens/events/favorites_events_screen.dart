@@ -58,8 +58,7 @@ class _FavoritesEventsScreenState extends State<FavoritesEventsScreen> {
               VibesterState(
                 headline: 'Nenhum rolê marcado',
                 message:
-                    'Confirme presença num evento e ele aparece aqui com '
-                    'data e hora.',
+                    'Tá tudo em aberto. Achou um rolê bom? Toca em "Vou nessa".',
                 icon: Icons.event_available_outlined,
               ),
             ],
@@ -101,8 +100,8 @@ class _FavoritesEventsScreenState extends State<FavoritesEventsScreen> {
         child: Column(
           children: [
             const ScreenHeader(
-              title: 'Vou ir',
-              subtitle: 'Presença confirmada',
+              title: 'Eu vou',
+              subtitle: 'Rolês que você marcou',
             ),
             Expanded(child: body),
           ],

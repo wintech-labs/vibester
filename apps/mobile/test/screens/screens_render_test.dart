@@ -153,7 +153,7 @@ void main() {
       await pumpScreen(tester, const RegisterScreen());
 
       // Não existe mais campo de nome: o primeiro campo é o de usuário.
-      expect(find.text('NOME'), findsNothing);
+      expect(find.text('Nome'), findsNothing);
       expect(find.text('Nome de usuário'), findsOneWidget);
 
       final campos = find.byType(EditableText);
@@ -303,8 +303,8 @@ void main() {
         user: fakeUser(),
       );
 
-      // Todos os posts são da conta logada: o título é "Meus Posts".
-      expect(find.text('Meus Posts'), findsOneWidget);
+      // Todos os posts são da conta logada: o título é "Seus posts".
+      expect(find.text('Seus posts'), findsOneWidget);
       expect(find.text('Post tocado'), findsOneWidget);
       // Um voltar só, no cabeçalho — não um por post.
       expect(find.bySemanticsLabel('Voltar'), findsOneWidget);
@@ -359,6 +359,7 @@ void main() {
       await open();
       expect(find.text('Bia'), findsOneWidget);
       expect(find.text(Vibe.rock.nome), findsOneWidget);
+      expect(find.text('Lugares salvos'), findsOneWidget);
       expect(find.text('Folks'), findsOneWidget);
       expect(find.text('Ver tudo'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -367,7 +368,7 @@ void main() {
       await open();
       expect(find.text('Bia'), findsOneWidget);
       expect(find.byType(VibeCard), findsNothing);
-      expect(find.text('Lugares favoritos'), findsNothing);
+      expect(find.text('Lugares salvos'), findsNothing);
     });
 
     testWidgets('EmailConfirmScreen renderiza', (tester) async {
@@ -420,14 +421,14 @@ void main() {
         // Campos sem API ficam mais abaixo; o ListView não constrói o que
         // está fora da tela, então é preciso rolar até eles.
         await tester.scrollUntilVisible(
-          find.textContaining('ainda não podem ser alterados'),
+          find.textContaining('Ainda não dá pra mudar esses dados'),
           200,
           scrollable: find.byType(Scrollable).first,
         );
 
         expect(find.text('E-mail'), findsOneWidget);
         expect(
-          find.textContaining('ainda não podem ser alterados'),
+          find.textContaining('Ainda não dá pra mudar esses dados'),
           findsOneWidget,
         );
         expect(tester.takeException(), isNull);

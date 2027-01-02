@@ -148,7 +148,7 @@ void main() {
       );
 
       expect(_texto('Ana'), findsOneWidget);
-      expect(_texto('curtiu sua publicação'), findsOneWidget);
+      expect(_texto('curtiu seu post'), findsOneWidget);
     });
 
     testWidgets('curtida agrupada ainda mostra "e mais N"', (tester) async {
